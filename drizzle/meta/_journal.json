@@ -1,0 +1,377 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1784135043804,
+      "tag": "0000_pale_luckman",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784215046695,
+      "tag": "0001_friendly_gideon",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784677080873,
+      "tag": "0002_magical_prima",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1784764336031,
+      "tag": "0003_dear_hex",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1784825379287,
+      "tag": "0004_whole_runaways",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1784829278286,
+      "tag": "0005_supreme_galactus",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1784962111978,
+      "tag": "0006_add_geography_fk",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1785167053691,
+      "tag": "0007_natural_fixer",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1785278638256,
+      "tag": "0008_add_pending_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1785365791275,
+      "tag": "0009_case-status-default-pending",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1785386152480,
+      "tag": "0010_dapper_black_widow",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1785402544381,
+      "tag": "0011_lively_mindworm",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1785680214903,
+      "tag": "0012_medical_cerise",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1785826649890,
+      "tag": "0013_pdpa_backfill_case_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1791688565374,
+      "tag": "0014_silly_nemesis",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1791697005103,
+      "tag": "0015_smooth_loa",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1791701926963,
+      "tag": "0016_true_major_mapleleaf",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1791716792812,
+      "tag": "0017_salty_clint_barton",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1791887141512,
+      "tag": "0018_password-version",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1791898920881,
+      "tag": "0019_dizzy_the_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1791910699624,
+      "tag": "0020_backfill_tier_superadmin",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1791913156179,
+      "tag": "0021_feedback_rating_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1792000000000,
+      "tag": "0022_queue_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1792180161657,
+      "tag": "0023_line_media_message_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792210085504,
+      "tag": "0024_chat_csat_responses",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1792212393030,
+      "tag": "0025_reply_object_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1792233664471,
+      "tag": "0026_line_message_id_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1792255350978,
+      "tag": "0027_csat_per_close_cycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1792324406902,
+      "tag": "0028_line_friend_broadcast_target",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1792342301934,
+      "tag": "0029_line_identity_expand",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1792399273346,
+      "tag": "0030_conversation_identity_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1792412343512,
+      "tag": "0031_drop_line_plaintext",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1792500000001,
+      "tag": "0032_line_menu_parity_tranche3",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1792500000002,
+      "tag": "0033_rich_menu_display_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1792500000003,
+      "tag": "0034_broadcast_title_and_cancel_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1792500000004,
+      "tag": "0035_media_storage_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793633574381,
+      "tag": "0036_fast_master_chief",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795448275351,
+      "tag": "0037_right_solo",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1795512872088,
+      "tag": "0038_workable_ser_duncan",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1795582195004,
+      "tag": "0039_yielding_justice",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795677353181,
+      "tag": "0040_line_webhook_event_timestamp_bigint",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795679000000,
+      "tag": "0041_tranche3_outbox_batches",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1795684300000,
+      "tag": "0042_reply_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1795769873101,
+      "tag": "0043_drop_redundant_dedup_hash_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1795853323615,
+      "tag": "0044_case_notifications_lease",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1795872279070,
+      "tag": "0045_reply_state_check_consistency",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1795930000000,
+      "tag": "0046_case_notifications_sent_channels",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795930100000,
+      "tag": "0047_chat_broadcast_batches_resolved_count",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795940000000,
+      "tag": "0048_drop_redundant_unique_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796183723128,
+      "tag": "0049_case_reporting_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796589610308,
+      "tag": "0050_broadcast_reply_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796601490341,
+      "tag": "0051_queue_notification_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798325138766,
+      "tag": "0052_case_status_notifications",
+      "breakpoints": true
+    }
+  ]
+}

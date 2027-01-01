@@ -1,0 +1,124 @@
+# ============================================================================
+# .gitignore — Subdistrict Works citizen-help web app
+# HARD rule: secrets + credentials + PII source ต้องไม่ติด commit
+# ============================================================================
+
+# ---- 🔒 Credentials & secrets (CRITICAL — ห้าม commit เด็ดขาด) ----
+secrets/
+.claude/settings.local.json
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.local.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ---- 🛡️ PII source documents (PDPA พ.ร.บ. 2562) ----
+# ไฟล์ .docx ต้นฉบับมีข้อมูลจริงของประชาชน (ชื่อ/ที่อยู่/เลขรับ) → เก็บ local เท่านั้น
+# ข้อมูลที่จำเป็นต่อการออกแบบถูกสกัด/สรุปแล้วใน docs/context-package.md
+*.docx
+unpacked1/
+unpacked2/
+_unp1/
+_unp2/
+
+# ---- 📦 Dependencies ----
+node_modules/
+.pnpm-store/
+
+# ---- 🏗️ Build outputs ----
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Generated rich menu image (สร้างด้วย scripts/generate-rich-menu.ts)
+scripts/rich-menu.png
+
+# ---- 📖 Storybook ----
+storybook-static/
+
+# ---- 🧪 Test artifacts ----
+coverage/
+test-results/
+playwright-report/
+.verify-evidence/
+playwright/.cache/
+.nyc_output/
+
+# ---- ☁️ Vercel / platform ----
+.vercel/
+
+# ---- 🖥️ OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- 📝 Logs / tmp ----
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+tmp/
+.temp/
+
+# ---- 🔧 TypeScript cache ----
+*.tsbuildinfo
+.eslintcache
+
+project-log-md/
+
+# ---- 🤖 Agent / tool artifacts (local-only, ไม่ commit) ----
+.ds-receipts/
+.zcode/
+.kilo/
+.claude/skill-collections-comparison.md
+.claude/skill-collections-20260712.md
+.claude/skill-collections/
+.perch/
+research/
+scripts/tmp-shots/
+graphify-out/
+
+# ---- 🗄️ Database artifacts (เก่า — migrate เป็น Postgres แล้ว) ----
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# ---- 🛠️ One-off ops scripts (อ่าน secrets/ — ห้าม commit) ----
+scripts/prod-migrate-0011.mjs
+scripts/line-webhook-diagnose.mjs
+scripts/prod-probe-insert.mjs
+scripts/prod-probe-drizzle.ts
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+graft/
+
+# local agent/tool caches (regenerable)
+.fast/
+__pycache__/
+*.pyc
+
+# local-only agent/tool configs
+.claude/settings.json
+.claude/helpers/
+.gemini/
+.mcp.json
+opencode.json
+GEMINI.md
+
+.vercel
+.env*
+backups/
+.claude/worktrees/
+.audit/

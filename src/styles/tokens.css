@@ -1,0 +1,583 @@
+/* tokens.css — Subdistrict Works design tokens (Tailwind v4 CSS-first)
+ * Source of truth = DESIGN.md (blue 255 + amber 80 + glassmorphism + framer-motion).
+ * Runtime theming light/dark ผ่าน [data-theme] ด้วย @theme inline (utilities อ้าง var ตอน runtime).
+ *
+ * § ทำไมย้ายจาก emerald 160 → blue 255
+ * 1) น้ำเงินเป็นสีที่หน่วยงานราชการไทยใช้สื่อความน่าเชื่อถือ
+ * 2) ปลดล็อก semantic ที่ชนกัน — เดิม --color-accent กับ --color-success ตั้งค่า
+ *    oklch(55% 0.13 160) เหมือนกันเป๊ะ ทำให้ "ปุ่มหลัก" กับ "สถานะสำเร็จ" สีเดียวกัน
+ *    แยกไม่ออก พอ accent ย้ายไปน้ำเงิน success จึงกลับมาเป็นเขียวที่มีความหมายจริง
+ *    และ info ย้ายไปน้ำเงินตามมาตรฐานสากล
+ * 3) hue ของ surface/ink/border หมุนตามทั้งชุด — ถ้าหมุนแค่ accent จะได้ปุ่มน้ำเงิน
+ *    บนพื้นอมเขียว ตัวอักษรอมเขียว ซึ่งขัดกันชัดเจน */
+
+@import 'tailwindcss';
+
+/* dark variant = [data-theme="dark"] (intentional, ไม่ default) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------- Raw design tokens (light = default) ---------- */
+:root {
+  /* surface (The No-Cream Rule: off-white blue tint ไม่ใช่ cream AI-default) */
+  --color-surface: oklch(99% 0.005 24);
+  --color-surface-raised: oklch(100% 0 0);
+  --color-surface-sunken: oklch(96% 0.02 24);
+
+  /* ink (Cool Ink blue tint) */
+  --color-ink: oklch(18% 0.02 24);
+  --color-muted: oklch(47% 0.02 24); /* 6.6:1 บน surface (เดิม 50% = 5.8:1) */
+  --color-on-accent: oklch(99% 0.005 24);
+  /* § ทูลทิปเป็นป้ายลอย ไม่ใช่การ์ด จึงไม่ใช้ surface-raised
+   * ธีมสว่างใช้พื้นถ่านอมน้ำเงิน ธีมมืดใช้พื้นอ่อนอมน้ำเงิน
+   * ไม่ใช้ดำล้วนหรือขาวล้วน เพราะขาวบนธีมมืดจ้าเกิน และดำล้วนบนธีมสว่างแข็งเกิน
+   * chroma คุมให้อยู่ในเพดาน sRGB ที่คอมเมนต์ accent ด้านล่าง */
+  --color-tooltip: oklch(28% 0.02 24);
+  --color-on-tooltip: oklch(98% 0.005 24);
+
+  /* hairline
+   * เดิม border 90% ให้ contrast แค่ 1.31:1 บน surface — โครงหน้าจอ "หายไป"
+   * (คือสาเหตุที่แอดมินดูคลีนแต่ไม่มีมิติ) เข้มขึ้นเป็น 1.53:1 / 3.23:1
+   * border-strong ≥3:1 ตาม WCAG 1.4.11 (non-text contrast ของขอบ UI component) */
+  --color-border: oklch(85% 0.015 24);
+  --color-border-strong: oklch(64% 0.03 24);
+
+  /* accent (blue primary — ราชการ/น่าเชื่อถือ)
+   * ระยะห่าง L 9 จุดระหว่างสองระดับ (51/42) เทียบเท่าคู่ Material Blue 800/900
+   * accent = ไอคอน/ตัวคั่น, accent-strong = ปุ่ม primary/ลิงก์ (ต้องผ่าน AA 4.5:1) */
+  --color-accent: oklch(42% 0.155 24);
+  --color-accent-strong: oklch(33.3% 0.131 24);
+  --color-accent-sunken: oklch(96% 0.02 24);
+
+  /* ขั้นเสริมของ accent — เพิ่มเฉพาะที่มีที่ใช้จริง ไม่ทำครบ 10 ขั้นแบบ Material
+   *
+   * § chroma ของแต่ละขั้นถูกจำกัดด้วย sRGB gamut ที่ hue 255 ไม่ใช่ตัวเลือกอิสระ:
+   *   L97%→0.014  L94%→0.029  L90%→0.049  L83%→0.086  L72%→0.148
+   *   L60%→0.198  L51%→0.168  L46%→0.152  L42%→0.139  L35%→0.116
+   * ค่าที่เกินเพดานจะถูก browser gamut-map ให้เอง (ลด chroma) แปลว่าตัวเลขใน token
+   * ไม่ใช่สีที่ผู้ใช้เห็น — และ check-contrast.ts ใช้ naive clipping ต่อ channel
+   * จึงรายงานคลาดจากที่ browser ทำเล็กน้อย ค่าด้านล่างจึงคุมให้อยู่ในเพดานทุกตัว
+   *
+   * หมายเหตุ: --color-accent-strong (42% 0.16) เกินเพดาน 0.139 อยู่ก่อนแล้ว
+   * ไม่แก้เพราะเป็นค่าที่ใช้ใน production — การแก้จะทำให้สีที่เห็นขยับจริง
+   *
+   * เพิ่มขั้นใหม่: ดูเพดานข้างบน แล้วเพิ่มคู่ใน PAIRS ของ check-contrast.ts ด้วย */
+  --color-accent-100: oklch(94% 0.029 24);
+  --color-accent-200: oklch(90% 0.049 24);
+  --color-accent-700: oklch(37% 0.14 24);
+
+  /* accent gold (amber — Thai royal) */
+  --color-accent-gold: oklch(82% 0.14 80);
+  --color-accent-gold-soft: oklch(95% 0.05 80);
+
+  /* status (green/amber/red/blue semantic) — ใช้เป็น "สีเต็ม" (fill/ไอคอนบนพื้นเข้ม/แถบกราฟ)
+   * § success คงเขียว 160 ไว้โดยตั้งใจ — ตอน accent ยังเป็นเขียวทั้งคู่มีค่าเท่ากันเป๊ะ
+   * จนแยก "ปุ่มหลัก" กับ "สำเร็จ" ไม่ออก ตอนนี้ accent ย้ายไปน้ำเงินแล้ว เขียวจึงกลับมา
+   * หมายถึง "สำเร็จ" อย่างเดียว ส่วน info ย้ายไปน้ำเงินตามมาตรฐาน (เดิมเป็นเขียวเหมือนกัน) */
+  --color-success: oklch(55% 0.13 160);
+  --color-success-soft: oklch(94% 0.04 160);
+  --color-warning: oklch(82% 0.14 80);
+  --color-warning-soft: oklch(95% 0.05 80);
+  --color-danger: oklch(60% 0.22 25);
+  --color-danger-soft: oklch(95% 0.05 25);
+  /* § ไม่มี --color-info โดยตั้งใจ — เคยมีค่าเท่ากับ --color-accent เป๊ะในธีม light
+   * ซึ่งเป็นบั๊กแบบเดียวกับที่ accent เคยชนกับ success และไม่มีที่ไหนใช้เลย
+   * (ToastVariant มี 'info' แต่ map ไป bg-surface-raised ไม่ได้แตะ token นี้)
+   * ถ้าวันหน้าต้องการ info alert แยกจากปุ่ม primary ให้ออกแบบค่าใหม่โดยตั้งใจ */
+
+  /* status ink — สีตัวอักษร/ไอคอน "บนพื้น *-soft" เท่านั้น
+   * ห้ามใช้ --color-warning เป็นสีข้อความบน --color-warning-soft:
+   * L82% บน L95% = 1.52:1 (อ่านไม่ออกจริง ๆ) ซึ่งเป็นบั๊ก contrast ตัวหลักของ badge
+   * สถานะ "ตรวจสอบ/มอบหมาย/กำลังดำเนินการ" และ RoleBadge หัวหน้างาน/เจ้าหน้าที่
+   * ค่าใหม่ให้ 6.5:1 ทั้งชุด (AA สำหรับข้อความปกติ) */
+  --color-success-ink: oklch(42% 0.13 160);
+  --color-warning-ink: oklch(45% 0.12 70);
+  /* § gold-ink คือสี fill ของสถานะกำลังดำเนินการในกราฟ (โดนัทและแถบสัดส่วนใช้ร่วมกัน)
+   * accent-gold กับ warning มีค่าเท่ากันเป๊ะทั้งสองธีมจนสองสถานะแยกด้วยสีไม่ได้
+   * ค่านี้เข้มพอผ่าน 3:1 บนพื้นการ์ดทั้งสองธีม และเป็นโทนทองแยกจาก warning-ink */
+  --color-gold-ink: oklch(50% 0.13 80);
+  --color-danger-ink: oklch(45% 0.19 25);
+
+  /* font (Noto Sans Thai self-host ผ่าน next/font; --font-noto ถูก set ที่ <html>) */
+  --font-sans: var(--font-noto), 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+
+  /* radius (glassmorphism style)
+   * คำเตือน: สเกลนี้มีแค่ sm/md/lg/xl/pill - rounded-2xl / rounded-3xl ของ Tailwind
+   * ไม่ได้ถูก override จึงใช้ค่า default (1rem / 1.5rem) ผลคือสเกลไม่เรียงกัน:
+   *   rounded-lg = 16px, rounded-xl = 24px, rounded-2xl = 16px, rounded-3xl = 24px
+   * → rounded-2xl "เล็กกว่า" rounded-xl ทั้งที่ชื่อใหญ่กว่า
+   * ใช้เฉพาะชื่อใน token (sm/md/lg/xl/pill) เพื่อไม่ให้เข้าใจผิด */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* gradient หลักของแบรนด์ (DESIGN.md §2 "The One Blue Rule")
+   * ประกาศจาก token เพื่อให้จุดเดียวคุมทั้งระบบ — ก่อนหน้านี้ gradient ชุดนี้
+   * ถูกพิมพ์ค่า oklch ซ้ำด้วยมือ 12 จุดทั่วโปรเจกต์ ถ้าปรับ --color-accent
+   * สำเนาทั้ง 12 จะไม่ตามและสีจะเพี้ยนกันเงียบ ๆ */
+  --gradient-accent: linear-gradient(
+    to right,
+    var(--color-accent),
+    var(--color-accent-strong)
+  );
+  --gradient-accent-br: linear-gradient(
+    to bottom right,
+    var(--color-accent),
+    var(--color-accent-strong)
+  );
+
+  /* touch (C6 enforce) + motion */
+  --touch-target-min: 44px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+
+  /* elevation (glassmorphism + glow) */
+  --shadow-overlay: 0 25px 50px -12px oklch(0% 0 0 / 0.25);
+  /* § ค่านี้ต้องตรงกับ @utility shadow-accent-glow ท้ายไฟล์ — เดิมสองที่ค่าไม่เท่ากัน
+   * (0 0 40px/-10px/0.5 กับ 0 10px 40px/-10px/0.3) การให้ utility อ้าง var จึงเคย
+   * เท่ากับการเปลี่ยนเงาปุ่มทั่วระบบ 9 จุด แก้โดยยึดค่าของ utility ซึ่งเป็นค่าที่
+   * ใช้จริงบนหน้าจอ แล้วให้ utility อ้าง var นี้แทน */
+  --shadow-glow-accent: 0 10px 40px -10px oklch(42% 0.155 24 / 0.3);
+  --shadow-glow-amber: 0 0 40px -10px oklch(82% 0.14 80 / 0.5);
+}
+
+/* ---------- Dark theme (intentional, ไม่ default — ผู้สูงอายุกลางวัน) ---------- */
+[data-theme='dark'] {
+  --color-surface: oklch(15% 0.015 24);
+  --color-surface-raised: oklch(20% 0.02 24);
+  --color-surface-sunken: oklch(27% 0.02 24);
+  --color-ink: oklch(97% 0.005 24);
+  --color-muted: oklch(70% 0.02 24);
+  --color-on-accent: oklch(15% 0.015 24);
+  /* กลับทิศจากธีมสว่าง พื้น L92 ไม่ใช่ขาวล้วน ตัวอักษรเกือบเท่า ink ของธีมสว่าง */
+  --color-tooltip: oklch(92% 0.012 24);
+  --color-on-tooltip: oklch(24% 0.025 24);
+  --color-border: oklch(38% 0.02 24);
+  --color-border-strong: oklch(55% 0.02 24);
+  /* dark กลับทิศ: accent-strong สว่างกว่า accent เพราะต้องเด่นบนพื้นเข้ม */
+  --color-accent: oklch(70% 0.14 24);
+  --color-accent-strong: oklch(75% 0.14 24);
+  --color-accent-sunken: oklch(27% 0.03 24);
+  /* ขั้นเสริมกลับทิศเช่นกัน — 100/200 เป็นพื้นจึงเข้ม, 700 เป็น hover จึงสว่างกว่า strong
+   * ถ้าไม่ประกาศตรงนี้จะ inherit ค่า light (94%/90%) มาเป็นพื้นสว่างบนธีมมืด */
+  --color-accent-100: oklch(27% 0.04 24);
+  --color-accent-200: oklch(33% 0.05 24);
+  --color-accent-700: oklch(80% 0.12 24);
+  --color-accent-gold: oklch(78% 0.14 80);
+  --color-accent-gold-soft: oklch(30% 0.05 80);
+  --color-success: oklch(70% 0.14 160);
+  --color-success-soft: oklch(27% 0.04 160);
+  --color-warning: oklch(78% 0.14 80);
+  --color-warning-soft: oklch(30% 0.05 80);
+  --color-danger: oklch(70% 0.19 22);
+  --color-danger-soft: oklch(27% 0.05 25);
+  /* dark: กลับทิศ — ink สว่างกว่าพื้น soft ที่เข้ม */
+  --color-success-ink: oklch(78% 0.14 160);
+  --color-warning-ink: oklch(85% 0.12 80);
+  --color-gold-ink: oklch(76% 0.13 80);
+  --color-danger-ink: oklch(75% 0.18 22);
+}
+
+/* ---------- Map tokens → Tailwind (inline = utilities อ้าง var ตอน runtime) ---------- */
+@theme inline {
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-ink: var(--color-ink);
+  --color-tooltip: var(--color-tooltip);
+  --color-on-tooltip: var(--color-on-tooltip);
+  --color-muted: var(--color-muted);
+  --color-on-accent: var(--color-on-accent);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-strong: var(--color-accent-strong);
+  --color-accent-sunken: var(--color-accent-sunken);
+  --color-accent-100: var(--color-accent-100);
+  --color-accent-200: var(--color-accent-200);
+  --color-accent-700: var(--color-accent-700);
+  --color-accent-gold: var(--color-accent-gold);
+  --color-accent-gold-soft: var(--color-accent-gold-soft);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-success-ink: var(--color-success-ink);
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-warning-ink: var(--color-warning-ink);
+  --color-gold-ink: var(--color-gold-ink);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-danger-ink: var(--color-danger-ink);
+
+  --font-sans: var(--font-sans);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-glow-accent: var(--shadow-glow-accent);
+  --shadow-glow-amber: var(--shadow-glow-amber);
+}
+
+/* ---------- Base styles ---------- */
+@layer base {
+  body {
+    @apply bg-surface text-ink;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.125rem); /* ≥17px elderly floor H12 */
+    line-height: 1.6;
+    font-feature-settings: 'kern' on, 'liga' on;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* WCAG 2.2 SC 2.4.11 Focus Not Obscured: ป้องกันไม่ให้ sticky header บังองค์ประกอบที่กำลังโฟกัส */
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* § Tailwind v4 ถอด cursor: pointer ออกจาก <button> และ interactive controls ใน preflight
+   * ทำให้ลิงก์ (<a>/<Link>) ขึ้นรูปมือคลิก แต่ปุ่ม (<button>/<select>/<summary>/checkbox/radio)
+   * กลายเป็นเมาส์ลูกศรธรรมดา (default) ไม่สม่ำเสมอกันทั้งระบบ — คืนค่า pointer ที่ base layer
+   * และแสดง not-allowed เมื่อถูก disabled */
+  a[href],
+  button:not(:disabled),
+  input:where(
+      [type='button'],
+      [type='reset'],
+      [type='submit'],
+      [type='checkbox'],
+      [type='radio'],
+      [type='file'],
+      [type='range'],
+      [type='color']
+    ):not(:disabled),
+  input:not(:disabled)::file-selector-button,
+  select:not(:disabled),
+  summary,
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  [role='link']:not([aria-disabled='true']),
+  label:has(input:where([type='checkbox'], [type='radio'], [type='file']):not(:disabled)),
+  input:where([type='checkbox'], [type='radio']):not(:disabled) + label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* § ไอคอนเวลา/วันที่ของเบราว์เซอร์ชิดขอบขวา — ดันเข้ามาให้หายใจ
+   * ใช้คู่กับ padding ขวาของ Input (fieldPadEndGlyph) เพื่อไม่ให้ข้อความทับ glyph */
+  input:where([type='time'], [type='date'], [type='datetime-local'], [type='month'], [type='week'])::-webkit-calendar-picker-indicator {
+    margin-inline-end: 0.35rem;
+    cursor: pointer;
+  }
+}
+
+/* ---------- Custom utilities ---------- */
+@utility min-h-touch {
+  min-height: var(--touch-target-min);
+}
+
+@utility min-w-touch {
+  min-width: var(--touch-target-min);
+}
+
+/* ---------- Custom scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-surface-sunken);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 9999px;
+  border: 2px solid var(--color-surface-sunken);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-gold);
+}
+
+/* ---------- Thai-inspired pattern overlay ---------- */
+.thai-pattern {
+  background-image: radial-gradient(
+      circle at 25% 25%,
+      var(--color-accent-gold) 0%,
+      transparent 35%
+    ),
+    radial-gradient(circle at 75% 75%, var(--color-accent) 0%, transparent 35%);
+  background-size: 80px 80px;
+  background-position:
+    0 0,
+    40px 40px;
+  opacity: 0.04;
+}
+
+/* ---------- Animated gradient text ---------- */
+.gradient-text {
+  background: linear-gradient(
+    120deg,
+    var(--color-accent),
+    var(--color-accent-gold),
+    var(--color-accent)
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-shift 6s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-text {
+    animation: none;
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes gradient-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* ---------- Glow effects ---------- */
+.glow-accent {
+  box-shadow: var(--shadow-glow-accent);
+}
+
+.glow-amber {
+  box-shadow: var(--shadow-glow-amber);
+}
+
+/* ---------- Pulsing dot ---------- */
+.pulse-ring {
+  position: relative;
+}
+
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* ---------- Floating animation ---------- */
+.float-animate {
+  animation: float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-animate {
+    animation: none;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* ---------- Shimmer effect for skeletons ---------- */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-sunken) 0%,
+    var(--color-surface-raised) 50%,
+    var(--color-surface-sunken) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* ---------- Mesh gradient background ---------- */
+.mesh-gradient {
+  background-color: var(--color-surface);
+  /* § ใช้ color-mix เพื่ออ้าง token ตรง ๆ ทั้งที่ต้องใส่ alpha ต่างกันในแต่ละจุด
+   * เดิมพิมพ์ค่า oklch ซ้ำ 4 บรรทัดพร้อม comment เตือนให้แก้ตามด้วยมือ ซึ่งเป็น
+   * รูปแบบเดียวกับที่ทำให้ favicon ค้างเป็นสีเขียวหลังเปลี่ยน palette
+   * (color-mix เป็น Baseline widely available ตั้งแต่ 2023) */
+  background-image: radial-gradient(
+      at 12% 18%,
+      color-mix(in oklab, var(--color-accent) 12%, transparent) 0px,
+      transparent 50%
+    ),
+    radial-gradient(
+      at 88% 12%,
+      color-mix(in oklab, var(--color-accent-gold) 10%, transparent) 0px,
+      transparent 50%
+    ),
+    radial-gradient(
+      at 33% 88%,
+      color-mix(in oklab, var(--color-accent) 10%, transparent) 0px,
+      transparent 50%
+    ),
+    radial-gradient(
+      at 78% 82%,
+      color-mix(in oklab, var(--color-accent-gold) 8%, transparent) 0px,
+      transparent 50%
+    );
+}
+
+/* ---------- Glassmorphism card ---------- */
+.glass {
+  background: oklch(100% 0 0 / 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid oklch(100% 0 0 / 0.3);
+}
+
+[data-theme='dark'] .glass {
+  background: oklch(20% 0.02 24 / 0.6);
+  border: 1px solid oklch(100% 0 0 / 0.08);
+}
+
+/* ---------- Glassmorphism panel (data surfaces) ----------
+ * .glass ที่ opacity 0.7 + ขอบขาวจาง ๆ เหมาะกับการ์ดโปรโมตบน landing
+ * แต่พออยู่บนหน้าที่มีตาราง/ตัวเลขหนาแน่น (แอดมิน) พื้นหลัง mesh จะทะลุขึ้นมา
+ * ทำให้ข้อความ "ลอย" อ่านยาก — panel จึงทึบกว่า (0.86) และใช้ขอบ token จริง
+ * ผลลัพธ์: ยังเป็นภาษา glassmorphism เดียวกับ landing แต่ contrast ผ่าน AA */
+.glass-panel {
+  background: oklch(100% 0 0 / 0.86);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid var(--color-border);
+}
+
+[data-theme='dark'] .glass-panel {
+  background: oklch(20% 0.02 24 / 0.88);
+  border-color: var(--color-border);
+}
+
+/* ---------- Brand gradient surfaces ----------
+ * ใช้แทนการเขียน style={{ background: 'linear-gradient(...)' }} ซ้ำในแต่ละไฟล์
+ * -br = ทแยงมุม (ใช้กับสี่เหลี่ยม/วงกลมเล็ก เช่นตราแบรนด์, avatar) */
+@utility bg-accent-gradient {
+  background-image: var(--gradient-accent);
+}
+
+@utility bg-accent-gradient-br {
+  background-image: var(--gradient-accent-br);
+}
+
+/* เงาเรืองแสงใต้ปุ่ม primary — เดิมพิมพ์ค่า oklch ซ้ำในทุก call site */
+@utility shadow-accent-glow {
+  box-shadow: var(--shadow-glow-accent);
+}
+
+/* § เงาทอดลึกของการ์ดใหญ่ — คนละตัวกับ shadow-accent-glow โดยตั้งใจ
+ * glow = เรืองแสงใต้ปุ่ม (offset 10px, blur 40px, alpha 0.3)
+ * drop = เงาทอดของการ์ดลอย (offset 25px, blur 50px, alpha 0.1)
+ * เคยเป็นค่า inline ใน Hero tracking card จุดเดียว ยกขึ้นมาเป็น utility เพื่อไม่ให้
+ * ต้องเลือกระหว่าง "กลืนเข้า glow แล้วเงาเปลี่ยน" กับ "คงเป็น inline ต่อไป" */
+@utility shadow-accent-drop {
+  box-shadow: 0 25px 50px -12px color-mix(in oklab, var(--color-accent) 10%, transparent);
+}
+
+/* ซ่อน scrollbar สำหรับแถบแท็บที่เลื่อนแนวนอนบนมือถือ (ยังเลื่อนได้ปกติ) */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- Motion safe guard (enforce reduced-motion respect) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    /* § delay ต้องลดด้วย ไม่เช่นนั้นยังต้องรอ animation/transition ก่อนเห็นเนื้อหา */
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- LIFF bootstrap pre-paint (§ ดู liff-state-redirect.tsx) ----------
+ * inline script ที่หน้าแรกตั้ง html[data-liff-boot] ทันทีที่เจอ ?liff.state=
+ * ก่อนเบราว์เซอร์ paint — กฎนี้ซ่อน landing ไม่ให้ "กระพริบ" ระหว่างรอ
+ * liff.init() แล้ว React overlay ของ LiffStateRedirect (visibility:visible)
+ * จะโชว์ตัวต่อบนพื้นเดียวกัน
+ *
+ * visibility ไม่ใช่ display เพราะลูกที่ประกาศ visible กลับมาได้ (inherit) —
+ * overlay ที่อยู่ใน body จึงมองเห็นได้แม้ body ถูกซ่อน
+ * ผู้เยี่ยมปกติไม่มี attribute นี้ = กติกาไม่ทำงานเลย
+ */
+html[data-liff-boot] {
+  background: var(--color-surface);
+}
+html[data-liff-boot] body {
+  visibility: hidden;
+}
+

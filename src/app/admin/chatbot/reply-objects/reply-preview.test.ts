@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { payloadSummary, typeBadgeClass } from './reply-preview';
+
+describe('reply-preview helpers', () => {
+  it('text สรุปจาก text ไม่เกิน 80 ตัวอักษร', () => {
+    expect(payloadSummary('text', { text: 'สวัสดีครับ' })).toBe('สวัสดีครับ');
+    expect(payloadSummary('text', {})).toBe('—');
+  });
+
+  it('image สรุปจาก url', () => {
+    expect(payloadSummary('image', { url: 'https://example.com/a.png' })).toContain(
+      'https://example.com/a.png',
+    );
+  });
+
+  it('sticker สรุป package/sticker', () => {
+    expect(payloadSummary('sticker', { packageId: '1', stickerId: '2' })).toContain('1');
+  });
+
+  it('location สรุปจาก title', () => {
+    expect(payloadSummary('location', { title: 'Subdistrict Works', address: 'x', latitude: 1, longitude: 1 })).toBe(
+      'Subdistrict Works',
+    );
+  });
+
+  it('flex ใช้ altText ก่อน keys', () => {
+    expect(payloadSummary('flex', { altText: 'เมนูหลัก', type: 'bubble' })).toBe('เมนูหลัก');
+    expect(payloadSummary('flex', { type: 'bubble' })).toBe('type');
+  });
+
+  it('ตัด quickReply ออกจาก keys', () => {
+    expect(payloadSummary('flex', { type: 'bubble', quickReply: { items: [] } })).toBe('type');
+  });
+
+  it('typeBadgeClass แยกสีตามกลุ่ม type', () => {
+    expect(typeBadgeClass('flex')).toContain('accent');
+    expect(typeBadgeClass('image')).toContain('success');
+    expect(typeBadgeClass('text')).toContain('surface');
+  });
+
+  it('payloadSummary กัน payload ผิดรูป', () => {
+    expect(payloadSummary('text', null)).toBe('—');
+    expect(payloadSummary('text', [])).toBe('—');
+  });
+});
