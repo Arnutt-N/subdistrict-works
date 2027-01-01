@@ -70,7 +70,6 @@ async function fillAndSubmit(page: Page, title: string, description: string) {
 
   await fillGeographyCascade(page, geo);
 
-  await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'ส่งเรื่อง' }).click();
 }
 
