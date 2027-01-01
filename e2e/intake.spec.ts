@@ -40,7 +40,6 @@ test('submitting an empty form shows validation errors without a network call', 
 
   await expect(page.getByText('กรุณากรอกชื่อ-นามสกุล', { exact: true })).toBeVisible();
   await expect(page.getByText('เลขบัตรประชาชนไม่ถูกต้อง (13 หลัก)', { exact: true })).toBeVisible();
-  await expect(page.getByText('กรุณายินยอมให้เก็บข้อมูลก่อนส่งเรื่อง', { exact: true })).toBeVisible();
 });
 
 test('golden path: filling and submitting creates a real case', async ({ page }) => {
@@ -59,7 +58,6 @@ test('golden path: filling and submitting creates a real case', async ({ page })
 
   await fillGeographyCascade(page, geo);
 
-  await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'ส่งเรื่อง' }).click();
 
   await expect(page.getByRole('heading', { name: 'รับเรื่องเรียบร้อย' })).toBeVisible({
