@@ -45,4 +45,17 @@ describe('Pagination แบบปุ่ม (หน้าที่เก็บเ
     expect(screen.getByText('ทั้งหมด 4 คน')).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).toBeNull();
   });
+
+  it('รายการลดจนหน้าปัจจุบันไม่มีแล้ว = ยังกดกลับหน้าที่มีได้ ไม่ค้างอยู่หน้าว่าง', async () => {
+    const onPageChange = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(<Pagination currentPage={2} totalPages={1} onPageChange={onPageChange} />);
+    await user.click(screen.getByRole('button', { name: 'หน้าก่อนหน้า' }));
+    expect(onPageChange).toHaveBeenLastCalledWith(1);
+    expect(screen.getByRole('button', { name: 'หน้าถัดไป' })).toBeDisabled();
+
+    rerender(<Pagination currentPage={9} totalPages={3} onPageChange={onPageChange} />);
+    await user.click(screen.getByRole('button', { name: 'หน้าก่อนหน้า' }));
+    expect(onPageChange).toHaveBeenLastCalledWith(3);
+  });
 });

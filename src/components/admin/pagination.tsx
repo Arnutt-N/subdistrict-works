@@ -25,7 +25,9 @@ type PaginationProps = {
  */
 export function Pagination(props: PaginationProps) {
   const { currentPage, totalPages, summary } = props;
-  if (totalPages <= 1 && !summary) return null;
+  // § รวมกรณีรายการลดลงจนหน้าปัจจุบันไม่มีแล้ว ไม่งั้นผู้ใช้ค้างอยู่หน้าว่างโดยไม่มีปุ่มย้อน
+  const hasOtherPages = totalPages > 1 || currentPage > 1;
+  if (!hasOtherPages && !summary) return null;
 
   const targetOf = (page: number): PageTarget =>
     'onPageChange' in props
@@ -45,9 +47,9 @@ export function Pagination(props: PaginationProps) {
       )}
     >
       {summary && <p className="text-sm tabular-nums text-muted">{summary}</p>}
-      {totalPages > 1 && (
+      {hasOtherPages && (
         <nav className="flex items-center justify-center gap-1" aria-label="การแบ่งหน้า">
-          <PageControl target={targetOf(currentPage - 1)} disabled={currentPage <= 1} ariaLabel="หน้าก่อนหน้า">
+          <PageControl target={targetOf(Math.min(currentPage - 1, totalPages))} disabled={currentPage <= 1} ariaLabel="หน้าก่อนหน้า">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </PageControl>
 
