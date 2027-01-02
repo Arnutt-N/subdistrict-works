@@ -61,9 +61,9 @@ beforeEach(() => {
 describe('RichMenuEditClient', () => {
   it('แก้ชื่อ/แถบแชทได้ + แสดง area actions และปุ่มบันทึก', async () => {
     render(<RichMenuEditClient menuId="m1" />);
-    expect(await screen.findByText('แก้ไขเมนู: main-menu-v2')).toBeInTheDocument();
+    expect(await screen.findByText('main-menu-v2')).toBeInTheDocument();
     expect(screen.getByLabelText('ชื่อเมนู')).toHaveValue('main-menu-v2');
-    expect(screen.getByLabelText('Chat Bar Text')).toHaveValue('เปิด/ปิด เมนู');
+    expect(screen.getByLabelText('ข้อความแถบแชท')).toHaveValue('เปิด/ปิด เมนู');
     expect(screen.getByLabelText('ประเภทการทำงานพื้นที่ 1')).toBeInTheDocument();
     expect(screen.getByLabelText('ประเภทการทำงานพื้นที่ 2')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'บันทึกฉบับร่าง' })).toBeInTheDocument();

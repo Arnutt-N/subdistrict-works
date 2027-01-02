@@ -73,7 +73,8 @@ export function CitizensClient({ rows, query }: { rows: CitizenRow[]; query: str
               key={c.id}
               className="flex flex-wrap items-center gap-3 py-3"
             >
-              <div className="min-w-0 flex-1">
+              {/* § ต่ำกว่า lg ชื่อได้เต็มบรรทัด ไม่งั้นปุ่ม 5 ปุ่มบีบชื่อจนเหลือไม่กี่ตัวอักษร */}
+              <div className="min-w-0 flex-1 basis-full lg:basis-0">
                 <p
                   className={cn(
                     'truncate font-semibold',
@@ -114,7 +115,7 @@ export function CitizensClient({ rows, query }: { rows: CitizenRow[]; query: str
                 />
                 {c.isActive ? 'ใช้งาน' : 'ระงับ'}
               </span>
-              <div className="flex flex-none items-center gap-1">
+              <div className="ml-auto flex flex-none items-center gap-1">
                 <EditDialog row={c} open={openDialog === `edit-${c.id}`} onOpenChange={(o) => setOpenDialog(o ? `edit-${c.id}` : null)} />
                 <CidDialog row={c} open={openDialog === `cid-${c.id}`} onOpenChange={(o) => setOpenDialog(o ? `cid-${c.id}` : null)} />
                 {c.lineLinks.length > 0 && (
@@ -138,15 +139,31 @@ export function CitizensClient({ rows, query }: { rows: CitizenRow[]; query: str
                   description={
                     c.caseCount > 0
                       ? `บัญชีนี้มีเรื่องแจ้ง ${c.caseCount} เรื่อง — ลบไม่ได้ ให้ปิดใช้งานแทน`
-                      : `ลบบัญชี ${c.fullName} และบันทึกความยินยอมทั้งหมดหรือไม่ (ทำแล้วทำเลย)`
+                      : `ลบบัญชี ${c.fullName} และบันทึกความยินยอมทั้งหมดหรือไม่ ย้อนกลับไม่ได้`
                   }
                   action={deleteCitizen}
                   submitLabel="ลบถาวร"
+                  blocked={c.caseCount > 0}
                   destructive
                   icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
                   ariaLabel={`ลบบัญชี ${c.fullName}`}
                 />
-                <ToggleCitizenButton citizen={c} />
+                <ConfirmDialog
+                  row={c}
+                  open={openDialog === `toggle-${c.id}`}
+                  onOpenChange={(o) => setOpenDialog(o ? `toggle-${c.id}` : null)}
+                  title={c.isActive ? 'ระงับบัญชี' : 'เปิดใช้งานบัญชี'}
+                  description={
+                    c.isActive
+                      ? `เรื่องของ ${c.fullName} จะซ่อนจากช่องทางประชาชนจนกว่าจะเปิดใช้งานใหม่`
+                      : `เปิดใช้งานบัญชีของ ${c.fullName} อีกครั้ง`
+                  }
+                  action={toggleCitizenActive}
+                  submitLabel={c.isActive ? 'ระงับบัญชี' : 'เปิดใช้งาน'}
+                  destructive={c.isActive}
+                  icon={<Power className="h-4 w-4" aria-hidden="true" />}
+                  ariaLabel={`${c.isActive ? 'ระงับ' : 'เปิดใช้งาน'}บัญชี ${c.fullName}`}
+                />
               </div>
             </li>
           ))}
@@ -242,7 +259,7 @@ function CidDialog({ row, open, onOpenChange }: { row: CitizenRow; open: boolean
         <DialogHeader>
           <DialogTitle>ผูกเลขบัตรประชาชน</DialogTitle>
           <DialogDescription>
-            {row.fullName} — ระบบตรวจ checksum และผูกด้วย hash เท่านั้น ไม่เก็บเลขบัตรจริง
+            {row.fullName} — ระบบตรวจความถูกต้องของเลขแล้วเก็บเป็นรหัสย้อนกลับไม่ได้ ไม่เก็บเลขบัตรจริง
           </DialogDescription>
         </DialogHeader>
         <form action={action} className="space-y-4">
@@ -292,6 +309,7 @@ function ConfirmDialog({
   description,
   action,
   submitLabel,
+  blocked = false,
   destructive,
   icon,
   ariaLabel,
@@ -303,6 +321,8 @@ function ConfirmDialog({
   description: string;
   action: (prevState: CitizenActionState, formData: FormData) => Promise<CitizenActionState>;
   submitLabel: string;
+  /** ทำไม่ได้ตามเงื่อนไขของข้อมูล — กล่องบอกเหตุผลอย่างเดียว ไม่มีปุ่มยืนยันให้กดแล้วโดนปฏิเสธ */
+  blocked?: boolean;
   destructive?: boolean;
   icon: ReactNode;
   ariaLabel: string;
@@ -319,7 +339,7 @@ function ConfirmDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (!next && !pending ? onOpenChange(false) : undefined)}>
+    <Dialog open={open} onOpenChange={(next) => { if (!pending) onOpenChange(next); }}>
       <DialogTrigger asChild>
         <Button
           type="button"
@@ -346,52 +366,24 @@ function ConfirmDialog({
           {state.error && <FormAlert>{state.error}</FormAlert>}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={pending}>
-              ยกเลิก
+              {blocked ? 'ปิด' : 'ยกเลิก'}
             </Button>
-            <Button type="submit" size="sm" variant={destructive ? 'destructive' : 'primary'} disabled={pending}>
-              {pending ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  กำลังทำ...
-                </>
-              ) : (
-                submitLabel
-              )}
-            </Button>
+            {!blocked && (
+              <Button type="submit" size="sm" variant={destructive ? 'destructive' : 'primary'} disabled={pending}>
+                {pending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    กำลังทำ...
+                  </>
+                ) : (
+                  submitLabel
+                )}
+              </Button>
+            )}
           </div>
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function ToggleCitizenButton({ citizen }: { citizen: CitizenRow }) {
-  const [state, formAction, pending] = useActionState(toggleCitizenActive, initial);
-
-  return (
-    <form action={formAction} className="inline-flex items-center gap-1">
-      <input type="hidden" name="userId" value={citizen.id} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="sm"
-        disabled={pending}
-        aria-busy={pending}
-        aria-label={`${citizen.isActive ? 'ระงับ' : 'เปิดใช้งาน'}บัญชี ${citizen.fullName}`}
-        title={citizen.isActive ? 'ระงับ (เรื่องซ่อนจากช่องทางประชาชน)' : 'เปิดใช้งาน'}
-      >
-        {pending ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <Power className="h-4 w-4" aria-hidden="true" />
-        )}
-      </Button>
-      {state?.error && (
-        <span role="alert" className="text-xs text-danger-ink">
-          {state.error}
-        </span>
-      )}
-    </form>
   );
 }
 

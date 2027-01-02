@@ -82,30 +82,30 @@ export function DatePresetFilter({
             })}
         </div>
 
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
-          <span aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-border sm:block" />
+        <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-nowrap">
+          <span aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-border lg:block" />
           <span className="shrink-0 text-xs text-muted">กำหนดเอง</span>
-          <div className="min-w-0 grow basis-48 sm:w-auto sm:grow-0 sm:basis-auto">
+          <div className="min-w-0 grow basis-52 lg:w-auto lg:grow-0 lg:basis-auto">
             <ThaiDatePicker
               label="จากวันที่"
               placeholder="จากวันที่"
               value={customStart}
               onChange={onCustomStartChange}
               disabled={disabled}
-              className="w-full sm:w-52"
+              className="w-full lg:w-52"
             />
           </div>
           <span aria-hidden="true" className="shrink-0 text-xs text-muted">
             ถึง
           </span>
-          <div className="min-w-0 grow basis-48 sm:w-auto sm:grow-0 sm:basis-auto">
+          <div className="min-w-0 grow basis-52 lg:w-auto lg:grow-0 lg:basis-auto">
             <ThaiDatePicker
               label="ถึงวันที่"
               placeholder="ถึงวันที่"
               value={customEnd}
               onChange={onCustomEndChange}
               disabled={disabled}
-              className="w-full sm:w-52"
+              className="w-full lg:w-52"
             />
           </div>
         </div>
@@ -127,7 +127,7 @@ export function DatePresetFilter({
       </div>
 
       {problem && (
-        <p role="alert" className="w-full rounded-lg bg-danger/10 p-2 text-xs font-medium text-danger">
+        <p role="alert" className="w-full rounded-lg bg-danger-soft p-2 text-xs font-medium text-danger-ink">
           {CUSTOM_RANGE_MESSAGES[problem]}
         </p>
       )}

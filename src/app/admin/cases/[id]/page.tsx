@@ -22,6 +22,7 @@ import { BUDGET_LABELS_TH } from '@/lib/cases/budget';
 import { getActiveDepartments, getActiveOfficers } from '@/lib/queries/lookups';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { STATUS_LABELS_TH } from '@/lib/cases/state-machine';
+import { CASE_UPDATE_TYPE_LABELS_TH } from '@/lib/cases/update-types';
 import { formatThaiDateTime } from '@/lib/thai-date';
 import { CaseStatusBadge } from '@/components/ui/case-status-badge';
 import { CaseDetailClient } from './case-detail-client';
@@ -252,12 +253,10 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              <span className="font-mono">{caseRow.id}</span>
-              {caseRow.trackingCode && (
-                <span className="rounded-pill bg-accent-sunken px-2 py-0.5 font-mono font-semibold text-accent-strong ring-1 ring-accent-strong/20 ring-inset">
-                  {caseRow.trackingCode}
-                </span>
-              )}
+              {/* § เลขเดียวกับที่ประชาชนถือ — id ภายในเป็น UUID ใช้คุยกันไม่ได้ แสดงเฉพาะแถวที่ไม่มีเลขติดตาม */}
+              <span className="rounded-pill bg-accent-sunken px-2 py-0.5 font-mono font-semibold text-accent-strong ring-1 ring-accent-strong/20 ring-inset">
+                {caseRow.trackingCode ?? caseRow.id}
+              </span>
               {caseRow.priority === 'urgent' && (
                 <span className="rounded-pill bg-danger-soft px-2 py-0.5 font-semibold text-danger-ink ring-1 ring-danger-ink/20 ring-inset">
                   ฉุกเฉิน
@@ -269,9 +268,9 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
                 </span>
               )}
             </div>
-            <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
               {caseRow.title}
-            </h1>
+            </h2>
           </div>
           <CaseStatusBadge status={caseRow.status} />
         </div>
@@ -387,7 +386,7 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
                     <div className="flex items-start justify-between gap-2 text-xs text-muted">
                       <span>
                         {actor?.fullName ?? 'ระบบ'} ·{' '}
-                        <span className="font-medium">{entry.updateType}</span>
+                        <span className="font-medium">{CASE_UPDATE_TYPE_LABELS_TH[entry.updateType]}</span>
                       </span>
                       <time dateTime={entry.createdAt.toISOString()}>
                         {formatThaiDateTime(entry.createdAt)}

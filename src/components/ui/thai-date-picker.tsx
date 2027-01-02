@@ -351,7 +351,7 @@ export function ThaiDatePicker({
             disabled={disabled}
             aria-label={`ล้าง${label}`}
             onClick={clearValue}
-            className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger transition-colors duration-fast hover:bg-danger hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong"
+            className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger-ink transition-colors duration-fast hover:bg-danger hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -372,7 +372,7 @@ export function ThaiDatePicker({
       </div>
 
       {fieldError && (
-        <p role="alert" className="mt-1 text-xs font-medium text-danger">
+        <p role="alert" className="mt-1 text-xs font-medium text-danger-ink">
           {fieldError}
         </p>
       )}

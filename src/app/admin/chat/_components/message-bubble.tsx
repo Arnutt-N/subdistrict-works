@@ -161,7 +161,7 @@ export function MessageBubble({
             <button
               type="button"
               onClick={() => onRetry(msg)}
-              className="inline-flex items-center gap-1 font-semibold text-danger underline underline-offset-2"
+              className="inline-flex items-center gap-1 font-semibold text-danger-ink underline underline-offset-2"
             >
               <AlertCircle className="h-3 w-3" aria-hidden="true" />
               ส่งไม่สำเร็จ - ลองอีกครั้ง

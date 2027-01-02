@@ -40,7 +40,7 @@ export const TOKEN_GROUPS: TokenGroup[] = [
     ],
   },
   {
-    title: 'สีหลัก — น้ำเงิน 255°',
+    title: 'สีหลัก — แดงเลือดนก 24°',
     note: 'chroma ถูกจำกัดด้วยเพดาน sRGB ตาม lightness ดู DESIGN.md §2',
     tokens: [
       { name: '--color-accent-sunken', use: 'พื้น badge, hover' },

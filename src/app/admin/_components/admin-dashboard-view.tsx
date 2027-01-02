@@ -141,7 +141,7 @@ export function AdminDashboardView({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-success" />
-            <span>ระบบประมวลผลข้อมูลอัตโนมัติ (Cron Refresh ทุกเที่ยงคืน)</span>
+            <span>สรุปข้อมูลใหม่อัตโนมัติทุกเที่ยงคืน</span>
           </div>
           <p>
             Subdistrict Works อ.เมืองเดโม จ.เดโมบุรี • ระบบรับเรื่องร้องเรียนและบริการประชาชน

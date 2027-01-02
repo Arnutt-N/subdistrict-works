@@ -38,7 +38,7 @@ describe('HealthClient error', () => {
       .mockResolvedValueOnce({ ok: false, error: 'Forbidden', status: 403, code: 'FORBIDDEN' });
     render(<HealthClient />);
     expect(await screen.findByText('ปกติ')).toBeInTheDocument();
-    screen.getByRole('button', { name: /refresh/i }).click();
+    screen.getByRole('button', { name: 'รีเฟรช' }).click();
     await waitFor(() => expect(screen.getByText('Forbidden')).toBeInTheDocument());
     expect(screen.getByText('ปกติ')).toBeInTheDocument();
   });

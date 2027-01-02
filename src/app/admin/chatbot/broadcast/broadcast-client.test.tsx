@@ -63,12 +63,11 @@ beforeEach(() => {
 });
 
 describe('BroadcastClient ตาราง ระบบต้นแบบ', () => {
-  it('หัวตาราง 6 คอลัมน์ + PageHeader + footer ทั้งหมด N รายการ', async () => {
+  it('หัวตาราง 6 คอลัมน์ + footer ทั้งหมด N รายการ', async () => {
     render(<BroadcastClient />);
     // § findByRole('table') คืนได้ตั้งแต่ thead โผล่ — ต้องรอแถวจริงกัน assertion แถวพังแบบ flaky
     expect(await screen.findByText('ประกาศน้ำประปา')).toBeInTheDocument();
     expect(screen.getByText('ชื่อแคมเปญ')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'ส่งข้อความแบบกระจาย' })).toBeInTheDocument();
     expect(screen.getByText('ประเภท')).toBeInTheDocument();
     expect(screen.getByText('สถานะ')).toBeInTheDocument();
     expect(screen.getByText('ผู้รับ')).toBeInTheDocument();
@@ -87,18 +86,18 @@ describe('BroadcastClient ตาราง ระบบต้นแบบ', () =>
     expect(await screen.findByText('ประกาศน้ำประปาหยุดจ่ายวันนี้')).toBeInTheDocument();
   });
 
-  it('ห้องว่างแสดง empty ระบบต้นแบบ + ปุ่มสร้างข้อความแรก', async () => {
+  it('ห้องว่างแสดง empty ระบบต้นแบบ + ปุ่มสร้างประกาศแรก', async () => {
     listBroadcasts.mockResolvedValue(page([]));
     render(<BroadcastClient />);
-    expect(await screen.findByText('ยังไม่มีข้อความ Broadcast')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'สร้างข้อความแรก' })).toBeInTheDocument();
+    expect(await screen.findByText('ยังไม่มีประกาศ')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'สร้างประกาศแรก' })).toBeInTheDocument();
   });
 
   it('ฟิลเตอร์สถานะเปลี่ยนแล้ว reload', async () => {
     const user = userEvent.setup();
     listBroadcasts.mockResolvedValue(page([]));
     render(<BroadcastClient />);
-    await screen.findByText('ยังไม่มีข้อความ Broadcast');
+    await screen.findByText('ยังไม่มีประกาศ');
 
     await user.click(screen.getByRole('combobox', { name: 'กรองสถานะ' }));
     await user.click(await screen.findByRole('option', { name: 'ส่งแล้ว' }));

@@ -111,7 +111,9 @@ function PageLink({
 }) {
   if (disabled) {
     return (
+      // § role="link" — span เปล่าใส่ aria-label/aria-disabled ไม่ได้ ตัวอ่านหน้าจอจะข้ามชื่อปุ่ม
       <span
+        role="link"
         aria-disabled="true"
         aria-label={ariaLabel}
         className={cn(

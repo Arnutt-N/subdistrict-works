@@ -21,6 +21,24 @@ export const REPLY_OBJECT_TYPES = [
 
 export type ReplyObjectType = (typeof REPLY_OBJECT_TYPES)[number];
 
+/** ชื่อไทยของชนิดข้อความ — ใช้ทุกที่ที่แสดงชนิดให้เจ้าหน้าที่เห็น */
+export const REPLY_OBJECT_TYPE_LABELS_TH: Record<ReplyObjectType, string> = {
+  flex: 'การ์ด Flex',
+  template: 'เทมเพลตปุ่ม',
+  text: 'ข้อความ',
+  text_v2: 'ข้อความ v2',
+  image: 'รูปภาพ',
+  sticker: 'สติกเกอร์',
+  video: 'วิดีโอ',
+  audio: 'เสียง',
+  location: 'ตำแหน่ง',
+  imagemap: 'รูปแบ่งปุ่ม',
+};
+
+export function replyObjectTypeLabel(type: string): string {
+  return (REPLY_OBJECT_TYPE_LABELS_TH as Record<string, string>)[type] ?? type;
+}
+
 export const replyObjectTypeSchema = z.enum(REPLY_OBJECT_TYPES);
 
 /** เพดาน items ของ quickReply ต่อข้อความ (โควตา LINE Messaging API) */

@@ -53,8 +53,8 @@ describe('IntentDetailClient', () => {
     render(<IntentDetailClient intentId="i1" />);
     await screen.findByText('กี่โมง');
 
-    await user.click(screen.getByRole('button', { name: 'ลบ keyword กี่โมง' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('ต้องเหลือ keyword อย่างน้อย 1 คำ');
+    await user.click(screen.getByRole('button', { name: 'ลบคำสำคัญ กี่โมง' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('ต้องเหลือคำสำคัญอย่างน้อย 1 คำ');
     expect(updateIntent).not.toHaveBeenCalled();
   });
 
@@ -73,8 +73,8 @@ describe('IntentDetailClient', () => {
     render(<IntentDetailClient intentId="i1" />);
     await screen.findByText('เปิดกี่โมง');
 
-    await user.click(screen.getByRole('button', { name: 'ลบ keyword เปิดกี่โมง' }));
-    expect(await screen.findByText('ลบ keyword')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'ลบคำสำคัญ เปิดกี่โมง' }));
+    expect(await screen.findByText('ลบคำสำคัญ')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'ลบ' }));
 
     await waitFor(() => expect(updateIntent).toHaveBeenCalled());
@@ -95,7 +95,7 @@ describe('IntentDetailClient', () => {
   it('หมวดไม่พร้อมแสดงเหตุผล', async () => {
     getIntent.mockResolvedValue({ ok: true, data: intent({ keywords: [] }) });
     render(<IntentDetailClient intentId="i1" />);
-    expect(await screen.findByText('ไม่พร้อม (ยังไม่มี keyword)')).toBeInTheDocument();
+    expect(await screen.findByText('ไม่พร้อม (ยังไม่มีคำสำคัญ)')).toBeInTheDocument();
   });
 
   it('ไม่มีหมวดแสดงข้อความไทย', async () => {

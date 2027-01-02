@@ -21,7 +21,7 @@ export async function POST(
 
   const [row] = await db.select({ id: chatBroadcasts.id, status: chatBroadcasts.status }).from(chatBroadcasts).where(eq(chatBroadcasts.id, id)).limit(1);
   if (!row) {
-    return NextResponse.json({ error: 'ไม่พบ broadcast' }, { status: 404 });
+    return NextResponse.json({ error: 'ไม่พบประกาศ' }, { status: 404 });
   }
   if (row.status === 'sent' || row.status === 'sending') {
     return NextResponse.json({ error: 'ส่งแล้วหรือกำลังส่ง' }, { status: 409 });
@@ -54,7 +54,7 @@ export async function POST(
     return NextResponse.json({ error: 'ส่งแล้วหรือกำลังส่ง' }, { status: 409 });
   }
   if (outcome.kind === 'skipped-invalid-target') {
-    return NextResponse.json({ ok: false, error: 'เป้าหมาย broadcast ไม่ถูกต้อง' }, { status: 422 });
+    return NextResponse.json({ ok: false, error: 'กลุ่มผู้รับประกาศไม่ถูกต้อง' }, { status: 422 });
   }
   if (outcome.kind === 'deferred') {
     return NextResponse.json({ ok: true, deferred: true, nextAttemptAt: outcome.nextAttemptAt });

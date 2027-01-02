@@ -167,7 +167,7 @@ function DepartmentForm({ row, onDone }: { row?: DepartmentRow; onDone: () => vo
         />
       </div>
       <div>
-        <Label htmlFor={`d-slug-${row?.id ?? 'new'}`}>slug</Label>
+        <Label htmlFor={`d-slug-${row?.id ?? 'new'}`}>รหัสอ้างอิง (ภาษาอังกฤษ)</Label>
         <Input
           id={`d-slug-${row?.id ?? 'new'}`}
           name="slug"
@@ -333,7 +333,7 @@ function CategoryForm({
         />
       </div>
       <div>
-        <Label htmlFor={`c-slug-${uid}`}>slug</Label>
+        <Label htmlFor={`c-slug-${uid}`}>รหัสอ้างอิง (ภาษาอังกฤษ)</Label>
         <Input
           id={`c-slug-${uid}`}
           name="slug"

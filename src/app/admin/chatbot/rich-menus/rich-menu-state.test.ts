@@ -37,13 +37,13 @@ describe('isSyncedMenu / needsResync', () => {
 });
 
 describe('menuStatusPill — ลำดับ sync ก่อน display mode', () => {
-  it('active + synced = ACTIVE', () => {
-    expect(menuStatusPill(fields()).label).toBe('ACTIVE');
+  it('active + synced = ใช้งานอยู่', () => {
+    expect(menuStatusPill(fields()).label).toBe('ใช้งานอยู่');
   });
 
-  it('sync error = SYNC FAILED พร้อม title', () => {
+  it('sync error = ซิงค์ไม่สำเร็จ พร้อม title', () => {
     const pill = menuStatusPill(fields({ syncStatus: 'error', status: 'draft', lastSyncError: 'boom' }));
-    expect(pill.label).toBe('SYNC FAILED');
+    expect(pill.label).toBe('ซิงค์ไม่สำเร็จ');
     expect(pill.title).toBe('boom');
   });
 
@@ -75,7 +75,7 @@ describe('menuStatusPill — ลำดับ sync ก่อน display mode', ()
   });
 
   it('draft ที่ยังไม่ sync = DRAFT', () => {
-    expect(menuStatusPill(fields({ status: 'draft', lineRichMenuId: null })).label).toBe('DRAFT');
+    expect(menuStatusPill(fields({ status: 'draft', lineRichMenuId: null })).label).toBe('ร่าง');
   });
 });
 

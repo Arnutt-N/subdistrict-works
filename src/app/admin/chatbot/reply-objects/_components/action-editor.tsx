@@ -33,14 +33,14 @@ export function ActionEditor({
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-48 flex-1">
           <Input
-            aria-label="ป้ายปุ่ม (label)"
-            placeholder="ป้ายปุ่ม (label)"
+            aria-label="ชื่อบนปุ่ม"
+            placeholder="ชื่อบนปุ่ม"
             value={action.label ?? ''}
             onChange={(e) => set({ label: e.target.value })}
           />
         </span>
         <SelectField
-          ariaLabel="ชนิด action"
+          ariaLabel="การทำงานของปุ่ม"
           value={type}
           onValueChange={(next) => set({ type: next })}
           options={ACTION_TYPES.map((t) => ({ value: t, label: t }))}
@@ -55,8 +55,8 @@ export function ActionEditor({
 
       {type === 'message' && (
         <Input
-          aria-label="ข้อความที่จะส่ง (text)"
-          placeholder="ข้อความที่จะส่ง (text)"
+          aria-label="ข้อความที่จะส่ง"
+          placeholder="ข้อความที่จะส่ง"
           value={action.text ?? ''}
           onChange={(e) => set({ text: e.target.value })}
         />
@@ -64,7 +64,7 @@ export function ActionEditor({
       {type === 'uri' && (
         <>
           <Input
-            aria-label="ลิงก์ (uri)"
+            aria-label="ลิงก์"
             placeholder="https://example.com"
             value={uriValue}
             aria-invalid={hasInvalidUri || undefined}
@@ -72,7 +72,7 @@ export function ActionEditor({
             onChange={(e) => set({ uri: e.target.value })}
           />
           {hasInvalidUri && (
-            <p id={uriErrorId} role="alert" className="text-xs text-danger">
+            <p id={uriErrorId} role="alert" className="text-xs text-danger-ink">
               {URI_SCHEME_ERROR_TH}
             </p>
           )}
@@ -81,14 +81,14 @@ export function ActionEditor({
       {type === 'postback' && (
         <>
           <Input
-            aria-label="ข้อมูล postback (data)"
-            placeholder="data (เช่น action=buy&id=1)"
+            aria-label="ข้อมูลที่ส่งกลับระบบ (postback)"
+            placeholder="ข้อมูลที่ส่งกลับระบบ เช่น action=track&id=1"
             value={action.data ?? ''}
             onChange={(e) => set({ data: e.target.value })}
           />
           <Input
-            aria-label="displayText (ไม่บังคับ)"
-            placeholder="displayText (ไม่บังคับ)"
+            aria-label="ข้อความที่แสดงในแชทเมื่อกด (ไม่บังคับ)"
+            placeholder="ข้อความที่แสดงในแชทเมื่อกด (ไม่บังคับ)"
             value={action.displayText ?? ''}
             onChange={(e) => set({ displayText: e.target.value })}
           />

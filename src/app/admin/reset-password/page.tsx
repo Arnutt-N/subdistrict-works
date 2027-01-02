@@ -55,7 +55,7 @@ export default async function ResetPasswordPage({
                   href="/admin/forgot-password"
                   className="mt-6 inline-flex min-h-touch items-center justify-center rounded-md bg-accent-gradient px-7 font-semibold text-on-accent shadow-md hover:opacity-90"
                 >
-                  ขอลิงก์ใหม่
+                  ดูวิธีขอรหัสผ่านใหม่
                 </Link>
               </>
             )}

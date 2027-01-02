@@ -39,7 +39,7 @@ export function typeBadgeClass(objectType: string): string {
       return 'bg-accent-sunken text-accent-strong';
     case 'image':
     case 'video':
-      return 'bg-success/10 text-success';
+      return 'bg-success-soft text-success-ink';
     case 'sticker':
       return 'bg-warning-soft text-warning-ink';
     default:

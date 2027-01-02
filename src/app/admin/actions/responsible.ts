@@ -190,7 +190,7 @@ export async function toggleResponsibleActive(
   }
 
   revalidatePath(PATH);
-  return { error: null, success: next ? 'เปิดใช้งานแล้ว' : 'ปิดใช้งานแล้ว (แถวที่อ้างถึงค้าง blocked)' };
+  return { error: null, success: next ? 'เปิดใช้งานแล้ว' : 'ปิดใช้งานแล้ว (แถวที่อ้างถึงค่านี้จะยังนำเข้าไม่ได้)' };
 }
 
 export async function deleteResponsible(

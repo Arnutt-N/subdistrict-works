@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
   // § pattern เดียวกับ service — boundary ตรวจก่อน ไม่พึ่ง service อย่างเดียว
   if (!isValidAliasId(result.data.aliasId)) {
-    return NextResponse.json({ error: 'ชื่อ alias ใช้ได้แค่ a-z A-Z 0-9 _ - ยาวไม่เกิน 50' }, { status: 400 });
+    return NextResponse.json({ error: 'ชื่อนามแฝงใช้ได้แค่ a-z A-Z 0-9 _ - ยาวไม่เกิน 50 ตัว' }, { status: 400 });
   }
 
   const created = await createMenuAlias(result.data.aliasId, result.data.menuId);

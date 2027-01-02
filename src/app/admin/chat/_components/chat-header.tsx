@@ -133,7 +133,7 @@ export function ChatHeader({
           {mode === 'resolved' && (
             <Button type="button" variant="outline" size="sm" onClick={() => onModeChange('bot_active')}>
               <Bot className="h-4 w-4" aria-hidden="true" />
-              คืนให้ Bot
+              คืนให้บอท
             </Button>
           )}
 

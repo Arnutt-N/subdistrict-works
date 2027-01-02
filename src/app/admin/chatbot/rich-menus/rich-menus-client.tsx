@@ -105,15 +105,15 @@ export function RichMenusClient() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Rich Menus" subtitle="จัดการเมนู LINE Official Account">
+      <PageHeader subtitle="เมนูรูปภาพที่แสดงใต้ช่องแชทของ LINE OA">
         <Link href="/admin/chatbot/rich-menus/aliases">
           <Button variant="ghost" size="sm" className="gap-1.5">
-            <Link2 className="h-4 w-4" /> Aliases
+            <Link2 className="h-4 w-4" /> นามแฝง
           </Button>
         </Link>
         <Link href="/admin/chatbot/rich-menus/new">
           <Button size="sm" className="gap-1.5">
-            <Plus className="h-4 w-4" /> New Menu
+            <Plus className="h-4 w-4" /> สร้างริชเมนู
           </Button>
         </Link>
       </PageHeader>
@@ -132,7 +132,7 @@ export function RichMenusClient() {
           role="status"
           className={cn(
             'rounded-lg px-4 py-3 text-sm font-medium',
-            feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger',
+            feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink',
           )}
         >
           {feedback.msg}
@@ -156,7 +156,7 @@ export function RichMenusClient() {
             <table className="w-full min-w-180 text-left">
               <thead>
                 <tr className="border-b border-border/50 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th scope="col" className="w-40 px-4 py-3 text-center">Preview</th>
+                  <th scope="col" className="w-40 px-4 py-3 text-center">ตัวอย่าง</th>
                   <th scope="col" className="px-4 py-3">รายละเอียดเมนู</th>
                   <th scope="col" className="px-4 py-3 text-center">สถานะ</th>
                   <th scope="col" className="px-4 py-3 text-center">จัดการ</th>
@@ -183,7 +183,7 @@ export function RichMenusClient() {
                             />
                           ) : (
                             <div className="flex h-full items-center justify-center bg-surface-sunken px-2 text-center text-xs text-muted">
-                              No Image
+                              ยังไม่มีรูป
                             </div>
                           )}
                         </div>
@@ -191,11 +191,11 @@ export function RichMenusClient() {
                       <td className="px-4 py-4">
                         <p className="font-semibold text-ink">{item.name}</p>
                         <p className="mt-1 text-xs text-muted">
-                          <span className="font-medium">Bar Text:</span>{' '}
+                          <span className="font-medium">ข้อความแถบแชท:</span>{' '}
                           <span className="italic">&quot;{item.chatBarText}&quot;</span>
                         </p>
-                        <p className="mt-1 truncate font-mono text-xs text-muted" title={item.lineRichMenuId ?? 'LOCAL_ONLY'}>
-                          {item.lineRichMenuId ?? 'LOCAL_ONLY'}
+                        <p className="mt-1 truncate font-mono text-xs text-muted" title={item.lineRichMenuId ?? 'ยังไม่ส่งไป LINE'}>
+                          {item.lineRichMenuId ?? 'ยังไม่ส่งไป LINE'}
                         </p>
                         {(item.userLinkCount ?? 0) > 0 && (
                           <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-accent-sunken px-1.5 py-0.5 text-xs font-bold text-accent-strong">
@@ -225,7 +225,7 @@ export function RichMenusClient() {
                               disabled={syncingId === item.id}
                             >
                               <RefreshCw className="h-3.5 w-3.5" />
-                              {syncingId === item.id ? 'กำลังซิงค์...' : 'Sync to LINE'}
+                              {syncingId === item.id ? 'กำลังซิงค์...' : 'ซิงค์ไป LINE'}
                             </Button>
                           )}
                           {action === 'resync' && (
@@ -241,7 +241,7 @@ export function RichMenusClient() {
                                 ? 'กำลังซิงค์...'
                                 : needsResync(item)
                                   ? 'ซิงค์การแก้ไข'
-                                  : 'Re-sync'}
+                                  : 'ซิงค์อีกครั้ง'}
                             </Button>
                           )}
                           {item.lineRichMenuId && (
@@ -260,12 +260,12 @@ export function RichMenusClient() {
                           )}
                           {action === 'publish' && (
                             <Button size="sm" onClick={() => handlePublish(item)} disabled={publishingId !== null}>
-                              {publishingId === item.id ? 'กำลังตั้งค่า...' : 'Set Active'}
+                              {publishingId === item.id ? 'กำลังตั้งค่า...' : 'ตั้งเป็นเมนูหลัก'}
                             </Button>
                           )}
                           {action === null && (
                             <span className="rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-black tracking-widest text-success-ink">
-                              Live Now
+                              เมนูหลักตอนนี้
                             </span>
                           )}
 
@@ -316,7 +316,7 @@ export function RichMenusClient() {
             ? [
                 { label: 'ชื่อเมนู', value: viewMenu.name },
                 { label: 'ข้อความแถบแชท', value: <span className="italic">&quot;{viewMenu.chatBarText}&quot;</span> },
-                { label: 'LINE Rich Menu ID', value: <span className="font-mono text-xs">{viewMenu.lineRichMenuId ?? 'LOCAL_ONLY'}</span> },
+                { label: 'รหัสเมนูบน LINE', value: <span className="font-mono text-xs">{viewMenu.lineRichMenuId ?? 'ยังไม่ส่งไป LINE'}</span> },
                 {
                   label: 'ช่วงเวลาแสดงผล',
                   value:
@@ -363,7 +363,7 @@ export function RichMenusClient() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         title="ยืนยันการลบ"
-        description={`ต้องการลบ Rich Menu "${deleteTarget?.name ?? ''}" หรือไม่?`}
+        description={`ต้องการลบริชเมนู "${deleteTarget?.name ?? ''}" หรือไม่?`}
         confirmText="ลบ"
         danger
         busy={deleting}

@@ -113,7 +113,7 @@ export function IntentSection() {
       .map((r) => ({ keyword: r.keyword.trim(), matchType: r.matchType }))
       .filter((r) => r.keyword.length > 0);
     if (keywords.length === 0) {
-      notify('error', 'กรุณากรอก keyword อย่างน้อย 1 คำ');
+      notify('error', 'กรุณากรอกคำสำคัญอย่างน้อย 1 คำ');
       return;
     }
     const responses = form.responseRows
@@ -185,7 +185,7 @@ export function IntentSection() {
         <div
           role="status"
           className={`rounded-lg px-4 py-3 text-sm font-medium ${
-            feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
+            feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'
           }`}
         >
           {feedback.msg}
@@ -197,15 +197,15 @@ export function IntentSection() {
           action={
             <Button onClick={openCreate} className="min-h-touch gap-1.5">
               <Plus className="h-4 w-4" />
-              New Category
+              เพิ่มหมวดเจตนา
             </Button>
           }
         >
-          Intent Categories
+          หมวดเจตนา
         </AdminCardTitle>
 
         <p className="mb-3 text-sm text-muted">
-          บอทจับคู่ข้อความตามลำดับ exact → ขึ้นต้น → มีคำนี้ → regex หมวดที่ไม่มี keyword
+          บอทจับคู่ข้อความตามลำดับ ตรงทั้งคำ → ขึ้นต้น → มีคำนี้ → รูปแบบ (regex) หมวดที่ไม่มีคำสำคัญ
           หรือคำตอบจะไม่ถูกเปิดใช้
         </p>
 
@@ -215,15 +215,15 @@ export function IntentSection() {
           <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />
         ) : items.length === 0 ? (
           <div className="py-12 text-center text-muted">
-            ยังไม่มีหมวดเจตนา — กด &quot;New Category&quot; เพื่อเริ่มสร้าง
+            ยังไม่มีหมวดเจตนา — กด &quot;เพิ่มหมวดเจตนา&quot; เพื่อเริ่มสร้าง
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase text-muted">
-                  <th className="px-3 py-2 font-medium">Category</th>
-                  <th className="px-3 py-2 font-medium">Keywords</th>
+                  <th className="px-3 py-2 font-medium">หมวด</th>
+                  <th className="px-3 py-2 font-medium">คำสำคัญ</th>
                   <th className="px-3 py-2 text-center font-medium">สถานะ</th>
                   <th className="px-3 py-2 text-right font-medium">จัดการ</th>
                 </tr>
@@ -299,7 +299,7 @@ export function IntentSection() {
                             className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-danger/10"
                             aria-label={`ลบ ${item.name}`}
                           >
-                            <Trash2 className="h-4 w-4 text-danger" />
+                            <Trash2 className="h-4 w-4 text-danger-ink" />
                           </button>
                         </div>
                       </td>
@@ -325,7 +325,7 @@ export function IntentSection() {
             <Button
               onClick={() => void handleDelete()}
               disabled={deleting}
-              className="bg-danger text-on-accent hover:bg-danger/90"
+              variant="destructive"
             >
               {deleting ? 'กำลังลบ...' : 'ยืนยันลบ'}
             </Button>
@@ -336,7 +336,7 @@ export function IntentSection() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingId ? 'แก้ไขหมวด' : 'เพิ่ม Category ใหม่'}</DialogTitle>
+            <DialogTitle>{editingId ? 'แก้ไขหมวดเจตนา' : 'เพิ่มหมวดเจตนา'}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
@@ -361,12 +361,12 @@ export function IntentSection() {
             </div>
 
             <div>
-              <Label id="intent-keywords-label">Keywords *</Label>
+              <Label id="intent-keywords-label">คำสำคัญ *</Label>
               <div className="space-y-2" role="group" aria-labelledby="intent-keywords-label">
                 {form.keywordRows.map((row, i) => (
                   <div key={i} className="flex flex-wrap items-center gap-2">
                     <Input
-                      aria-label={`keyword ที่ ${i + 1}`}
+                      aria-label={`คำสำคัญที่ ${i + 1}`}
                       value={row.keyword}
                       onChange={(e) =>
                         setForm((f) => ({
@@ -380,7 +380,7 @@ export function IntentSection() {
                       className="flex-1"
                     />
                     <SelectField
-                      ariaLabel={`วิธีจับคู่ keyword ที่ ${i + 1}`}
+                      ariaLabel={`วิธีจับคู่คำสำคัญที่ ${i + 1}`}
                       value={row.matchType}
                       onValueChange={(next) =>
                         setForm((f) => ({
@@ -395,7 +395,7 @@ export function IntentSection() {
                     />
                     <Button
                       variant="ghost"
-                      aria-label={`ลบ keyword ที่ ${i + 1}`}
+                      aria-label={`ลบคำสำคัญที่ ${i + 1}`}
                       disabled={form.keywordRows.length <= 1}
                       onClick={() =>
                         setForm((f) => ({ ...f, keywordRows: f.keywordRows.filter((_, j) => j !== i) }))
@@ -417,7 +417,7 @@ export function IntentSection() {
                 }
               >
                 <Plus className="h-4 w-4" />
-                เพิ่ม keyword
+                เพิ่มคำสำคัญ
               </Button>
             </div>
 
@@ -442,7 +442,7 @@ export function IntentSection() {
                         }
                         options={[
                           { value: 'text', label: 'ข้อความ' },
-                          { value: 'reply_object', label: 'reply object' },
+                          { value: 'reply_object', label: 'รูปแบบคำตอบ' },
                         ]}
                         className="w-44 shrink-0"
                       />
@@ -477,7 +477,7 @@ export function IntentSection() {
                       />
                     ) : (
                       <Input
-                        aria-label={`reply object id คำตอบที่ ${i + 1}`}
+                        aria-label={`รหัสรูปแบบคำตอบ คำตอบที่ ${i + 1}`}
                         value={row.replyObjectId}
                         onChange={(e) =>
                           setForm((f) => ({
@@ -487,7 +487,7 @@ export function IntentSection() {
                             ),
                           }))
                         }
-                        placeholder="เช่น reply-object id"
+                        placeholder="รหัสจากหน้ารูปแบบคำตอบ เช่น flex_welcome"
                       />
                     )}
                   </div>

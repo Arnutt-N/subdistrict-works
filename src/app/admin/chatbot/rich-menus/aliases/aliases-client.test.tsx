@@ -51,32 +51,32 @@ beforeEach(() => {
 describe('RichMenuAliasesClient', () => {
   it('แสดงฟอร์มสร้าง + empty state', async () => {
     render(<RichMenuAliasesClient />);
-    expect(await screen.findByText(/ยังไม่มี alias/)).toBeInTheDocument();
-    expect(await screen.findByLabelText('Alias ID')).toBeInTheDocument();
+    expect(await screen.findByText('ยังไม่มีนามแฝงในระบบ')).toBeInTheDocument();
+    expect(await screen.findByLabelText('ชื่อนามแฝง')).toBeInTheDocument();
     expect(screen.getByLabelText('เมนูเป้าหมาย')).toBeInTheDocument();
   });
 
   it('alias id ผิดรูปแบบบล็อกก่อนเรียก API', async () => {
     const user = userEvent.setup();
     render(<RichMenuAliasesClient />);
-    await screen.findByText(/ยังไม่มี alias/);
+    await screen.findByText('ยังไม่มีนามแฝงในระบบ');
 
-    await user.type(screen.getByLabelText('Alias ID'), 'bad alias!');
+    await user.type(screen.getByLabelText('ชื่อนามแฝง'), 'bad alias!');
     await user.click(screen.getByRole('button', { name: 'สร้าง' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'alias id ใช้ได้เฉพาะ a-z A-Z 0-9 _ - ความยาว 1-50 ตัว',
+      'ชื่อนามแฝงใช้ได้เฉพาะ a-z A-Z 0-9 _ - ความยาว 1-50 ตัว',
     );
     expect(createMenuAlias).not.toHaveBeenCalled();
   }, 15000);
 
-  it('ตารางแสดงคอลัมน์สถานะ Sync', async () => {
+  it('ตารางแสดงคอลัมน์การซิงค์', async () => {
     listMenuAliases.mockResolvedValue({
       ok: true,
       data: { items: [{ aliasId: 'menu-a', richMenuId: 'm1', menuName: 'main-menu-v2', syncStatus: 'synced' }] },
     });
     render(<RichMenuAliasesClient />);
-    expect(await screen.findByText('สถานะ Sync')).toBeInTheDocument();
-    expect(screen.getByText('SYNCED')).toBeInTheDocument();
+    expect(await screen.findByText('การซิงค์')).toBeInTheDocument();
+    expect(screen.getByText('ซิงค์แล้ว')).toBeInTheDocument();
   });
 });

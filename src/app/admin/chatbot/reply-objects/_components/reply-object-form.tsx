@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FieldError, Label, Input } from '@/components/ui/field';
 import { SelectField } from '@/components/ui/select';
-import { REPLY_OBJECT_TYPES } from '@/lib/line/reply-object-validation';
+import { REPLY_OBJECT_TYPES, REPLY_OBJECT_TYPE_LABELS_TH } from '@/lib/line/reply-object-validation';
 import { findActionUriViolation, URI_SCHEME_ERROR_TH } from '@/lib/contracts';
 import {
   defaultPayloadForType,
@@ -94,7 +94,7 @@ export function ReplyObjectForm({
     e.preventDefault();
     if (saving) return;
     if (!form.objectId.trim() || !form.name.trim()) {
-      setError('กรุณากรอก Universal ID และ Internal Name');
+      setError('กรุณากรอกรหัสเรียกใช้และชื่อรูปแบบ');
       return;
     }
     let parsed: unknown;
@@ -130,7 +130,7 @@ export function ReplyObjectForm({
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="ro-field-object-id" className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Universal ID *
+            รหัสเรียกใช้ *
           </Label>
           <Input
             id="ro-field-object-id"
@@ -144,14 +144,14 @@ export function ReplyObjectForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="ro-field-name" className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Internal Name *
+            ชื่อรูปแบบ *
           </Label>
           <Input
             id="ro-field-name"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             className="font-bold"
-            placeholder="Welcome Message 2.0"
+            placeholder="เช่น ข้อความต้อนรับ"
             required
           />
         </div>
@@ -160,50 +160,50 @@ export function ReplyObjectForm({
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="ro-field-object-type" className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Message Protocol *
+            ชนิดข้อความ *
           </Label>
           <SelectField
             id="ro-field-object-type"
             value={form.objectType}
             onValueChange={handleTypeChange}
-            options={REPLY_OBJECT_TYPES.map((t) => ({ value: t, label: t.toUpperCase() }))}
+            options={REPLY_OBJECT_TYPES.map((t) => ({ value: t, label: REPLY_OBJECT_TYPE_LABELS_TH[t] }))}
           />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="ro-field-category" className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Grouping Category
+            กลุ่ม
           </Label>
           <Input
             id="ro-field-category"
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
             className="font-bold"
-            placeholder="Marketing / Support"
+            placeholder="เช่น ประชาสัมพันธ์"
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="ro-field-alt-text" className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Alt Text (Mobile/Tablet accessibility)
+          ข้อความสำรอง
         </Label>
         <Input
           id="ro-field-alt-text"
           value={form.altText}
           onChange={(e) => setForm({ ...form, altText: e.target.value })}
           className="font-bold"
-          placeholder="Brief description of the message"
+          placeholder="ข้อความสั้นที่แสดงในรายการแชทและเครื่องที่เปิดการ์ดไม่ได้"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4">
           <Label htmlFor="ro-field-payload" className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Content
+            เนื้อหา
           </Label>
           <textarea
             id="ro-field-payload"
-            aria-label="Content"
+            aria-label="เนื้อหา"
             value={form.payload}
             onChange={(e) => setForm({ ...form, payload: e.target.value })}
             rows={12}
@@ -226,7 +226,7 @@ export function ReplyObjectForm({
         </div>
 
         <div className="h-fit space-y-2 lg:sticky lg:top-0">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted">Live Preview</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted">ตัวอย่าง</span>
           <div className="overflow-x-auto rounded-xl border border-border bg-accent-sunken/60 p-4">
             <MessagePreview
               objectType={form.objectType}

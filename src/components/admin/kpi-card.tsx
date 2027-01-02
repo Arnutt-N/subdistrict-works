@@ -7,11 +7,11 @@ import type { ReactNode } from 'react';
 /**
  * KpiCard: Key Performance Indicator card
  *
- * Unity กับ landing Stats: ใช้ glass + icon สีน้ำเงิน/amber + value เด่น
+ * Unity กับ landing Stats: ใช้ glass + icon สีหลัก/amber + value เด่น
  * แตกต่างจาก Stats ตรงนี้คือเป็น data point เดียว (ไม่ใช่ชุด 4) และทำงานใน admin context
  *
  * Variants:
- *  - default: accent น้ำเงิน (tech/smart)
+ *  - default: สีหลัก (accent)
  *  - gold: amber accent (Thai royal: ใช้สำหรับ highlight KPI)
  *  - success: green accent (เสร็จสิ้น / ตรงตาม SLA 100%)
  *  - danger: red accent (SLA breach / warning)

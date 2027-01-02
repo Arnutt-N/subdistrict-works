@@ -114,7 +114,7 @@ test.describe('admin reports and export', () => {
 
     await page.goto('/admin/reports/pmqa');
     await expect(page).toHaveURL(/\/admin\/reports\/pmqa/, { timeout: 30_000 });
-    await expect(page.getByRole('heading', { name: /รายงานตามเกณฑ์ PMQA/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /รายงานเกณฑ์ PMQA/ })).toBeVisible();
 
     await expect(page.getByText('เรื่องร้องเรียนทั้งหมด')).toBeVisible();
     await expect(page.getByText('ดำเนินการแล้วเสร็จ')).toBeVisible();

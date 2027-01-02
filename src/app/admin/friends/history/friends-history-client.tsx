@@ -25,7 +25,7 @@ export function FriendsHistoryClient() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="ประวัติเพื่อน" subtitle="ประวัติการเพิ่มเพื่อนและการเปลี่ยนแปลง" />
+      <PageHeader subtitle="การเพิ่มเพื่อนและเลิกติดตามทั้งหมด" />
 
       <AdminCard>
         <h2 className="mb-4 text-base font-bold text-ink">เหตุการณ์ล่าสุด</h2>

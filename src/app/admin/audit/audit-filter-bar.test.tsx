@@ -33,7 +33,7 @@ describe('AuditFilterBar (Tranche F)', () => {
     expect(screen.getByRole('button', { name: '90 วัน' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'ปีนี้' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'จากวันที่' })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('ค้นหาชื่อ / อีเมล / IP / resource id')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('ค้นหาชื่อ / อีเมล / IP / รหัสรายการ')).toBeInTheDocument();
   }, 15_000);
 
   it('เมื่อกดปุ่ม preset เช่น 30 วัน router.push ไปยัง query ที่มี preset=30d, from, to', async () => {

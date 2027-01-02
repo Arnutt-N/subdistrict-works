@@ -43,38 +43,38 @@ export function HealthClient() {
             aria-busy={refreshing}
             className="min-h-touch gap-1.5 text-sm"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> รีเฟรช
           </Button>
         }
       >
         สถานะระบบ {data && (
-          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${data.status === 'healthy' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${data.status === 'healthy' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
             {data.status === 'healthy' ? 'ปกติ' : 'มีปัญหา'}
           </span>
         )}
       </AdminCardTitle>
 
       {/* § แสดง error ครั้งเดียว — มี card เมื่อไม่มี data, มี p เมื่อยังมี data เดิมอยู่ (reload ล้ม) */}
-      {data && errorMsg && <p className="text-sm text-danger">{errorMsg}</p>}
+      {data && errorMsg && <p className="text-sm text-danger-ink">{errorMsg}</p>}
 
       {!data && error ? (
         <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />
       ) : !data ? (
-        <p className="text-sm text-danger">โหลดสถานะไม่สำเร็จ</p>
+        <p className="text-sm text-danger-ink">โหลดสถานะไม่สำเร็จ</p>
       ) : (
         <div className="space-y-3">
           {data.probes.map((probe) => (
             <div key={probe.name} className="flex items-center gap-3 rounded-lg border border-border/50 p-3">
               {probe.status === 'ok' ? (
-                <CheckCircle2 className="h-5 w-5 flex-none text-success" />
+                <CheckCircle2 className="h-5 w-5 flex-none text-success-ink" />
               ) : (
-                <XCircle className="h-5 w-5 flex-none text-danger" />
+                <XCircle className="h-5 w-5 flex-none text-danger-ink" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-ink">{probe.name}</p>
                 {probe.detail && <p className="truncate text-xs text-muted" title={probe.detail}>{probe.detail}</p>}
               </div>
-              <span className="flex-none text-xs tabular-nums text-muted">{probe.latencyMs}ms</span>
+              <span className="flex-none text-xs tabular-nums text-muted">{probe.latencyMs} มิลลิวินาที</span>
             </div>
           ))}
           <p className="text-right text-xs text-muted">

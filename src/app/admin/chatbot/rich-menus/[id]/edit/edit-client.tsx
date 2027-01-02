@@ -299,7 +299,7 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="แก้ไข Rich Menu" subtitle={`แก้ไขเมนู: ${menu.name}`}>
+      <PageHeader title={menu.name}>
         <IconButton asChild aria-label="กลับ">
           <Link href="/admin/chatbot/rich-menus">
             <ArrowLeft className="h-5 w-5" />
@@ -308,7 +308,7 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
       </PageHeader>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
           {error}
         </p>
       )}
@@ -321,7 +321,7 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
               <Input id="rm-name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div>
-              <Label htmlFor="rm-bar">Chat Bar Text</Label>
+              <Label htmlFor="rm-bar">ข้อความแถบแชท</Label>
               <Input id="rm-bar" value={chatBarText} onChange={(e) => setChatBarText(e.target.value)} />
             </div>
             <div>
@@ -438,8 +438,8 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
                       value={area.action.type}
                       onValueChange={(next) => setAreaType(i, next as RichMenuArea['action']['type'])}
                       options={[
-                        { value: 'uri', label: 'Open URL' },
-                        { value: 'message', label: 'Send Msg' },
+                        { value: 'uri', label: 'เปิดลิงก์' },
+                        { value: 'message', label: 'ส่งข้อความ' },
                         { value: 'richmenuswitch', label: 'สลับเมนู' },
                       ]}
                       className="w-40 shrink-0"
@@ -448,7 +448,7 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
 
                   {area.action.type === 'uri' && (
                     <div>
-                      <Label htmlFor={`rm-uri-${i}`}>URL เว็บไซต์</Label>
+                      <Label htmlFor={`rm-uri-${i}`}>ลิงก์เว็บไซต์</Label>
                       <Input
                         id={`rm-uri-${i}`}
                         value={area.action.uri ?? ''}
@@ -459,7 +459,7 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
                   )}
                   {area.action.type === 'message' && (
                     <div>
-                      <Label htmlFor={`rm-text-${i}`}>ข้อความ / เพย์โหลด</Label>
+                      <Label htmlFor={`rm-text-${i}`}>ข้อความที่จะส่ง</Label>
                       <Input
                         id={`rm-text-${i}`}
                         value={area.action.text ?? ''}
@@ -469,22 +469,22 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
                   )}
                   {area.action.type === 'richmenuswitch' && (
                     <div>
-                      <Label htmlFor={`rm-alias-${i}`}>สลับไปที่เมนู (ALIAS)</Label>
+                      <Label htmlFor={`rm-alias-${i}`}>สลับไปที่เมนู (นามแฝง)</Label>
                       {aliases.length === 0 ? (
                         <p className="text-xs text-warning-ink">
-                          ยังไม่มี alias: {' '}
+                          ยังไม่มีนามแฝง: {' '}
                           <Link href="/admin/chatbot/rich-menus/aliases" className="font-bold underline">
-                            สร้าง alias ก่อน
+                            สร้างนามแฝงก่อน
                           </Link>
                         </p>
                       ) : (
                         <SelectField
                           id={`rm-alias-${i}`}
-                          ariaLabel={`alias ปลายทางพื้นที่ ${i + 1}`}
+                          ariaLabel={`นามแฝงปลายทางพื้นที่ ${i + 1}`}
                           value={area.action.richMenuAliasId ?? ''}
                           onValueChange={(next) => setAreaAction(i, { richMenuAliasId: next })}
                           options={[
-                            { value: '', label: '-- เลือก alias --' },
+                            { value: '', label: '-- เลือกนามแฝง --' },
                             ...aliases.map((a) => ({ value: a.aliasId, label: a.aliasId })),
                           ]}
                         />
@@ -501,22 +501,22 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
           <div className="mr-auto flex items-center gap-3">
             {action === 'sync' && (
               <Button variant="outline" size="sm" onClick={handleSyncAction} disabled={busy !== null}>
-                Sync to LINE
+                ซิงค์ไป LINE
               </Button>
             )}
             {action === 'resync' && (
               <Button variant="outline" size="sm" onClick={handleSyncAction} disabled={busy !== null}>
-                {pendingResync ? 'ซิงค์การแก้ไข' : 'Re-sync'}
+                {pendingResync ? 'ซิงค์การแก้ไข' : 'ซิงค์อีกครั้ง'}
               </Button>
             )}
             {action === 'publish' && (
               <Button size="sm" onClick={handlePublishAction} disabled={busy !== null}>
-                Set Active
+                ตั้งเป็นเมนูหลัก
               </Button>
             )}
             {action === null && (
               <span className="rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-black tracking-widest text-success-ink">
-                Live Now
+                เมนูหลักตอนนี้
               </span>
             )}
           </div>

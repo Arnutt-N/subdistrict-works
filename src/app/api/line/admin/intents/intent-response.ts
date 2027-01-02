@@ -8,5 +8,5 @@ export function intentWriteErrorResponse(
   if (result.reason === 'invalid_regex') {
     return NextResponse.json({ error: `regex ไม่ถูกต้อง: ${result.message}` }, { status: 400 });
   }
-  return NextResponse.json({ error: 'ไม่พบ intent' }, { status: 404 });
+  return NextResponse.json({ error: 'ไม่พบหมวดเจตนา' }, { status: 404 });
 }

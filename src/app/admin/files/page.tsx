@@ -14,7 +14,7 @@ export default async function FilesPage() {
     <AdminShell user={staffUser} active="files" title="ไฟล์สื่อ">
       <div className="space-y-6">
         <p className="text-sm text-muted">
-          จัดการไฟล์สื่อ (รูป, เอกสาร) สำหรับใช้ใน Rich Menu, ข้อความภาพ, และอื่นๆ
+          รูปภาพที่ใช้ในริชเมนู ข้อความภาพ และประกาศ
         </p>
         <FilesClient />
       </div>

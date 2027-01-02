@@ -139,14 +139,14 @@ export const ConversationItem = memo(function ConversationItem({
                 <span
                   role="img"
                   aria-label="เกิน SLA"
-                  title="เกิน SLA ฝั่งแชท"
+                  title="รอนานเกินเวลาตอบที่กำหนด (SLA)"
                   className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-danger-soft px-1 text-xs font-bold tabular-nums text-danger-ink"
                 >
                   !
                 </span>
               )}
               {conv.unreadAdmin > 0 && (
-                <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-danger px-1 text-xs font-bold tabular-nums text-white">
+                <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-danger px-1 text-xs font-bold tabular-nums text-on-accent">
                   {conv.unreadAdmin > 9 ? '9+' : conv.unreadAdmin}
                 </span>
               )}

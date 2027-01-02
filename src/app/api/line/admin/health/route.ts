@@ -31,7 +31,7 @@ async function probeDb(): Promise<ProbeResult> {
 async function probeRedis(): Promise<ProbeResult> {
   const start = Date.now();
   const url = process.env.UPSTASH_REDIS_REST_URL;
-  if (!url) return { name: 'Upstash Redis', status: 'error', latencyMs: 0, detail: 'UPSTASH_REDIS_REST_URL not set', optional: false };
+  if (!url) return { name: 'Upstash Redis', status: 'error', latencyMs: 0, detail: 'ยังไม่ตั้งค่า UPSTASH_REDIS_REST_URL', optional: false };
   try {
     const res = await fetch(`${url}/ping`, {
       headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}` },
@@ -46,7 +46,7 @@ async function probeRedis(): Promise<ProbeResult> {
 async function probeLine(): Promise<ProbeResult> {
   const start = Date.now();
   const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
-  if (!token) return { name: 'LINE API', status: 'error', latencyMs: 0, detail: 'LINE_CHANNEL_ACCESS_TOKEN not set', optional: false };
+  if (!token) return { name: 'LINE API', status: 'error', latencyMs: 0, detail: 'ยังไม่ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN', optional: false };
   try {
     const res = await fetch('https://api.line.me/v2/bot/info', {
       headers: { Authorization: `Bearer ${token}` },
@@ -63,16 +63,16 @@ async function probeSseBroadcaster(): Promise<ProbeResult> {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
-    return { name: 'SSE Broadcaster', status: 'ok', latencyMs: 0, detail: 'in-process mode (no Redis bridge)', optional: false };
+    return { name: 'แชทสด (SSE)', status: 'ok', latencyMs: 0, detail: 'ทำงานภายในเครื่องเดียว (ไม่ได้ต่อ Redis)', optional: false };
   }
   try {
     const res = await fetch(`${url}/exists/sse:line-chat`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(5000),
     });
-    return { name: 'SSE Broadcaster', status: res.ok ? 'ok' : 'error', latencyMs: Date.now() - start, optional: false };
+    return { name: 'แชทสด (SSE)', status: res.ok ? 'ok' : 'error', latencyMs: Date.now() - start, optional: false };
   } catch (err) {
-    return { name: 'SSE Broadcaster', status: 'error', latencyMs: Date.now() - start, detail: String(err).slice(0, 200), optional: false };
+    return { name: 'แชทสด (SSE)', status: 'error', latencyMs: Date.now() - start, detail: String(err).slice(0, 200), optional: false };
   }
 }
 
@@ -81,7 +81,7 @@ async function probeS3(): Promise<ProbeResult> {
   const { status, endpoint } = await probeProvider('s3');
   if (status === 'unknown') {
     return {
-      name: 'S3 Storage',
+      name: 'ที่เก็บไฟล์ (S3)',
       status: 'error',
       latencyMs: 0,
       detail: 'ยังไม่ตั้งค่า S3 — อัปโหลดไฟล์ปิดอยู่ (ตั้งครบ S3_ENDPOINT + S3_ACCESS_KEY_ID + S3_SECRET_ACCESS_KEY)',
@@ -90,7 +90,7 @@ async function probeS3(): Promise<ProbeResult> {
   }
   // § F-013: endpoint มี reason ต่อท้ายเมื่อ degraded — detail จึงบอกสาเหตุจริง (สิทธิ์ vs เชื่อมต่อ)
   return {
-    name: 'S3 Storage',
+    name: 'ที่เก็บไฟล์ (S3)',
     status: status === 'connected' ? 'ok' : 'error',
     latencyMs: Date.now() - start,
     detail: status === 'connected'
@@ -109,14 +109,14 @@ async function probeLiff(): Promise<ProbeResult> {
   // จากการตั้งค่าที่ปิดโดยตั้งใจ (optional by design, not a service health signal)
   if (!id) {
     return {
-      name: 'LIFF Config',
+      name: 'LIFF',
       status: 'error',
       latencyMs: 0,
       detail: 'ยังไม่ตั้ง NEXT_PUBLIC_LIFF_ID — ปิดช่องทาง LIFF (ทำงานแบบเว็บธรรมดา)',
       optional: true,
     };
   }
-  return { name: 'LIFF Config', status: 'ok', latencyMs: 0, detail: id, optional: true };
+  return { name: 'LIFF', status: 'ok', latencyMs: 0, detail: id, optional: true };
 }
 
 export async function GET() {

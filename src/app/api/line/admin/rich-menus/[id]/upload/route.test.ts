@@ -92,11 +92,11 @@ describe('POST rich-menus/[id]/upload', () => {
   });
 
   test('service ล้ม (ยังไม่ sync) → 422 พร้อมข้อความเดิม', async () => {
-    mocks.uploadResult = { ok: false, error: 'ต้อง sync ก่อนอัปโหลดรูป' };
+    mocks.uploadResult = { ok: false, error: 'ต้องซิงค์เมนูก่อนอัปโหลดรูป' };
     const res = await POST(uploadRequest(pngFile()), { params: Promise.resolve({ id: 'm1' }) });
     expect(res.status).toBe(422);
     const body = (await res.json()) as { error: string };
-    expect(body.error).toContain('sync');
+    expect(body.error).toContain('ซิงค์');
     expect(mocks.audited).toHaveLength(0);
   });
 });

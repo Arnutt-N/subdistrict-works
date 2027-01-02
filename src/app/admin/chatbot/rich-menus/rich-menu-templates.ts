@@ -161,7 +161,7 @@ export function templatesByGroup(group: RichMenuTemplateGroup): RichMenuTemplate
 
 export function validateArea(action: RichMenuAreaAction): string | null {
   if (action.type === 'richmenuswitch') {
-    if (!action.richMenuAliasId?.trim()) return 'ต้องเลือก alias ปลายทาง';
+    if (!action.richMenuAliasId?.trim()) return 'ต้องเลือกนามแฝงปลายทาง';
     return null;
   }
   if (action.type === 'uri') {

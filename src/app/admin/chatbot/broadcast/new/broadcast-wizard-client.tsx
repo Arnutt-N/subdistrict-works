@@ -20,8 +20,8 @@ type ContentType = 'text' | 'image' | 'flex';
 
 const TYPE_CARDS: { key: ContentType; label: string; desc: string; icon: typeof FileText }[] = [
   { key: 'text', label: 'ข้อความ', desc: 'ส่งข้อความตัวอักษรธรรมดา', icon: FileText },
-  { key: 'image', label: 'รูปภาพ', desc: 'ส่งรูปภาพพร้อม URL', icon: Image },
-  { key: 'flex', label: 'Flex Message', desc: 'ส่ง Flex Message ด้วย JSON', icon: Braces },
+  { key: 'image', label: 'รูปภาพ', desc: 'ส่งรูปภาพจากลิงก์', icon: Image },
+  { key: 'flex', label: 'ข้อความ Flex', desc: 'การ์ดจัดหน้าเองด้วย JSON ของ LINE', icon: Braces },
 ];
 
 const STEPS = ['เลือกประเภท', 'เขียนข้อความ', 'เลือกกลุ่มเป้าหมาย', 'ตรวจสอบและส่ง'];
@@ -98,15 +98,15 @@ export function BroadcastWizardClient() {
     try {
       const parsed: unknown = JSON.parse(flexJson);
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-        return { content: [], error: 'Flex JSON ต้องเป็น object' };
+        return { content: [], error: 'โค้ด Flex ต้องเป็นออบเจ็กต์ JSON' };
       }
       contents = parsed as Record<string, unknown>;
     } catch {
-      return { content: [], error: 'Flex JSON ไม่ถูกต้อง' };
+      return { content: [], error: 'โค้ด Flex ไม่ใช่ JSON ที่ถูกต้อง' };
     }
     // § altText มาจาก field ที่ผู้ใช้กรอกแยก ไม่เดาจาก text field แรก — JSON เปลี่ยนรูปได้ เดาเสี่ยงว่าง/ผิด
     const altText = flexAltText.trim();
-    if (!altText) return { content: [], error: 'กรุณากรอกข้อความสำรอง (altText)' };
+    if (!altText) return { content: [], error: 'กรุณากรอกข้อความสำรอง' };
     return { content: [{ type: 'flex', altText, contents }], error: null };
   }
 
@@ -175,7 +175,7 @@ export function BroadcastWizardClient() {
               className={cn(
                 'flex h-6 w-6 flex-none items-center justify-center rounded-full',
                 i < step
-                  ? 'bg-success/15 text-success'
+                  ? 'bg-success-soft text-success-ink'
                   : i === step
                     ? 'bg-accent-strong text-on-accent'
                     : 'bg-surface-sunken text-muted',
@@ -191,7 +191,7 @@ export function BroadcastWizardClient() {
       </ol>
 
       {error && (
-        <p role="status" className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+        <p role="status" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
           {error}
         </p>
       )}
@@ -258,10 +258,10 @@ export function BroadcastWizardClient() {
           )}
           {contentType === 'image' && (
             <div>
-              <Label htmlFor="bw-img">URL รูปภาพ (https)</Label>
+              <Label htmlFor="bw-img">ที่อยู่รูปภาพ (https://)</Label>
               <Input
                 id="bw-img"
-                aria-label="URL รูปภาพ (https)"
+                aria-label="ที่อยู่รูปภาพ (https://)"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://..."
@@ -271,7 +271,7 @@ export function BroadcastWizardClient() {
           {contentType === 'flex' && (
             <div className="space-y-4">
               <div>
-                <Label htmlFor="bw-flex">Flex JSON</Label>
+                <Label htmlFor="bw-flex">โค้ด Flex (JSON)</Label>
                 <Textarea
                   id="bw-flex"
                   rows={6}
@@ -281,10 +281,10 @@ export function BroadcastWizardClient() {
                 />
               </div>
               <div>
-                <Label htmlFor="bw-alt">ข้อความสำรอง (altText)</Label>
+                <Label htmlFor="bw-alt">ข้อความสำรอง</Label>
                 <Input
                   id="bw-alt"
-                  aria-label="ข้อความสำรอง (altText)"
+                  aria-label="ข้อความสำรอง"
                   value={flexAltText}
                   onChange={(e) => setFlexAltText(e.target.value)}
                   placeholder="เช่น ประกาศจาก Subdistrict Works"

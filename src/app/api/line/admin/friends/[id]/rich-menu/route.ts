@@ -23,7 +23,7 @@ function lineErrorToThai(err: unknown): { status: number; error: string } {
   if (err instanceof LineApiError) {
     console.error(`[friends] LINE richmenu failed: ${err.endpoint} status=${err.status} detail=${err.message}`);
     if (err.status === 404) {
-      return { status: 404, error: 'ไม่พบเมนูนี้บน LINE — กด Sync ที่หน้าริชเมนูอีกครั้ง' };
+      return { status: 404, error: 'ไม่พบเมนูนี้บน LINE — กดซิงค์ที่หน้าริชเมนูอีกครั้ง' };
     }
     if (err.status === 400) {
       return { status: 422, error: 'LINE ปฏิเสธคำสั่ง — ตรวจสอบว่าเมนูยังใช้งานได้' };
@@ -65,7 +65,7 @@ export async function POST(request: Request, { params }: RouteParams) {
   }
   if (!menu.lineRichMenuId) {
     return NextResponse.json(
-      { error: 'เมนูนี้ยังไม่ได้ sync ขึ้น LINE — กด Sync ที่หน้าริชเมนูก่อน' },
+      { error: 'เมนูนี้ยังไม่ได้ซิงค์ไป LINE — กดซิงค์ที่หน้าริชเมนูก่อน' },
       { status: 422 },
     );
   }

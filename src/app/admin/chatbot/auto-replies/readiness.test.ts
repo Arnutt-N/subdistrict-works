@@ -23,7 +23,7 @@ describe('readinessOf', () => {
   });
 
   it('ไม่พร้อมเมื่อไม่มี keyword', () => {
-    expect(readinessOf(item({ keywords: [] }))).toEqual({ ready: false, reason: 'ยังไม่มี keyword' });
+    expect(readinessOf(item({ keywords: [] }))).toEqual({ ready: false, reason: 'ยังไม่มีคำสำคัญ' });
   });
 
   it('ไม่พร้อมเมื่อไม่มีคำตอบ', () => {

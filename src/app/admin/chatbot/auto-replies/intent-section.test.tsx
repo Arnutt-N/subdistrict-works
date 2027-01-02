@@ -98,7 +98,7 @@ describe('IntentSection หมวดเจตนา ระบบต้นแบ�
     render(<IntentSection />);
 
     const sw = await screen.findByRole('switch');
-    expect(sw).toHaveAttribute('title', expect.stringContaining('ยังไม่มี keyword'));
+    expect(sw).toHaveAttribute('title', expect.stringContaining('ยังไม่มีคำสำคัญ'));
   });
 
   it('ห้องว่างแสดง empty state ไทย', async () => {
@@ -117,9 +117,9 @@ describe('IntentSection หมวดเจตนา ระบบต้นแบ�
     render(<IntentSection />);
     await screen.findByText(/ยังไม่มีหมวดเจตนา/);
 
-    await user.click(screen.getByRole('button', { name: 'New Category' }));
+    await user.click(screen.getByRole('button', { name: 'เพิ่มหมวดเจตนา' }));
     await user.type(screen.getByLabelText('ชื่อหมวด *'), 'เวลาทำการ');
-    await user.type(screen.getByLabelText('keyword ที่ 1'), 'กี่โมง');
+    await user.type(screen.getByLabelText('คำสำคัญที่ 1'), 'กี่โมง');
     await user.type(screen.getByLabelText('ข้อความคำตอบที่ 1'), 'เปิด 08:30-16:30');
     await user.click(screen.getByRole('button', { name: 'สร้างอย่างเดียว' }));
 
@@ -133,7 +133,7 @@ describe('IntentSection หมวดเจตนา ระบบต้นแบ�
     render(<IntentSection />);
     await screen.findByText(/ยังไม่มีหมวดเจตนา/);
 
-    await user.click(screen.getByRole('button', { name: 'New Category' }));
+    await user.click(screen.getByRole('button', { name: 'เพิ่มหมวดเจตนา' }));
     await user.type(screen.getByLabelText('ชื่อหมวด *'), 'เวลาทำการ');
     await user.type(screen.getByLabelText('ข้อความคำตอบที่ 1'), 'เปิด 08:30-16:30');
     await user.click(screen.getByRole('button', { name: 'สร้างอย่างเดียว' }));
@@ -159,11 +159,11 @@ describe('IntentSection หมวดเจตนา ระบบต้นแบ�
     await screen.findByText('เวลาทำการ');
 
     await user.click(screen.getByRole('button', { name: 'แก้ไข เวลาทำการ' }));
-    expect(screen.getByLabelText('keyword ที่ 1')).toHaveValue('เวลา');
-    expect(screen.getByRole('combobox', { name: 'วิธีจับคู่ keyword ที่ 1' })).toHaveTextContent('ขึ้นต้น');
-    expect(screen.getByLabelText('keyword ที่ 2')).toHaveValue('กี่โมง');
-    expect(screen.getByRole('combobox', { name: 'ชนิดคำตอบที่ 2' })).toHaveTextContent('reply object');
-    expect(screen.getByLabelText('reply object id คำตอบที่ 2')).toHaveValue('obj-1');
+    expect(screen.getByLabelText('คำสำคัญที่ 1')).toHaveValue('เวลา');
+    expect(screen.getByRole('combobox', { name: 'วิธีจับคู่คำสำคัญที่ 1' })).toHaveTextContent('ขึ้นต้น');
+    expect(screen.getByLabelText('คำสำคัญที่ 2')).toHaveValue('กี่โมง');
+    expect(screen.getByRole('combobox', { name: 'ชนิดคำตอบที่ 2' })).toHaveTextContent('รูปแบบคำตอบ');
+    expect(screen.getByLabelText('รหัสรูปแบบคำตอบ คำตอบที่ 2')).toHaveValue('obj-1');
 
     await user.click(screen.getByRole('button', { name: 'บันทึก' }));
 

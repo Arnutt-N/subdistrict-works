@@ -136,7 +136,7 @@ export function RichMenuBuilderClient() {
     const id = created.data.id;
     if (!id) {
       setBusy(null);
-      setError('สร้างเมนูสำเร็จแต่ไม่ได้รับ id - ตรวจสอบที่หน้ารายการ');
+      setError('สร้างเมนูแล้วแต่ระบบไม่ส่งรหัสกลับมา - ตรวจสอบที่หน้ารายการ');
       return;
     }
     if (!andSync) {
@@ -190,7 +190,7 @@ export function RichMenuBuilderClient() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <PageHeader title="สร้าง Rich Menu">
+      <PageHeader subtitle="เลือกแบบ ใส่รูป และกำหนดการทำงานของแต่ละปุ่ม">
         <IconButton asChild aria-label="กลับ">
           <Link href="/admin/chatbot/rich-menus">
             <ArrowLeft className="h-5 w-5" />
@@ -199,7 +199,7 @@ export function RichMenuBuilderClient() {
       </PageHeader>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
           {error}
         </p>
       )}
@@ -213,7 +213,7 @@ export function RichMenuBuilderClient() {
             </h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <div>
-                <Label htmlFor="rb-name">Internal Name</Label>
+                <Label htmlFor="rb-name">ชื่อเมนู</Label>
                 <Input
                   id="rb-name"
                   value={name}
@@ -222,7 +222,7 @@ export function RichMenuBuilderClient() {
                 />
               </div>
               <div>
-                <Label htmlFor="rb-bar">Chat Bar Text</Label>
+                <Label htmlFor="rb-bar">ข้อความแถบแชท</Label>
                 <Input
                   id="rb-bar"
                   value={chatBarText}
@@ -286,8 +286,8 @@ export function RichMenuBuilderClient() {
                         value={action.type}
                         onValueChange={(next) => setAreaType(i, next as RichMenuAreaAction['type'])}
                         options={[
-                          { value: 'uri', label: 'Open URL' },
-                          { value: 'message', label: 'Send Msg' },
+                          { value: 'uri', label: 'เปิดลิงก์' },
+                          { value: 'message', label: 'ส่งข้อความ' },
                           { value: 'richmenuswitch', label: 'สลับเมนู' },
                         ]}
                         className="w-40 shrink-0"
@@ -296,7 +296,7 @@ export function RichMenuBuilderClient() {
 
                     {action.type === 'uri' && (
                       <div>
-                        <Label htmlFor={`rb-uri-${i}`}>URL เว็บไซต์</Label>
+                        <Label htmlFor={`rb-uri-${i}`}>ลิงก์เว็บไซต์</Label>
                         <Input
                           id={`rb-uri-${i}`}
                           value={action.uri ?? ''}
@@ -320,7 +320,7 @@ export function RichMenuBuilderClient() {
                           <Label htmlFor={`rb-obj-${i}`}>ออบเจ็กต์สำเร็จรูป</Label>
                           <SelectField
                             id={`rb-obj-${i}`}
-                            ariaLabel={`เลือก reply object หรือ intent พื้นที่ ${i + 1}`}
+                            ariaLabel={`เลือกรูปแบบคำตอบหรือหมวดเจตนา พื้นที่ ${i + 1}`}
                             value=""
                             onValueChange={(next) => {
                               if (next) quickSelectSystemObject(i, next);
@@ -335,7 +335,7 @@ export function RichMenuBuilderClient() {
                                 })),
                               },
                               {
-                                label: 'Reply Objects',
+                                label: 'รูปแบบคำตอบ',
                                 options: replyObjects.map((obj) => ({
                                   value: `obj:${obj.objectId}`,
                                   label: obj.name ?? obj.objectId,
@@ -349,22 +349,22 @@ export function RichMenuBuilderClient() {
 
                     {action.type === 'richmenuswitch' && (
                       <div>
-                        <Label htmlFor={`rb-alias-${i}`}>สลับไปที่เมนู (ALIAS)</Label>
+                        <Label htmlFor={`rb-alias-${i}`}>สลับไปที่เมนู (นามแฝง)</Label>
                         {aliases.length === 0 ? (
                           <p className="text-xs text-warning-ink">
-                            ยังไม่มี alias: {' '}
+                            ยังไม่มีนามแฝง: {' '}
                             <Link href="/admin/chatbot/rich-menus/aliases" className="font-bold underline">
-                              สร้าง alias ก่อน
+                              สร้างนามแฝงก่อน
                             </Link>
                           </p>
                         ) : (
                           <SelectField
                             id={`rb-alias-${i}`}
-                            ariaLabel={`alias ปลายทางพื้นที่ ${i + 1}`}
+                            ariaLabel={`นามแฝงปลายทางพื้นที่ ${i + 1}`}
                             value={action.richMenuAliasId ?? ''}
                             onValueChange={(next) => setAreaAction(i, { richMenuAliasId: next })}
                             options={[
-                              { value: '', label: '-- เลือก alias --' },
+                              { value: '', label: '-- เลือกนามแฝง --' },
                               ...aliases.map((a) => ({ value: a.aliasId, label: a.aliasId })),
                             ]}
                           />
@@ -410,7 +410,7 @@ export function RichMenuBuilderClient() {
                   <Upload className="h-8 w-8 text-accent-strong" />
                   <span className="text-sm font-bold">อัปโหลดรูปเมนู</span>
                   <span className="text-xs">
-                    {template.size.width}x{template.size.height} pixels
+                    {template.size.width}x{template.size.height} พิกเซล
                   </span>
                 </span>
               )}
@@ -456,7 +456,7 @@ export function RichMenuBuilderClient() {
                         ? 'เมื่อบันทึกและซิงค์ เมนูจะถูกตั้งเป็นเมนูหลักทันที'
                         : mode === 'SCHEDULED'
                           ? 'ระบบแสดง/ซ่อนเมนูอัตโนมัติตามช่วงเวลาที่กำหนด'
-                          : 'ซิงค์ไป LINE แต่ไม่ตั้งเป็นเมนูหลัก: ใช้กับ alias หรือผูก รายคน'}
+                          : 'ซิงค์ไป LINE แต่ไม่ตั้งเป็นเมนูหลัก: ใช้กับนามแฝงหรือผูกรายคน'}
                     </span>
                     {mode === 'SCHEDULED' && displayMode === 'SCHEDULED' && (
                       <span className="mt-3 block space-y-2">
@@ -568,7 +568,7 @@ export function RichMenuBuilderClient() {
 
             <div className="flex justify-end gap-3 border-t border-border p-5">
               <Button variant="ghost" onClick={() => setTemplateModalOpen(false)}>
-                Cancel
+                ยกเลิก
               </Button>
               <Button
                 onClick={() => {

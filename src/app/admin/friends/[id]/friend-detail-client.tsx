@@ -49,15 +49,15 @@ export function FriendDetailClient({ friendId }: { friendId: string }) {
           {item.displayName ?? 'ไม่ระบุชื่อ'}
         </AdminCardTitle>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          <div><dt className="text-muted">ID (ปกปิด)</dt><dd className="font-mono text-xs text-ink">{item.maskedId ?? '—'}</dd></div>
+          <div><dt className="text-muted">รหัส LINE (ปกปิด)</dt><dd className="font-mono text-xs text-ink">{item.maskedId ?? '—'}</dd></div>
           <div><dt className="text-muted">สถานะ</dt><dd className="text-ink">{item.followState === 'following' ? 'ติดตามอยู่' : 'เลิกติดตาม'}</dd></div>
           <div><dt className="text-muted">เริ่มติดตาม</dt><dd className="text-ink">{formatThaiDateTime(item.lastFollowAt)}</dd></div>
           <div><dt className="text-muted">ติดตาม / กลับมา</dt><dd className="text-ink">{item.followCount} / {item.refollowCount}{item.refollowCount > 0 ? ` (กลับมา ${item.refollowCount} ครั้ง)` : ''}</dd></div>
           <div><dt className="text-muted">เคลื่อนไหวล่าสุด</dt><dd className="text-ink">{formatThaiDateTime(item.lastActiveAt)}</dd></div>
-          <div><dt className="text-muted">Rich Menu</dt><dd className="text-ink">{item.richMenuName ?? 'เมนูหลัก'}</dd></div>
+          <div><dt className="text-muted">ริชเมนู</dt><dd className="text-ink">{item.richMenuName ?? 'เมนูหลัก'}</dd></div>
         </dl>
         <p className="mt-3 text-xs text-muted">
-          กำหนด/ปลดริชเมนูที่ตารางหน้ารายการ — ID เต็มถูกปกปิดตาม PDPA (Personal Data Protection Act) ไม่แสดงที่นี่
+          กำหนดหรือปลดริชเมนูได้ที่ตารางหน้ารายการ — รหัสเต็มถูกปกปิดตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
         </p>
       </AdminCard>
 

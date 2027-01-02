@@ -49,7 +49,7 @@ export function CustomerPanel({
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="flex h-14 flex-none items-center justify-between gap-2 border-b border-border px-4">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-ink">CUSTOMER INFO</h2>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-ink">ข้อมูลผู้ติดต่อ</h2>
         {onClose && (
           <button
             type="button"
@@ -75,7 +75,7 @@ export function CustomerPanel({
         />
         <div>
           <p className="text-sm font-bold text-ink">{name}</p>
-          <p className="text-xs text-muted" title="LINE user id (ปิดบังบางส่วน)">
+          <p className="text-xs text-muted" title="รหัสผู้ใช้ LINE (ปิดบังบางส่วน)">
             {conversation.lineUserId ?? '-'}
           </p>
         </div>
@@ -108,10 +108,10 @@ export function CustomerPanel({
 
         {/* กิจกรรมล่าสุด */}
         <div className="space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wide text-muted">ACTIVITY</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wide text-muted">กิจกรรม</h3>
           <dl className="space-y-1 text-xs">
             <div className="flex justify-between gap-2">
-              <dt className="text-muted">Session</dt>
+              <dt className="text-muted">รอบสนทนา</dt>
               <dd className="font-mono font-medium text-ink" title={detail.id}>
                 {detail.id.slice(-8).toUpperCase()}
               </dd>
@@ -132,7 +132,7 @@ export function CustomerPanel({
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wide text-muted">EXPORT</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wide text-muted">ส่งออก</h3>
           <div className="flex gap-2">
             <button
               type="button"
@@ -156,7 +156,7 @@ export function CustomerPanel({
             </button>
           </div>
           <p className="text-xs text-muted">
-            PDF = สั่งพิมพ์แล้วเลือก &quot;บันทึกเป็น PDF&quot; · ครอบคลุม {messages.length} ข้อความที่โหลดแล้ว
+            ไฟล์ PDF: สั่งพิมพ์แล้วเลือก &quot;บันทึกเป็น PDF&quot; · ครอบคลุม {messages.length} ข้อความที่โหลดแล้ว
           </p>
         </div>
 
@@ -175,7 +175,7 @@ export function CustomerPanel({
             <span
               className={cn(
                 'text-xs font-medium',
-                saveState === 'error' ? 'text-danger' : 'text-muted',
+                saveState === 'error' ? 'text-danger-ink' : 'text-muted',
               )}
               aria-live="polite"
             >

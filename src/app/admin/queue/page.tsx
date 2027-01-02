@@ -29,7 +29,7 @@ const STATUS_BADGE: Record<QueueBookingStatus, string> = {
 };
 
 const CATEGORY_BADGE: Record<QueueCategory, string> = {
-  technician: 'bg-primary-soft text-primary-ink',
+  technician: 'bg-warning-soft text-warning-ink',
   government: 'bg-surface-sunken text-ink ring-1 ring-inset ring-border',
 };
 
@@ -60,7 +60,7 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
   }
 
   return (
-    <AdminShell user={staffUser} active="dashboard" title="คิวนัดหมายและนัดช่าง">
+    <AdminShell user={staffUser} active="queue" title="คิวนัดหมายและนัดช่าง">
       <div className="mb-6 space-y-4">
         {/* แถบตัวกรองหมวดหมู่งาน */}
         <div className="flex flex-wrap items-center gap-2">
@@ -88,7 +88,7 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-muted">ช่วงเวลา:</span>
           {[
-            { id: 'upcoming', label: 'กำลังจะถึง (Upcoming)' },
+            { id: 'upcoming', label: 'กำลังจะถึง' },
             { id: 'today', label: 'วันนี้' },
             { id: 'past', label: 'ย้อนหลัง' },
             { id: 'all', label: 'ทั้งหมด' },

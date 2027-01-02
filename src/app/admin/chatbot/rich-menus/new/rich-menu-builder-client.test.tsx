@@ -75,7 +75,7 @@ describe('rich-menu-templates', () => {
     expect(validateArea({ type: 'uri', uri: 'https://liff.line.me/<LIFF_ID>/intake' })).toBe(
       'กรุณาแทน <LIFF_ID> ด้วยค่า LINE_LIFF_ID จริงก่อนบันทึก',
     );
-    expect(validateArea({ type: 'richmenuswitch' })).toBe('ต้องเลือก alias ปลายทาง');
+    expect(validateArea({ type: 'richmenuswitch' })).toBe('ต้องเลือกนามแฝงปลายทาง');
     expect(validateArea({ type: 'richmenuswitch', richMenuAliasId: 'a' })).toBeNull();
     expect(toLineAction({ type: 'richmenuswitch', richMenuAliasId: 'a' })).toEqual({
       type: 'richmenuswitch',

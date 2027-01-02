@@ -47,12 +47,12 @@ beforeEach(() => {
 });
 
 describe('ReplyObjectsClient กริด ระบบต้นแบบ', () => {
-  it('การ์ดแสดง $$object_id + name + category + badge type', async () => {
+  it('การ์ดแสดงรหัสเรียกใช้ + name + category + badge type', async () => {
     render(<ReplyObjectsClient />);
-    expect(await screen.findByText('$$welcome_flex')).toBeInTheDocument();
+    expect(await screen.findByText('welcome_flex')).toBeInTheDocument();
     expect(screen.getByText('Welcome Message 2.0')).toBeInTheDocument();
     expect(screen.getByText('Marketing / Support')).toBeInTheDocument();
-    expect(screen.getByText('flex')).toBeInTheDocument();
+    expect(screen.getByText('การ์ด Flex')).toBeInTheDocument();
   });
 
   it('name ว่างใช้ objectId แทน', async () => {
@@ -61,20 +61,20 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
       data: { items: [item({ objectId: 'hello', name: null, category: null })] },
     });
     render(<ReplyObjectsClient />);
-    expect(await screen.findByText('$$hello')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'hello' })).toBeInTheDocument();
     expect(screen.getAllByText('hello').length).toBeGreaterThan(0);
   });
 
   it('ห้องว่างแสดง empty state ไทย', async () => {
     listReplyObjects.mockResolvedValue({ ok: true, data: { items: [] } });
     render(<ReplyObjectsClient />);
-    expect(await screen.findByText('ยังไม่มี reply object')).toBeInTheDocument();
+    expect(await screen.findByText('ยังไม่มีรูปแบบคำตอบ')).toBeInTheDocument();
   });
 
-  it('ปุ่ม New Template ชี้ไปหน้า /new', async () => {
+  it('ปุ่มสร้างรูปแบบคำตอบ ชี้ไปหน้า /new', async () => {
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
-    expect(screen.getByRole('link', { name: /New Template/ })).toHaveAttribute(
+    await screen.findByText('welcome_flex');
+    expect(screen.getByRole('link', { name: /สร้างรูปแบบคำตอบ/ })).toHaveAttribute(
       'href',
       '/admin/chatbot/reply-objects/new',
     );
@@ -87,25 +87,25 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
       data: { items: [item({ payload: {} })] },
     });
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('button', { name: 'แก้ไข welcome_flex' }));
-    expect(await screen.findByText('invalid flex')).toBeInTheDocument();
+    expect(await screen.findByText('โค้ด Flex ไม่ถูกต้อง')).toBeInTheDocument();
   });
 
   it('uri นอก allowlist ถูกบล็อกก่อนถึง API', async () => {
     const user = userEvent.setup();
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('button', { name: 'แก้ไข welcome_flex' }));
-    const payloadBox = await screen.findByLabelText('Content');
+    const payloadBox = await screen.findByLabelText('เนื้อหา');
     await user.clear(payloadBox);
     await user.click(payloadBox);
     await user.paste(
       '{"type":"bubble","footer":{"contents":[{"type":"button","action":{"type":"uri","uri":"javascript:alert(1)"}}]}}',
     );
-    await user.click(screen.getByRole('button', { name: 'Save Modifications' }));
+    await user.click(screen.getByRole('button', { name: 'บันทึก' }));
 
     expect(updateReplyObject).not.toHaveBeenCalled();
     expect(await screen.findByText(/ลิงก์ไม่ปลอดภัยหรือไม่รองรับ/)).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
   it('quick reply เพิ่มได้สูงสุด 13 ปุ่มแล้วปุ่มเพิ่มปิด', async () => {
     const user = userEvent.setup();
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('button', { name: 'แก้ไข welcome_flex' }));
     await user.click(await screen.findByRole('checkbox', { name: /Quick reply/ }));
@@ -135,21 +135,21 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
       .mockResolvedValueOnce({ ok: true, data: { items: [] } });
     deleteReplyObject.mockResolvedValue({ ok: true, data: { ok: true } });
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('button', { name: 'ลบ welcome_flex' }));
     await screen.findByRole('button', { name: 'ลบ' });
     await user.click(screen.getByRole('button', { name: 'ลบ' }));
 
     await waitFor(() => expect(deleteReplyObject).toHaveBeenCalledWith('r1'));
-    expect(await screen.findByText('ยังไม่มี reply object')).toBeInTheDocument();
+    expect(await screen.findByText('ยังไม่มีรูปแบบคำตอบ')).toBeInTheDocument();
   });
 
   it('handleToggleActive คืน error → banner แสดงข้อความเดิม', async () => {
     const user = userEvent.setup();
     updateReplyObject.mockResolvedValue({ ok: false, error: 'เซิร์ฟเวอร์ขัดข้อง', status: 500 });
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('switch', { name: 'ปิดใช้งาน welcome_flex' }));
 
@@ -163,7 +163,7 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
     let resolveUpdate!: (v: unknown) => void;
     updateReplyObject.mockReturnValue(new Promise((res) => { resolveUpdate = res as never; }));
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('switch', { name: 'ปิดใช้งาน welcome_flex' }));
 
@@ -182,7 +182,7 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
       .mockResolvedValueOnce({ ok: true, data: { items: [] } });
     deleteReplyObject.mockResolvedValue({ ok: true, data: { ok: true } });
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('button', { name: 'ลบ welcome_flex' }));
 
@@ -202,7 +202,7 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
       .mockResolvedValueOnce({ ok: true, data: { items: [item()] } })
       .mockResolvedValueOnce({ ok: true, data: { items: [item({ isActive: false })] } });
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('switch', { name: 'ปิดใช้งาน welcome_flex' }));
 
@@ -215,7 +215,7 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
     const user = userEvent.setup();
     deleteReplyObject.mockResolvedValue({ ok: false, error: 'ไม่สามารถลบได้เนื่องจากถูกใช้งานอยู่' });
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('button', { name: 'ลบ welcome_flex' }));
     expect(await screen.findByText('เทมเพลตนี้จะถูกลบถาวรและเรียกคืนไม่ได้')).toBeInTheDocument();
@@ -239,12 +239,12 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
       .mockResolvedValueOnce({ ok: true, data: { items: [item({ name: 'Updated Name' })] } });
 
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await user.click(screen.getByRole('button', { name: 'แก้ไข welcome_flex' }));
-    expect(await screen.findByText('Edit Object')).toBeInTheDocument();
+    expect(await screen.findByText('แก้ไขรูปแบบคำตอบ')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Save Modifications' }));
+    await user.click(screen.getByRole('button', { name: 'บันทึก' }));
     await waitFor(() => {
       expect(updateReplyObject).toHaveBeenCalled();
     });
@@ -252,14 +252,14 @@ describe('ReplyObjectsClient กริด ระบบต้นแบบ', () =>
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('อัปเดต welcome_flex เรียบร้อย');
     });
-    expect(screen.queryByText('Edit Object')).not.toBeInTheDocument();
+    expect(screen.queryByText('แก้ไขรูปแบบคำตอบ')).not.toBeInTheDocument();
   });
 
   it('เปิดหน้าด้วย ?created=new_tpl → แสดง success banner สร้างเรียบร้อย', async () => {
     window.history.pushState({}, '', '/admin/chatbot/reply-objects?created=welcome_flex');
 
     render(<ReplyObjectsClient />);
-    await screen.findByText('$$welcome_flex');
+    await screen.findByText('welcome_flex');
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('สร้าง welcome_flex เรียบร้อย');

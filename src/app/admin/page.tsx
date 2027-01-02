@@ -30,7 +30,7 @@ import {
   summarizeTrendWindows,
 } from '@/lib/cases/stats';
 
-export const metadata: Metadata = { title: 'แดชบอร์ดเจ้าหน้าที่' };
+export const metadata: Metadata = { title: 'แดชบอร์ด' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
@@ -190,7 +190,7 @@ export default async function AdminDashboardPage() {
   };
 
   return (
-    <AdminShell user={staffUser} active="dashboard" title="แดชบอร์ดเจ้าหน้าที่">
+    <AdminShell user={staffUser} active="dashboard" title="แดชบอร์ด">
       {!hasDailyTrend && (
         <p className="mb-4 text-sm text-muted">
           ยังไม่มีข้อมูลแนวโน้มรายวัน กรุณารอการสรุปข้อมูลอย่างน้อยหนึ่งวัน

@@ -88,7 +88,7 @@ export function ResponsibleClient({
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>เพิ่ม mapping</DialogTitle>
+                <DialogTitle>เพิ่มการจับคู่</DialogTitle>
                 <DialogDescription>
                   ผูกค่าดิบจากทะเบียนกับหน่วยงานและเจ้าหน้าที่ — หน่วยงานบังคับเสมอ
                 </DialogDescription>
@@ -98,14 +98,14 @@ export function ResponsibleClient({
           </Dialog>
         }
       >
-        Mapping ({rows.length.toLocaleString('th-TH')})
+        การจับคู่ ({rows.length.toLocaleString('th-TH')})
       </AdminCardTitle>
 
       {rows.length === 0 ? (
         <EmptyState
           icon={ListChecks}
-          title="ยังไม่มี mapping"
-          description="เพิ่ม mapping เพื่อตัดสินค่าดิบจากทะเบียน Excel"
+          title="ยังไม่มีการจับคู่"
+          description="เพิ่มการจับคู่เพื่อบอกว่าชื่อในทะเบียน Excel คือหน่วยงานใด"
         />
       ) : (
         <ul className="divide-y divide-border">
@@ -136,13 +136,13 @@ export function ResponsibleClient({
               <div className="flex flex-none items-center gap-1">
                 <Dialog open={openId === r.raw} onOpenChange={(o) => setOpenId(o ? r.raw : null)}>
                   <DialogTrigger asChild>
-                    <Button type="button" variant="ghost" size="sm" aria-label={`แก้ไข mapping ${r.raw}`}>
+                    <Button type="button" variant="ghost" size="sm" aria-label={`แก้ไขการจับคู่ ${r.raw}`}>
                       <Pencil className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>แก้ไข mapping</DialogTitle>
+                      <DialogTitle>แก้ไขการจับคู่</DialogTitle>
                       <DialogDescription>{r.raw}</DialogDescription>
                     </DialogHeader>
                     <ResponsibleForm
@@ -260,7 +260,7 @@ function DeleteDialog({ row, open, onOpenChange }: { row: ResponsibleRow; open: 
           type="button"
           variant="ghost"
           size="sm"
-          aria-label={`ลบ mapping ${row.raw}`}
+          aria-label={`ลบการจับคู่ ${row.raw}`}
           className="text-danger-ink hover:text-danger-ink"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -268,11 +268,11 @@ function DeleteDialog({ row, open, onOpenChange }: { row: ResponsibleRow; open: 
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>ลบ mapping</DialogTitle>
+          <DialogTitle>ลบการจับคู่</DialogTitle>
           <DialogDescription>
             {row.referencedCount > 0
               ? `ค่านี้ถูกเรื่องย้อนหลัง ${row.referencedCount} เรื่องอ้างถึง — ลบไม่ได้ ให้ปิดใช้งานแทน`
-              : `ลบ mapping “${row.raw}” ถาวรหรือไม่ (ทำแล้วทำเลย)`}
+              : `ลบการจับคู่ “${row.raw}” ถาวรหรือไม่ ย้อนกลับไม่ได้`}
           </DialogDescription>
         </DialogHeader>
         <form action={action} className="space-y-4">

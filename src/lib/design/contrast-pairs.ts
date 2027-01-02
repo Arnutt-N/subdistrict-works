@@ -62,6 +62,8 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: 'accent-strong', bg: 'accent-sunken', min: AA_TEXT, kind: 'text', where: 'badge "รับเรื่อง", RoleBadge ผู้ดูแล/หัวหน้า, แท็บ hover' },
   { fg: 'on-accent', bg: 'accent-strong', min: AA_TEXT, kind: 'text', where: 'ปุ่ม primary, แท็บที่เลือก, ตัวเลขแจ้งเตือน' },
 
+  { fg: 'on-accent', bg: 'danger', min: AA_TEXT, kind: 'text', where: 'ปุ่มยืนยันลบ/ยกเลิก, ป้ายเกิน SLA ในรายการแชท' },
+
   // § คู่ที่เคยพังจริง — text-* (สีเต็ม) บนพื้น *-soft ให้ ~1.5:1 ปัจจุบันบังคับใช้ *-ink เท่านั้น
   { fg: 'warning-ink', bg: 'warning-soft', min: AA_TEXT, kind: 'text', where: 'badge ตรวจสอบ/มอบหมาย/กำลังดำเนินการ, RoleBadge หัวหน้างาน/เจ้าหน้าที่' },
   { fg: 'success-ink', bg: 'success-soft', min: AA_TEXT, kind: 'text', where: 'badge เสร็จสิ้น/ปิดเรื่อง, toast สำเร็จ' },

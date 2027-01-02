@@ -62,10 +62,10 @@ export interface RichMenuPillFields extends RichMenuSyncFields {
 
 export function menuStatusPill(menu: RichMenuPillFields): RichMenuPill {
   if (menu.status === 'active' && !needsResync(menu)) {
-    return { label: 'ACTIVE', tone: 'active' };
+    return { label: 'ใช้งานอยู่', tone: 'active' };
   }
   if (isSyncFailed(menu)) {
-    return { label: 'SYNC FAILED', tone: 'error', title: menu.lastSyncError ?? undefined };
+    return { label: 'ซิงค์ไม่สำเร็จ', tone: 'error', title: menu.lastSyncError ?? undefined };
   }
   if (needsResync(menu)) {
     return { label: 'รอซิงค์', tone: 'pending', title: 'แก้ไขในระบบแล้ว ยังไม่ส่งไป LINE' };
@@ -86,11 +86,11 @@ export function menuStatusPill(menu: RichMenuPillFields): RichMenuPill {
     return {
       label: 'ซ่อน',
       tone: 'inactive',
-      title: 'ซิงค์แล้วแต่ไม่ตั้งเป็นเมนูหลัก (ใช้กับ alias / ผู้ใช้เฉพาะราย)',
+      title: 'ซิงค์แล้วแต่ไม่ตั้งเป็นเมนูหลัก (ใช้กับนามแฝงหรือผู้ใช้เฉพาะราย)',
     };
   }
-  if (menu.lineRichMenuId) return { label: 'SYNCED', tone: 'synced' };
-  return { label: 'DRAFT', tone: 'draft' };
+  if (menu.lineRichMenuId) return { label: 'ซิงค์แล้ว', tone: 'synced' };
+  return { label: 'ร่าง', tone: 'draft' };
 }
 
 /** ISO → ค่าให้ <input type="datetime-local"> ตามเวลาท้องถิ่น (slice(0,16) จะได้ UTC) */

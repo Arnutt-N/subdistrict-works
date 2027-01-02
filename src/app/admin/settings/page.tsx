@@ -14,7 +14,7 @@ export default async function SettingsPage() {
     <AdminShell user={staffUser} active="settings" title="ตั้งค่า">
       <div className="space-y-6">
         <p className="text-sm text-muted">
-          ตั้งค่าพฤติกรรมบอท: ข้อความต้อนรับ, keyword ส่งต่อเจ้าหน้าที่, เวลาทำการ
+          พฤติกรรมของบอท เวลาทำการ และการเชื่อมต่อกับบริการภายนอก
         </p>
         <SettingsClient />
       </div>

@@ -90,6 +90,7 @@ const PAGE_OF: Record<string, string> = {
   dashboard: 'src/app/admin/page.tsx',
   reports: 'src/app/admin/reports/page.tsx',
   pmqa: 'src/app/admin/reports/pmqa/page.tsx',
+  queue: 'src/app/admin/queue/page.tsx',
   chat: 'src/app/admin/chat/page.tsx',
   'chat-histories': 'src/app/admin/chat-histories/page.tsx',
   friends: 'src/app/admin/friends/page.tsx',
@@ -134,6 +135,25 @@ describe('nav ↔ route guard', () => {
   });
 });
 
+describe('ชื่อหน้าเป็นคำเดียวกันทุกที่', () => {
+  const items = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
+
+  it.each(items)('เมนู "$label" — แถบบนและแท็บเบราว์เซอร์ใช้ชื่อเดียวกัน', (item) => {
+    expect(resolveAdminChrome(item.href)).toMatchObject({ active: item.key, title: item.label });
+    const src = readFileSync(resolve(process.cwd(), PAGE_OF[item.key]!), 'utf8');
+    expect(src).toMatch(new RegExp(`title: '${item.label}'`));
+  });
+
+  it('ไอคอนเมนูไม่ซ้ำกัน — sidebar แบบย่อเหลือแค่ไอคอนให้แยกหน้า', () => {
+    expect(new Set(items.map((i) => i.icon)).size).toBe(items.length);
+  });
+
+  it('เจ้าหน้าที่ทุกระดับเห็นเมนูคิว', () => {
+    const keys = visibleNavGroups('officer').flatMap((g) => g.items).map((i) => i.key);
+    expect(keys).toContain('queue');
+  });
+});
+
 describe('initialsOf', () => {
   it('ตัดคำนำหน้าไทยออกก่อนแล้วเอาอักษรแรกของสองคำ', () => {
     expect(initialsOf('นายสมชาย ใจดี')).toBe('สใ');
@@ -163,7 +183,7 @@ describe('resolveAdminChrome', () => {
   });
 
   it('แดชบอร์ดไม่กลืนเส้นทางที่ยาวกว่า', () => {
-    expect(resolveAdminChrome('/admin')).toMatchObject({ active: 'dashboard', title: 'แดชบอร์ดเจ้าหน้าที่' });
+    expect(resolveAdminChrome('/admin')).toMatchObject({ active: 'dashboard', title: 'แดชบอร์ด' });
     expect(resolveAdminChrome('/admin/reports').active).toBe('reports');
   });
 

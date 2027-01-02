@@ -44,14 +44,14 @@ export function NewReplyObjectClient() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="New Template" subtitle="สร้างเทมเพลตข้อความสำหรับเรียกใช้ซ้ำ">
+      <PageHeader subtitle="สร้างข้อความเก็บไว้เรียกใช้ซ้ำ">
         <Button variant="outline" size="sm" onClick={back} className="gap-1.5">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           กลับรายการ
         </Button>
       </PageHeader>
       {serverError && (
-        <div role="alert" className="rounded-lg px-4 py-3 text-sm font-medium bg-danger/10 text-danger">
+        <div role="alert" className="rounded-lg px-4 py-3 text-sm font-medium bg-danger-soft text-danger-ink">
           {serverError}
         </div>
       )}
@@ -59,7 +59,7 @@ export function NewReplyObjectClient() {
         <ReplyObjectForm
           initial={EMPTY_REPLY_OBJECT_FORM}
           lockObjectId={false}
-          submitLabel="สร้างเทมเพลต"
+          submitLabel="สร้างรูปแบบคำตอบ"
           onSave={handleSave}
           onCancel={back}
         />

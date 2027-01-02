@@ -36,7 +36,7 @@ export async function PATCH(
   const db = await getDb();
   const [existing] = await db.select({ id: chatReplyObjects.id }).from(chatReplyObjects).where(eq(chatReplyObjects.id, id)).limit(1);
   if (!existing) {
-    return NextResponse.json({ error: 'ไม่พบ reply object' }, { status: 404 });
+    return NextResponse.json({ error: 'ไม่พบรูปแบบคำตอบ' }, { status: 404 });
   }
 
   // § PATCH ส่งมาเป็น delta — ต้องอ่านแถวเดิมมา merge ก่อนตรวจ ไม่เช่นนั้นเปลี่ยน type
@@ -86,7 +86,7 @@ export async function DELETE(
     .where(and(eq(chatReplyObjects.id, id), eq(chatReplyObjects.isActive, true)))
     .limit(1);
   if (!existing) {
-    return NextResponse.json({ error: 'ไม่พบ reply object' }, { status: 404 });
+    return NextResponse.json({ error: 'ไม่พบรูปแบบคำตอบ' }, { status: 404 });
   }
 
   const usageCount = await db

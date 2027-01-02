@@ -66,7 +66,7 @@ export async function updateTierRoles(
   });
   // § ว่าง = เก่าค้าง (ฟอร์มส่ง hidden ทุก tier เสมอ) — ปฏิเสธก่อนเขียน ไม่ half-apply
   const empty = parsed.find((p) => p.roles.length === 0);
-  if (empty) return { error: `tier ${TIER_LABELS[empty.key]} ต้องมีบทบาทอย่างน้อย 1 บทบาท` };
+  if (empty) return { error: `ระดับสิทธิ์ ${TIER_LABELS[empty.key]} ต้องมีบทบาทอย่างน้อย 1 บทบาท` };
   // § กัน head ล็อกตัวเอง (ตัด role ตัวเองออก admin โดยไม่ใช่ superadmin)
   const adminNext = parsed.find((p) => p.key === 'admin')!.roles as UserRole[];
   if (actor.role !== 'superadmin' && !adminNext.includes(actor.role)) {

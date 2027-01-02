@@ -49,7 +49,7 @@ function MediaThumb({ item }: { item: MediaItem }) {
           className="h-20 w-full rounded object-contain"
         />
       ) : isImage && imageError ? (
-        <ImageIcon className="h-8 w-8 text-danger/70" aria-label="โหลดรูปไม่สำเร็จ" />
+        <ImageIcon className="h-8 w-8 text-danger-ink" aria-label="โหลดรูปไม่สำเร็จ" />
       ) : (
         <FileIcon className="h-8 w-8 text-muted" aria-label={isImage ? 'กำลังโหลดรูป' : 'ไฟล์'} />
       )}
@@ -123,14 +123,14 @@ export function FilesClient() {
   return (
     <>
       {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
           {feedback.msg}
         </div>
       )}
 
       {!storageOk && (
-        <div className="rounded-lg bg-warning/10 px-4 py-3 text-sm text-warning">
-          S3 storage ยังไม่ได้ตั้งค่า — ตั้ง env: S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_BUCKET
+        <div className="rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-ink">
+          ยังอัปโหลดไฟล์ไม่ได้ เพราะยังไม่ได้ตั้งค่าที่เก็บไฟล์ (S3) ให้ผู้ดูแลระบบตั้งค่าในเซิร์ฟเวอร์ก่อน
         </div>
       )}
 
@@ -170,7 +170,7 @@ export function FilesClient() {
                     <ExternalLink className="h-3.5 w-3.5 text-muted" />
                   </button>
                   <button onClick={() => handleDelete(item)} className="min-h-touch min-w-touch flex items-center justify-center rounded hover:bg-danger/10" aria-label={`ลบ ${item.filename}`}>
-                    <Trash2 className="h-3.5 w-3.5 text-danger" />
+                    <Trash2 className="h-3.5 w-3.5 text-danger-ink" />
                   </button>
                 </div>
               </div>

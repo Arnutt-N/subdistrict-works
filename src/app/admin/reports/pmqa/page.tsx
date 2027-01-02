@@ -20,7 +20,7 @@ import { getPmqaReportData } from '@/lib/pmqa';
 import { formatThaiDateTime } from '@/lib/thai-date';
 
 export const metadata: Metadata = {
-  title: 'รายงาน PMQA: Subdistrict Works',
+  title: 'รายงานเกณฑ์ PMQA',
   description: 'รายงานสรุปเรื่องร้องเรียนตามเกณฑ์ PMQA จำแนกตามหมวดหมู่ สถานะ และปีงบประมาณ',
 };
 
@@ -75,9 +75,9 @@ export default async function PmqaReportPage({ searchParams }: PageProps) {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               กลับไปหน้าจัดการเรื่อง
             </Link>
-            <h1 className="mt-1 text-2xl font-bold text-ink">
-              รายงานตามเกณฑ์ PMQA (พ.ศ. {report.fiscalYear})
-            </h1>
+            <h2 className="mt-1 text-2xl font-bold text-ink">
+              ปีงบประมาณ พ.ศ. {report.fiscalYear}
+            </h2>
             <p className="mt-0.5 text-sm text-muted">
               สรุปเรื่องร้องเรียนตามหมวดหมู่/สถานะ/ปีงบประมาณไทย (1 ต.ค.{' '}
               {report.fiscalYear - 1} ถึง 30 ก.ย. {report.fiscalYear})
@@ -159,7 +159,7 @@ export default async function PmqaReportPage({ searchParams }: PageProps) {
               <BarChart3 className="h-4 w-4 flex-none text-accent-strong print:hidden" aria-hidden="true" />
               จำแนกตามขั้นตอนวงจรชีวิต ({ALL_STATUSES.length} สถานะ)
             </h2>
-            <span className="shrink-0 text-xs text-muted print:text-muted">สถานะตาม State Machine</span>
+            <span className="shrink-0 text-xs text-muted print:text-muted">สถานะตามขั้นตอนงาน</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 print:grid-cols-3 print:gap-2">

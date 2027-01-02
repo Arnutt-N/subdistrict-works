@@ -94,12 +94,12 @@ export function Composer({
       {!canReply && !ownershipBanner && mode === 'bot_active' && (
         <div className="flex items-center justify-center gap-2 border-b border-accent-strong/20 bg-accent-sunken px-3 py-1.5">
           <Bot className="h-3.5 w-3.5 flex-none text-accent-strong" aria-hidden="true" />
-          <p className="text-xs font-semibold text-accent-strong">Bot กำลังคุยกับลูกค้าอยู่</p>
+          <p className="text-xs font-semibold text-accent-strong">บอทกำลังคุยกับประชาชนอยู่</p>
         </div>
       )}
       {actionError && (
         <p
-          className="border-b border-danger/20 bg-danger-soft px-3 py-1.5 text-center text-xs font-medium text-danger"
+          className="border-b border-danger/20 bg-danger-soft px-3 py-1.5 text-center text-xs font-medium text-danger-ink"
           role="alert"
         >
           {actionError}

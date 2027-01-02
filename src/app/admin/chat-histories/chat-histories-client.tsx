@@ -204,7 +204,7 @@ export function ChatHistoriesClient() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="ประวัติแชท" subtitle="ประวัติการสนทนาทั้งหมด">
+      <PageHeader subtitle="บทสนทนาทั้งหมดระหว่างประชาชน บอท และเจ้าหน้าที่">
         <IconButton onClick={() => void load()} aria-label="รีเฟรช" className="border border-border bg-surface">
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
         </IconButton>
@@ -274,7 +274,7 @@ export function ChatHistoriesClient() {
         </div>
 
         {loadError && (
-          <p role="status" className="mt-3 text-sm text-danger">
+          <p role="status" className="mt-3 text-sm text-danger-ink">
             {loadError}
           </p>
         )}
@@ -333,7 +333,7 @@ export function ChatHistoriesClient() {
                             {conv.lineUserId && (
                               <span
                                 className="block font-mono text-[10px] tabular-nums text-muted"
-                                title="LINE user id (ปิดบังบางส่วน)"
+                                title="รหัสผู้ใช้ LINE (ปิดบังบางส่วน)"
                               >
                                 {conv.lineUserId}
                               </span>
@@ -544,7 +544,7 @@ export function ChatHistoryDetail({ conversationId }: { conversationId: string }
 
   if (loadError) {
     return (
-      <p role="status" className="py-12 text-center text-sm text-danger">
+      <p role="status" className="py-12 text-center text-sm text-danger-ink">
         {loadError}
       </p>
     );

@@ -139,7 +139,7 @@ test.describe('admin chat page', () => {
     await page.unroute(`**/api/line/admin/conversations/${testConversationId}`);
     await retry.click();
     await expect(page.getByText(TEST_MESSAGE, { exact: true })).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole('heading', { name: 'CUSTOMER INFO' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ข้อมูลผู้ติดต่อ' })).toBeVisible();
   });
 
   test('unauthenticated visitors are redirected from /admin/chat to login', async ({ page }) => {
@@ -201,8 +201,10 @@ test.describe('admin chat page', () => {
     await page.goto('/admin/chat', { waitUntil: 'domcontentloaded' });
     await expect(page.getByLabel('ค้นหาการสนทนา')).toBeVisible({ timeout: 20_000 });
 
-    const allChip = page.getByRole('button', { name: /ทั้งหมด/ });
-    const waitingChip = page.getByRole('button', { name: /รอรับ/ });
+    // ปุ่มลัดกลางจอใช้ชื่อเดียวกับตัวกรอง — หาเฉพาะในกลุ่มตัวกรอง
+    const filters = page.getByRole('group', { name: 'กรองการสนทนา' });
+    const allChip = filters.getByRole('button', { name: /ทั้งหมด/ });
+    const waitingChip = filters.getByRole('button', { name: /รอรับ/ });
     await expect(allChip).toHaveAttribute('aria-pressed', 'true');
 
     await waitingChip.click();
@@ -229,12 +231,12 @@ test.describe('admin chat page', () => {
     ).toBeVisible({ timeout: 15_000 });
 
     // Customer panel visible on desktop → toggle off/on from header
-    await expect(page.getByRole('heading', { name: 'CUSTOMER INFO' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'ข้อมูลผู้ติดต่อ' })).toBeVisible({ timeout: 15_000 });
     const panelToggle = page.getByRole('button', { name: 'ซ่อนข้อมูลลูกค้า' });
     await panelToggle.click();
-    await expect(page.getByRole('heading', { name: 'CUSTOMER INFO' })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'ข้อมูลผู้ติดต่อ' })).toBeHidden();
     await page.getByRole('button', { name: 'แสดงข้อมูลลูกค้า' }).first().click();
-    await expect(page.getByRole('heading', { name: 'CUSTOMER INFO' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ข้อมูลผู้ติดต่อ' })).toBeVisible();
 
     // Canned picker opens with "/" when composer is enabled (human_active)
     const composer = page.getByLabel('พิมพ์ข้อความ');

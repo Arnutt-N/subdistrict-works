@@ -46,8 +46,18 @@ import {
   type UserActionState,
 } from '@/app/admin/actions/users';
 import { ALL_ROLES, STAFF_ROLES, type UserRole } from '@/lib/auth/roles';
+import { cn } from '@/lib/cn';
 import { updateTierRoles, type TierActionState } from '@/app/admin/actions/tiers';
 import type { TierKey } from '@/lib/auth/tiers';
+
+/**
+ * § หัวตารางกับแต่ละแถวเป็นคนละ grid — สองช่องท้ายจึงกว้างคงที่ ถ้าใช้ auto คอลัมน์จะไม่ตรงหัว
+ * ต่ำกว่า lg ไม่พอ 5 ช่อง แถวจึงเป็น flex: ชื่อเต็มบรรทัด แล้วบทบาท สถานะ ปุ่ม อยู่บรรทัดเดียวกัน
+ */
+const USER_GRID =
+  'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_5rem_10.5rem] lg:items-center lg:gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_5rem_22.5rem]';
+/** ข้อความบนปุ่มซ่อนเฉพาะช่วงที่คอลัมน์แคบ — ตอนเหลือไอคอนยังมี title กับ aria-label */
+const ACTION_LABEL = 'hidden sm:inline lg:hidden xl:inline';
 
 interface UserRow {
   id: string;
@@ -158,7 +168,7 @@ export function UsersClient({
       </div>
 
       <div className="glass-panel overflow-hidden rounded-xl shadow-sm">
-        <div className="hidden border-b border-border bg-surface-sunken/60 px-4 py-3 text-xs font-semibold text-muted sm:grid sm:grid-cols-[2fr_1.5fr_1fr_1fr_auto] sm:gap-4">
+        <div className={cn('hidden border-b border-border bg-surface-sunken/60 px-4 py-3 text-xs font-semibold text-muted', USER_GRID)}>
           <span>ชื่อ · อีเมล</span>
           <span>บทบาท</span>
           <span>หน่วยงาน</span>
@@ -169,29 +179,30 @@ export function UsersClient({
           {users.map((u) => (
             <li
               key={u.id}
-              className="border-b border-border px-4 py-4 transition-colors duration-normal ease-out-expo last:border-0 hover:bg-accent-sunken/60 sm:grid sm:grid-cols-[2fr_1.5fr_1fr_1fr_auto] sm:items-center sm:gap-4"
+              className={cn(
+                'flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-4 transition-colors duration-normal ease-out-expo last:border-0 hover:bg-accent-sunken/60',
+                USER_GRID,
+              )}
             >
               {/* Name + email */}
-              <div className="min-w-0">
+              <div className="min-w-0 basis-full">
                 <p className="truncate font-semibold text-ink" title={u.fullName}>{u.fullName}</p>
                 <p className="mt-0.5 truncate text-sm text-muted" title={u.email}>{u.email}</p>
-                <p className="mt-1 text-xs text-muted sm:hidden">
-                  {u.departmentName ?? '—'} · {u.isActive ? 'ใช้งาน' : 'ระงับ'}
-                </p>
+                <p className="mt-1 text-xs text-muted lg:hidden">{u.departmentName ?? 'ไม่ระบุหน่วยงาน'}</p>
               </div>
 
               {/* Role */}
-              <div className="mt-2 sm:mt-0">
+              <div>
                 <RoleBadge role={u.role} />
               </div>
 
               {/* Department */}
-              <span className="mt-1 hidden text-sm text-muted sm:mt-0 sm:block">
+              <span className="hidden text-sm text-muted lg:block">
                 {u.departmentName ?? '—'}
               </span>
 
               {/* Status */}
-              <div className="mt-2 sm:mt-0">
+              <div>
                 <span
                   className={
                     u.isActive
@@ -212,7 +223,7 @@ export function UsersClient({
               </div>
 
               {/* Actions */}
-              <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-0 sm:justify-end">
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
                 {/* Toggle active */}
                 <Button
                   type="button"
@@ -221,6 +232,7 @@ export function UsersClient({
                   disabled={u.id === currentUserId || pendingId !== null}
                   aria-busy={pendingId === u.id}
                   aria-label={u.isActive ? 'ระงับบัญชี' : 'เปิดใช้งานบัญชี'}
+                  title={u.isActive ? 'ระงับบัญชี' : 'เปิดใช้งานบัญชี'}
                   onClick={() => {
                     setActionError(null);
                     setConfirmUserId(u.id);
@@ -231,7 +243,7 @@ export function UsersClient({
                   ) : (
                     <Power className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span className="hidden sm:inline">
+                  <span className={ACTION_LABEL}>
                     {u.isActive ? 'ระงับ' : 'เปิดใช้'}
                   </span>
                 </Button>
@@ -249,9 +261,10 @@ export function UsersClient({
                       size="sm"
                       disabled={u.id === currentUserId || pendingId !== null}
                       aria-label="แก้ไขบทบาท"
+                      title="แก้ไขบทบาท"
                     >
                       <Pencil className="h-4 w-4" aria-hidden="true" />
-                      <span className="hidden sm:inline">แก้ไข</span>
+                      <span className={ACTION_LABEL}>แก้ไข</span>
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
@@ -282,9 +295,10 @@ export function UsersClient({
                         size="sm"
                         disabled={pendingId !== null}
                         aria-label="รีเซ็ตรหัสผ่าน"
+                        title="รีเซ็ตรหัสผ่าน"
                       >
                         <KeyRound className="h-4 w-4" aria-hidden="true" />
-                        <span className="hidden sm:inline">รีเซ็ตรหัสผ่าน</span>
+                        <span className={ACTION_LABEL}>รีเซ็ตรหัสผ่าน</span>
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -582,7 +596,7 @@ export function UserSuccessToast({ ok }: { ok: string | null }) {
 }
 
 const TIER_ROWS: { key: TierKey; label: string; locked?: boolean }[] = [
-  { key: 'staff', label: 'เจ้าหน้าที่ทั่วไป (เข้า admin)' },
+  { key: 'staff', label: 'เจ้าหน้าที่ทั่วไป (เข้าหลังบ้าน)' },
   { key: 'case_supervisor', label: 'งานเคส (เปลี่ยนหน่วยงาน)' },
   { key: 'admin', label: 'บริหารระบบ (จัดการผู้ใช้)' },
   { key: 'superadmin', label: 'ผู้ดูแลสูงสุด', locked: true },
@@ -602,8 +616,8 @@ function TierMatrixCard({ tierMatrix }: { tierMatrix: Record<TierKey, string[]> 
   // § hook ข้างบนเรียกเหมือนเดิมทุก render (กฎ hooks) — null แสดงการ์ดปิดใช้งานแทนฟอร์ม
   if (!tierMatrix) {
     return (
-      <section aria-label="สิทธิ์ตาม tier" className="glass-panel rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold">สิทธิ์ตาม tier</h2>
+      <section aria-label="สิทธิ์ตามระดับ" className="glass-panel rounded-xl p-6 shadow-sm">
+        <h2 className="text-xl font-semibold">สิทธิ์ตามระดับ</h2>
         <p className="mt-1 text-sm text-muted">
           อ่านค่าจากฐานข้อมูลไม่ได้ชั่วคราว ส่วนนี้ปิดใช้งาน — จัดการผู้ใช้ได้ตามปกติ
         </p>
@@ -611,11 +625,11 @@ function TierMatrixCard({ tierMatrix }: { tierMatrix: Record<TierKey, string[]> 
     );
   }
   return (
-    <section aria-label="สิทธิ์ตาม tier" className="glass-panel rounded-xl p-6 shadow-sm">
-      <h2 className="text-xl font-semibold">สิทธิ์ตาม tier</h2>
+    <section aria-label="สิทธิ์ตามระดับ" className="glass-panel rounded-xl p-6 shadow-sm">
+      <h2 className="text-xl font-semibold">สิทธิ์ตามระดับ</h2>
       <p className="mt-1 text-sm text-muted">
-        ติ๊กบทบาทที่มีสิทธิ์ในแต่ละ tier — มีผลภายใน ~1 นาทีทุก process
-        (เอาติ๊กออกหมด = บันทึกไม่ได้, superadmin อยู่ทุก tier เสมอ)
+        ติ๊กบทบาทที่มีสิทธิ์ในแต่ละระดับ มีผลภายในประมาณ 1 นาที
+        ต้องเหลืออย่างน้อย 1 บทบาท และผู้ดูแลระบบมีสิทธิ์ทุกระดับเสมอ
       </p>
       <form action={action} className="mt-4 space-y-4">
         {TIER_ROWS.map((row) => (
@@ -647,11 +661,11 @@ function TierMatrixCard({ tierMatrix }: { tierMatrix: Record<TierKey, string[]> 
                 );
               })}
             </div>
-            <input type="hidden" name={`tier:${row.key}`} aria-label={`สมาชิก tier ${row.label}`} value={(checks[row.key] ?? []).join(',')} readOnly />
+            <input type="hidden" name={`tier:${row.key}`} aria-label={`สมาชิกระดับ ${row.label}`} value={(checks[row.key] ?? []).join(',')} readOnly />
           </fieldset>
         ))}
         {state.error && <FieldError>{state.error}</FieldError>}
-        {state.success && <p role="status" className="text-sm text-success">{state.success}</p>}
+        {state.success && <p role="status" className="text-sm text-success-ink">{state.success}</p>}
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? 'กำลังบันทึก...' : 'บันทึกสิทธิ์'}
         </Button>
