@@ -356,35 +356,30 @@ export const changeStatusFormSchema = z.object({
   isPublic: z.string().optional(),
 });
 
-export const assignOfficerFormSchema = z.object({
+/**
+ * saveCaseDetails action — ฟอร์มข้อมูลเรื่องส่งมาเฉพาะช่องที่ผู้ใช้แก้
+ *
+ * § ทุกช่องเป็น optional และ "ไม่ส่งมา" ต่างจาก "ส่งค่าว่าง": ไม่ส่ง = ไม่แตะช่องนั้น
+ * ส่งค่าว่าง = ล้างค่า (ยอดเงิน/รายละเอียด)
+ */
+export const caseDetailsFormSchema = z.object({
   caseId: uuidSchema,
-  officerId: z.string().min(1),
-});
-
-export const changeDepartmentFormSchema = z.object({
-  caseId: uuidSchema,
-  departmentId: z.string().min(1),
-});
-
-export const setPriorityFormSchema = z.object({
-  caseId: uuidSchema,
-  priority: casePrioritySchema,
-});
-
-export const changeBudgetFormSchema = z.object({
-  caseId: uuidSchema,
-  budgetStatus: budgetStatusSchema,
-});
-
-export const changeBudgetAmountFormSchema = z.object({
-  caseId: uuidSchema,
-  // § ช่องว่าง = ล้างยอด (null) — จำนวนเงินต้องเป็นเลขเต็มบาท ไม่ติดลบ
-  budgetAmount: z.string().trim().max(15).optional().or(z.literal('')),
-});
-
-export const changeActionDetailsFormSchema = z.object({
-  caseId: uuidSchema,
-  actionDetails: z.string().trim().max(2000, 'รายละเอียดยาวเกิน 2000 ตัวอักษร').optional().or(z.literal('')),
+  officerId: z.string().min(1).optional(),
+  departmentId: z.string().min(1).optional(),
+  priority: casePrioritySchema.optional(),
+  budgetStatus: budgetStatusSchema.optional(),
+  budgetAmount: z
+    .string()
+    .trim()
+    .regex(/^\d{0,12}$/, 'ยอดงบประมาณต้องเป็นตัวเลขบาท ไม่ติดลบ')
+    .transform((v) => (v === '' ? null : Number(v)))
+    .optional(),
+  actionDetails: z
+    .string()
+    .trim()
+    .max(2000, 'รายละเอียดยาวเกิน 2000 ตัวอักษร')
+    .transform((v) => v || null)
+    .optional(),
 });
 
 export const addUpdateFormSchema = z.object({

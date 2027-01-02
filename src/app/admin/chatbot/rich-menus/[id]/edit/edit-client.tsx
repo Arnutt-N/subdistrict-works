@@ -1,531 +1,153 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { adminApi, type RichMenuItemDetail } from '@/app/admin/_lib/admin-api';
 import { useResource } from '@/app/admin/_lib/use-resource';
-import { PageHeader } from '@/components/admin/page-header';
-import { Button } from '@/components/ui/button';
-import { Label, Input } from '@/components/ui/field';
-import { SelectField } from '@/components/ui/select';
-import { cn } from '@/lib/cn';
-import { RICH_MENU_DISPLAY_MODES, toRichMenuDisplayMode, type RichMenuDisplayMode } from '@/lib/contracts';
-import { areaStyle, toLineAction, validateArea, type RichMenuArea } from '../../rich-menu-templates';
-import { fitRichMenuImage, RICH_MENU_FIT_GUIDANCE } from '../../rich-menu-image';
-import {
-  DISPLAY_MODE_LABEL,
-  menuStatusPill,
-  needsResync,
-  primaryAction,
-  pillTone,
-} from '../../rich-menu-state';
-import { ThaiDateTimeField } from '../../thai-datetime-field';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
-import { Notice } from '@/components/admin/notice';
+import { PageHeader } from '@/components/admin/page-header';
 import { StatusPill } from '@/components/admin/status-pill';
-import type { ApiFail } from '@/app/admin/_lib/admin-api';
+import { Button } from '@/components/ui/button';
+import { pushMenuToLine, uploadMenuImage } from '../../push-menu-to-line';
+import { draftFromMenu, draftPayload, validateDraft, type RichMenuDraft } from '../../rich-menu-draft';
+import { RichMenuForm, type RichMenuBusy } from '../../rich-menu-form';
+import { menuStatusPill, needsResync, pillTone, primaryAction } from '../../rich-menu-state';
 
-const DISPLAY_MODES = RICH_MENU_DISPLAY_MODES;
+const DEFAULT_SIZE = { width: 2500, height: 1686 };
 
 export function RichMenuEditClient({ menuId }: { menuId: string }) {
-  const [menu, setMenu] = useState<RichMenuItemDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const menu = useResource({ load: adminApi.getRichMenu, query: menuId, loadingOnReload: false });
 
-  const [name, setName] = useState('');
-  const [chatBarText, setChatBarText] = useState('');
-  const [areas, setAreas] = useState<RichMenuArea[]>([]);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [displayMode, setDisplayMode] = useState<RichMenuDisplayMode>('ALWAYS');
-  const [displayStartAt, setDisplayStartAt] = useState<string | null>(null);
-  const [displayEndAt, setDisplayEndAt] = useState<string | null>(null);
+  if (menu.data) {
+    return <EditForm key={menuId} menu={menu.data} reload={menu.reload} />;
+  }
+  if (menu.errorStatus === 404) return <div className="py-12 text-center text-muted">ไม่พบเมนูนี้</div>;
+  if (menu.error) {
+    return <AdminErrorState error={menu.error} errorCode={menu.errorCode} onRetry={() => void menu.reload()} />;
+  }
+  return <div className="py-12 text-center text-muted">กำลังโหลด…</div>;
+}
+
+interface EditFormProps {
+  menu: RichMenuItemDetail;
+  reload: () => Promise<void>;
+}
+
+function EditForm({ menu, reload }: EditFormProps) {
+  // § เก็บเฉพาะช่องที่แก้ แล้ววางทับค่าจาก server — โหลดเมนูใหม่หลังบันทึกจึงไม่ล้างสิ่งที่พิมพ์ค้าง
+  const [edits, setEdits] = useState<Partial<RichMenuDraft>>({});
+  const [image, setImage] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [errorCode, setErrorCode] = useState<ApiFail['code']>(undefined);
-  const [busy, setBusy] = useState<'draft' | 'sync' | 'action' | null>(null);
+  const [busy, setBusy] = useState<RichMenuBusy>(null);
+  const draft: RichMenuDraft = { ...draftFromMenu(menu), ...edits };
 
-  const aliasesRes = useResource({ load: adminApi.listMenuAliases });
-  const aliases = aliasesRes.data?.items ?? [];
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const objectUrlRef = useRef<string | null>(null);
-
-  function applyMenu(data: RichMenuItemDetail) {
-    setMenu(data);
-    setName(data.name);
-    setChatBarText(data.chatBarText);
-    setDisplayMode(toRichMenuDisplayMode(data.displayMode));
-    setDisplayStartAt(data.displayStartAt);
-    setDisplayEndAt(data.displayEndAt);
-    setAreas(
-      (data.config?.areas ?? []).map((a, i) => ({
-        label: `พื้นที่ ${i + 1}`,
-        bounds: a.bounds,
-        action: {
-          type: (a.action.type as RichMenuArea['action']['type']) || 'uri',
-          uri: a.action.uri ?? '',
-          text: a.action.text ?? '',
-          richMenuAliasId: a.action.richMenuAliasId ?? '',
-        },
-      })),
-    );
-    setImagePreview(data.lineRichMenuId ? `/api/line/admin/rich-menus/${data.id}/image` : null);
-  }
-
-  async function loadMenu() {
-    const res = await adminApi.getRichMenu(menuId);
-    if (!res.ok) {
-      if (res.status === 404) setNotFound(true);
-      else {
-        setError(res.error);
-        setErrorCode(res.code);
-      }
-      setLoading(false);
-      return;
-    }
-    applyMenu(res.data);
-    // § load สำเร็จ = error เก่าหมดเหตุ → ต้องล้าง ไม่งั้นแบนเนอร์แดงค้างถาวรหลัง retry สำเร็จ
+  /** ทำงานหนึ่งอย่างกับ server แล้วโหลดสถานะใหม่เสมอ เพราะพลาดกลางทางสถานะก็เปลี่ยนไปแล้ว */
+  async function run(kind: RichMenuBusy, task: () => Promise<string | null>) {
+    setBusy(kind);
     setError(null);
-    setErrorCode(undefined);
-    setLoading(false);
+    const problem = await task();
+    await reload();
+    setError(problem);
+    setBusy(null);
   }
 
-  // § setState ต้องอยู่ใน callback ของ timer/promise เท่านั้น (rule react-hooks/set-state-in-effect)
-  useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      void adminApi.getRichMenu(menuId).then((res) => {
-        if (cancelled) return;
-        if (!res.ok) {
-          if (res.status === 404) setNotFound(true);
-          else {
-            setError(res.error);
-            setErrorCode(res.code);
-          }
-          setLoading(false);
-          return;
-        }
-        applyMenu(res.data);
-        setError(null);
-        setErrorCode(undefined);
-        setLoading(false);
-      });
-    }, 0);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [menuId]);
+  async function saveMenu(andSync: boolean): Promise<string | null> {
+    const { displayMode, displayStartAt, displayEndAt } = draft;
+    const isScheduled = displayMode === 'SCHEDULED';
+    const updated = await adminApi.updateRichMenu(menu.id, {
+      ...draftPayload(draft),
+      displayMode,
+      displayStartAt: isScheduled ? displayStartAt : null,
+      displayEndAt: isScheduled ? displayEndAt : null,
+    });
+    if (!updated.ok) return updated.error;
+    if (!andSync) return null;
 
-  useEffect(
-    () => () => {
-      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-    },
-    [],
-  );
-
-  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImageFile(file);
-    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-    objectUrlRef.current = URL.createObjectURL(file);
-    setImagePreview(objectUrlRef.current);
-  }
-
-  function setAreaAction(index: number, patch: Partial<RichMenuArea['action']>) {
-    setAreas((prev) =>
-      prev.map((a, i) => (i === index ? { ...a, action: { ...a.action, ...patch } } : a)),
-    );
-  }
-
-  function setAreaType(index: number, type: RichMenuArea['action']['type']) {
-    setAreas((prev) =>
-      prev.map((a, i) =>
-        i === index ? { ...a, action: { type, uri: '', text: '', richMenuAliasId: '' } } : a,
-      ),
-    );
-  }
-
-  function validateAll(): string | null {
-    if (!name.trim()) return 'กรุณากรอกชื่อเมนู';
-    for (let i = 0; i < areas.length; i++) {
-      const problem = validateArea(areas[i]!.action);
-      if (problem) return `พื้นที่ ${i + 1}: ${problem}`;
-    }
-    if (displayMode === 'SCHEDULED') {
-      if (!displayStartAt || !displayEndAt) return 'โหมด "ตามช่วงเวลา" ต้องระบุวันเวลาเริ่มต้นและสิ้นสุด';
-      if (new Date(displayEndAt) <= new Date(displayStartAt)) return 'วันเวลาสิ้นสุดต้องอยู่หลังวันเวลาเริ่มต้น';
-    }
+    const problem = await pushMenuToLine(menu.id, { image, publish: displayMode === 'ALWAYS' });
+    if (problem) return `บันทึกแล้ว แต่${problem}`;
+    setImage(null);
     return null;
   }
 
-  async function uploadImage() {
-    if (!imageFile) return null;
-    try {
-      const fitted = await fitRichMenuImage(imageFile);
-      if (!fitted.fits) return RICH_MENU_FIT_GUIDANCE;
-      const uploadFile =
-        fitted.file instanceof File && !fitted.converted
-          ? fitted.file
-          : new File([fitted.file], fitted.filename, { type: 'image/jpeg' });
-      const res = await adminApi.uploadRichMenuImage(menuId, uploadFile);
-      return res.ok ? null : res.error;
-    } catch (e) {
-      return e instanceof Error ? e.message : 'รูปไม่พร้อมอัปโหลด';
-    }
+  async function syncMenu(): Promise<string | null> {
+    const problem = await pushMenuToLine(menu.id, { image, publish: false });
+    if (!problem) setImage(null);
+    return problem;
   }
 
-  async function handleSave(andSync: boolean) {
-    const problem = validateAll();
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    if (imageFile && !menu?.lineRichMenuId && !andSync) {
-      setError('เมนูนี้ยังไม่ซิงค์ - ต้อง "บันทึกและซิงค์" ก่อนจึงอัปโหลดรูปได้');
-      return;
-    }
-
-    setBusy(andSync ? 'sync' : 'draft');
-    setError(null);
-
-    const updated = await adminApi.updateRichMenu(menuId, {
-      name: name.trim(),
-      chatBarText: chatBarText.trim() || 'เมนูหลัก',
-      areas: areas.map((a) => ({ bounds: a.bounds, action: toLineAction(a.action) })),
-      displayMode,
-      displayStartAt: displayMode === 'SCHEDULED' ? displayStartAt : null,
-      displayEndAt: displayMode === 'SCHEDULED' ? displayEndAt : null,
-    });
-    if (!updated.ok) {
-      setBusy(null);
-      setError(updated.error);
-      return;
-    }
-
-    if (andSync) {
-      const synced = await adminApi.syncRichMenu(menuId);
-      if (!synced.ok) {
-        setBusy(null);
-        setError(`บันทึกแล้ว แต่ซิงค์ไม่สำเร็จ: ${synced.error}`);
-        await loadMenu();
-        return;
-      }
-    }
-
-    // § อัปรูปเฉพาะตอน "บันทึกและซิงค์" - LINE อัปเดตเมนูเดิมไม่ได้ sync ครั้งถัดไปจะ recreate
-    // รูปที่อัปไปก่อนหน้าจะหายไปกับเมนูเดิม
-    if (andSync) {
-      const uploadError = await uploadImage();
-      if (uploadError) {
-        setBusy(null);
-        setError(`บันทึกแล้ว แต่อัปรูปไม่สำเร็จ: ${uploadError}`);
-        await loadMenu();
-        return;
-      }
-    }
-
-    if (andSync && displayMode === 'ALWAYS') {
-      const published = await adminApi.publishRichMenu(menuId);
-      if (!published.ok) {
-        setBusy(null);
-        setError(`ซิงค์แล้ว แต่ตั้งเป็นเมนูหลักไม่สำเร็จ: ${published.error}`);
-        await loadMenu();
-        return;
-      }
-    }
-
-    setImageFile(null);
-    setBusy(null);
-    await loadMenu();
-  }
-
-  async function handleSyncAction() {
-    setBusy('action');
-    setError(null);
-    const res = await adminApi.syncRichMenu(menuId);
-    if (!res.ok) {
-      setBusy(null);
-      setError(res.error);
-      return;
-    }
-    if (imageFile) {
-      const uploadError = await uploadImage();
-      if (uploadError) {
-        setBusy(null);
-        setError(`ซิงค์แล้ว แต่อัปรูปไม่สำเร็จ: ${uploadError}`);
-        await loadMenu();
-        return;
-      }
-      setImageFile(null);
-    }
-    setBusy(null);
-    await loadMenu();
-  }
-
-  async function handlePublishAction() {
-    setBusy('action');
-    setError(null);
+  async function publishMenu(): Promise<string | null> {
     // § หากเลือกไฟล์รูปค้างไว้ ต้องอัปโหลดขึ้น LINE ก่อนตั้งเป็นเมนูหลัก ไม่งั้น LINE ปฏิเสธ 400
-    if (imageFile) {
-      const uploadError = await uploadImage();
-      if (uploadError) {
-        setBusy(null);
-        setError(`อัปรูปไม่สำเร็จ: ${uploadError}`);
-        return;
-      }
-      setImageFile(null);
-    }
-    const res = await adminApi.publishRichMenu(menuId);
-    setBusy(null);
-    if (!res.ok) {
-      setError(res.error);
+    const imageProblem = image ? await uploadMenuImage(menu.id, image) : null;
+    if (imageProblem) return `อัปรูปไม่สำเร็จ: ${imageProblem}`;
+    setImage(null);
+    const published = await adminApi.publishRichMenu(menu.id);
+    return published.ok ? null : published.error;
+  }
+
+  function handleSave(andSync: boolean) {
+    const invalid =
+      validateDraft(draft) ??
+      (image && !menu.lineRichMenuId && !andSync
+        ? 'เมนูนี้ยังไม่ซิงค์ ต้อง "บันทึกและซิงค์" ก่อนจึงอัปโหลดรูปได้'
+        : null);
+    if (invalid) {
+      setError(invalid);
       return;
     }
-    await loadMenu();
+    void run(andSync ? 'sync' : 'draft', () => saveMenu(andSync));
   }
-
-  if (loading) return <div className="py-12 text-center text-muted">กำลังโหลด...</div>;
-  if (notFound || !menu) {
-    if (error)
-      return <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void loadMenu()} />;
-    return <div className="py-12 text-center text-muted">ไม่พบเมนูนี้</div>;
-  }
-
-  const size = menu.config?.size ?? { width: 2500, height: 1686 };
-  const pill = menuStatusPill(menu);
-  const pendingResync = needsResync(menu);
-  const action = primaryAction(menu);
 
   return (
     <div className="space-y-6">
-      <PageHeader title={menu.name} back={{ href: '/admin/chatbot/rich-menus', label: 'กลับไปหน้าริชเมนู' }} />
-
-      {error && <Notice tone="danger">{error}</Notice>}
-
-      <div className="space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="rm-name">ชื่อเมนู</Label>
-              <Input id="rm-name" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div>
-              <Label htmlFor="rm-bar">ข้อความแถบแชท</Label>
-              <Input id="rm-bar" value={chatBarText} onChange={(e) => setChatBarText(e.target.value)} />
-            </div>
-            <div>
-              <span className="block text-sm font-medium text-muted">สถานะ</span>
-              <StatusPill tone={pillTone[pill.tone]} title={pill.title} className="mt-1">
-                {pill.label}
-              </StatusPill>
-            </div>
-            <div>
-              <span className="block text-sm font-medium text-muted">การแสดงผล</span>
-              <div className="mt-2 space-y-2">
-                {DISPLAY_MODES.map((mode) => (
-                  <label
-                    key={mode}
-                    className={cn(
-                      'flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 transition-colors',
-                      displayMode === mode
-                        ? 'border-accent-strong/40 bg-accent-sunken/60'
-                        : 'border-border hover:border-border-strong',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="display-mode"
-                      className="mt-0.5"
-                      aria-label={DISPLAY_MODE_LABEL[mode]}
-                      checked={displayMode === mode}
-                      onChange={() => setDisplayMode(mode)}
-                    />
-                    <span className="flex-1">
-                      <span className="block text-sm font-bold text-ink">{DISPLAY_MODE_LABEL[mode]}</span>
-                      <span className="block text-xs text-muted">
-                        {mode === 'ALWAYS'
-                          ? 'เมื่อบันทึกและซิงค์ เมนูจะกลับมาเป็นเมนูหลักทันที'
-                          : mode === 'SCHEDULED'
-                            ? 'ระบบแสดง/ซ่อนเมนูอัตโนมัติตามช่วงเวลา'
-                            : 'ซิงค์ไป LINE แต่ไม่ตั้งเป็นเมนูหลัก'}
-                      </span>
-                      {mode === 'SCHEDULED' && displayMode === 'SCHEDULED' && (
-                        <span className="mt-3 block space-y-2">
-                          <ThaiDateTimeField label="เริ่มแสดง" value={displayStartAt} onChange={setDisplayStartAt} />
-                          <ThaiDateTimeField label="ซ่อนเมื่อถึง" value={displayEndAt} onChange={setDisplayEndAt} />
-                        </span>
-                      )}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <span className="block text-sm font-medium text-muted">รูปภาพเมนู</span>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="เปลี่ยนรูปเมนู"
-              className="group relative mt-2 block w-full overflow-hidden rounded-xl border-2 border-dashed border-border bg-surface-sunken transition-colors hover:border-accent-strong/50"
-              style={{ aspectRatio: `${size.width}/${size.height}` }}
-            >
-              {imagePreview ? (
-                <span className="relative block h-full w-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imagePreview} alt="ตัวอย่างรูปเมนู" className="h-full w-full object-cover" />
-                  <span className="pointer-events-none absolute inset-0">
-                    {areas.map((a, i) => (
-                      <span
-                        key={i}
-                        className="absolute flex items-center justify-center border border-white/80 bg-black/20 text-2xl font-bold text-white"
-                        style={areaStyle(a.bounds, size)}
-                      >
-                        {i + 1}
-                      </span>
-                    ))}
-                  </span>
-                </span>
-              ) : (
-                <span className="flex h-full flex-col items-center justify-center py-10 text-sm text-muted">
-                  คลิกเพื่ออัปโหลดรูปภาพ
-                </span>
-              )}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg"
-              aria-label="เลือกไฟล์รูปเมนู"
-              className="hidden"
-              onChange={handleImageChange}
-            />
-            <p className="mt-2 text-xs text-muted">รองรับ JPEG, PNG - สูงสุด 1 MB (ระบบย่อให้อัตโนมัติ)</p>
-            {imageFile && (
-              <p className="mt-1 text-xs font-medium text-warning-ink">รูปจะถูกอัปโหลดเมื่อกด &quot;บันทึกและซิงค์&quot; เท่านั้น</p>
-            )}
-          </div>
-        </div>
-
-        {areas.length > 0 && (
-          <div className="space-y-4 border-t border-border pt-4">
-            <div>
-              <h3 className="text-sm font-bold text-ink">การทำงานของพื้นที่</h3>
-              <p className="text-xs text-muted">กำหนดปลายทางของแต่ละพื้นที่บนเมนู</p>
-            </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              {areas.map((area, i) => (
-                <div key={i} className="space-y-3 rounded-xl border border-border bg-surface-sunken/40 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase text-muted">พื้นที่ {i + 1}</span>
-                    <SelectField
-                      ariaLabel={`ประเภทการทำงานพื้นที่ ${i + 1}`}
-                      value={area.action.type}
-                      onValueChange={(next) => setAreaType(i, next as RichMenuArea['action']['type'])}
-                      options={[
-                        { value: 'uri', label: 'เปิดลิงก์' },
-                        { value: 'message', label: 'ส่งข้อความ' },
-                        { value: 'richmenuswitch', label: 'สลับเมนู' },
-                      ]}
-                      className="w-40 shrink-0"
-                    />
-                  </div>
-
-                  {area.action.type === 'uri' && (
-                    <div>
-                      <Label htmlFor={`rm-uri-${i}`}>ลิงก์เว็บไซต์</Label>
-                      <Input
-                        id={`rm-uri-${i}`}
-                        value={area.action.uri ?? ''}
-                        onChange={(e) => setAreaAction(i, { uri: e.target.value })}
-                        placeholder="https://"
-                      />
-                    </div>
-                  )}
-                  {area.action.type === 'message' && (
-                    <div>
-                      <Label htmlFor={`rm-text-${i}`}>ข้อความที่จะส่ง</Label>
-                      <Input
-                        id={`rm-text-${i}`}
-                        value={area.action.text ?? ''}
-                        onChange={(e) => setAreaAction(i, { text: e.target.value })}
-                      />
-                    </div>
-                  )}
-                  {area.action.type === 'richmenuswitch' && (
-                    <div>
-                      <Label htmlFor={`rm-alias-${i}`}>สลับไปที่เมนู (นามแฝง)</Label>
-                      {aliases.length === 0 ? (
-                        <p className="text-xs text-warning-ink">
-                          ยังไม่มีนามแฝง: {' '}
-                          <Link href="/admin/chatbot/rich-menus/aliases" className="font-bold underline">
-                            สร้างนามแฝงก่อน
-                          </Link>
-                        </p>
-                      ) : (
-                        <SelectField
-                          id={`rm-alias-${i}`}
-                          ariaLabel={`นามแฝงปลายทางพื้นที่ ${i + 1}`}
-                          value={area.action.richMenuAliasId ?? ''}
-                          onValueChange={(next) => setAreaAction(i, { richMenuAliasId: next })}
-                          options={[
-                            { value: '', label: '-- เลือกนามแฝง --' },
-                            ...aliases.map((a) => ({ value: a.aliasId, label: a.aliasId })),
-                          ]}
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
-          <div className="mr-auto flex items-center gap-3">
-            {action === 'sync' && (
-              <Button variant="outline" size="sm" onClick={handleSyncAction} disabled={busy !== null}>
-                ซิงค์ไป LINE
-              </Button>
-            )}
-            {action === 'resync' && (
-              <Button variant="outline" size="sm" onClick={handleSyncAction} disabled={busy !== null}>
-                {pendingResync ? 'ซิงค์การแก้ไข' : 'ซิงค์อีกครั้ง'}
-              </Button>
-            )}
-            {action === 'publish' && (
-              <Button size="sm" onClick={handlePublishAction} disabled={busy !== null}>
-                ตั้งเป็นเมนูหลัก
-              </Button>
-            )}
-            {action === null && (
-              <StatusPill tone="success">เมนูหลักตอนนี้</StatusPill>
-            )}
-          </div>
-          <Link
-            href="/admin/chatbot/rich-menus"
-            className="inline-flex min-h-touch items-center rounded-md border border-border px-5 text-sm font-semibold text-ink hover:bg-accent-sunken"
-          >
-            ยกเลิก
-          </Link>
-          <Button variant="outline" onClick={() => handleSave(false)} disabled={busy !== null}>
-            {busy === 'draft' ? 'กำลังบันทึก...' : 'บันทึกฉบับร่าง'}
-          </Button>
-          <Button onClick={() => handleSave(true)} disabled={busy !== null} className="gap-2">
-            {busy === 'sync' ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" /> กำลังบันทึกและซิงค์...
-              </>
-            ) : (
-              'บันทึกและซิงค์'
-            )}
-          </Button>
-        </div>
-      </div>
+      <PageHeader title={menu.name} back={{ href: '/admin/chatbot/rich-menus', label: 'กลับไปหน้าริชเมนู' }}>
+        <MenuStatus
+          menu={menu}
+          disabled={busy !== null}
+          onSync={() => void run('action', syncMenu)}
+          onPublish={() => void run('action', publishMenu)}
+        />
+      </PageHeader>
+      <RichMenuForm
+        draft={draft}
+        onChange={(patch) => setEdits((prev) => ({ ...prev, ...patch }))}
+        size={menu.config?.size ?? DEFAULT_SIZE}
+        image={image}
+        savedImageUrl={menu.lineRichMenuId ? `/api/line/admin/rich-menus/${menu.id}/image` : null}
+        onImageSelect={setImage}
+        error={error}
+        busy={busy}
+        onSave={handleSave}
+      />
     </div>
+  );
+}
+
+interface MenuStatusProps {
+  menu: RichMenuItemDetail;
+  disabled: boolean;
+  onSync: () => void;
+  onPublish: () => void;
+}
+
+/** สถานะบน LINE ตอนนี้ กับขั้นถัดไปที่ทำได้โดยไม่ต้องแก้ฟอร์ม */
+function MenuStatus({ menu, disabled, onSync, onPublish }: MenuStatusProps) {
+  const pill = menuStatusPill(menu);
+  const action = primaryAction(menu);
+  const syncLabel = action === 'sync' ? 'ซิงค์ไป LINE' : needsResync(menu) ? 'ซิงค์การแก้ไข' : 'ซิงค์อีกครั้ง';
+  return (
+    <>
+      <StatusPill tone={pillTone[pill.tone]} title={pill.title}>
+        {pill.label}
+      </StatusPill>
+      {(action === 'sync' || action === 'resync') && (
+        <Button type="button" variant="outline" size="sm" onClick={onSync} disabled={disabled}>
+          {syncLabel}
+        </Button>
+      )}
+      {action === 'publish' && (
+        <Button type="button" variant="outline" size="sm" onClick={onPublish} disabled={disabled}>
+          ตั้งเป็นเมนูหลัก
+        </Button>
+      )}
+    </>
   );
 }

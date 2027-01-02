@@ -179,7 +179,7 @@ export function ChatClient({ adminUserId }: { adminUserId: string }) {
   return (
     <>
       <div className="flex h-[calc(100dvh-4rem)] w-full overflow-hidden bg-surface font-sans">
-        {/* มือถือ: แสดงรายการเต็มจอ แล้วสลับไปหน้าต่างแชทเมื่อเลือกห้อง */}
+        {/* ต่ำกว่า lg: แสดงรายการเต็มจอ แล้วสลับไปหน้าต่างแชทเมื่อเลือกห้อง */}
         {error && !conversations.length ? (
           <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void loadConversations()} variant="inline" />
         ) : (
@@ -243,9 +243,9 @@ export function ChatClient({ adminUserId }: { adminUserId: string }) {
           onTogglePanel={() => setPanelOpen((v) => !v)}
           onOpenPanelMobile={() => setMobilePanelOpen(true)}
         />
-        {/* คอลัมน์ขวา: ข้อมูลลูกค้า (desktop เท่านั้น — mobile ใช้ dialog) */}
+        {/* คอลัมน์ขวา: ข้อมูลลูกค้า (ตั้งแต่ xl — แคบกว่านั้นใช้ dialog) */}
         {showPanel && (
-          <aside className="hidden w-72 flex-none border-l border-border bg-surface-raised md:block">
+          <aside className="hidden w-72 flex-none border-l border-border bg-surface-raised xl:block">
             {loadFeedback ?? <CustomerPanel
               conversation={selectedConv}
               detail={detail}
@@ -258,7 +258,7 @@ export function ChatClient({ adminUserId }: { adminUserId: string }) {
         )}
       </div>
 
-      {/* mobile: ข้อมูลลูกค้าเป็น dialog */}
+      {/* ต่ำกว่า xl: ข้อมูลลูกค้าเป็น dialog */}
       <Dialog open={mobilePanelOpen} onOpenChange={setMobilePanelOpen}>
         <DialogContent className="p-0">
           <DialogTitle className="sr-only">ข้อมูลลูกค้า</DialogTitle>

@@ -33,7 +33,7 @@ export function ThaiDateTimeField({
 
   return (
     <div className="space-y-1.5">
-      <span className="text-[10px] font-bold uppercase tracking-wider text-muted">{label}</span>
+      <span className="text-xs font-semibold text-muted">{label}</span>
       <div className="flex flex-col gap-2 sm:flex-row">
         <ThaiDatePicker
           label={`${label} วันที่`}

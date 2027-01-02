@@ -115,14 +115,12 @@ export function AdminDashboardView({
               ? `เลยกำหนด SLA ${metrics.slaBreach.toLocaleString('th-TH')} เรื่อง คลิกเพื่อดูคิวเรื่อง`
               : undefined
           }
-          subtext={metrics.slaBreach > 0 ? 'เกินกำหนดมาตรฐาน ต้องเร่งรัด' : 'ตรงตามเกณฑ์ 100%'}
+          subtext={metrics.slaBreach > 0 ? 'เกินกำหนด ต้องเร่งรัด' : 'ตรงตามเกณฑ์ 100%'}
         />
       </div>
 
       {/* BAND 2: แนวโน้มรายวัน เต็มความกว้าง */}
-      <div className="flex flex-col">
-        <IntakeTrendChart points={trendPoints} />
-      </div>
+      <IntakeTrendChart points={trendPoints} />
 
       {/* BAND 3: วงจร 4 ขั้น เป็นสรุปสถานะ เต็มความกว้าง อยู่ก่อนโดนัทรายสถานะ */}
       <LifecycleStackedBar statusItems={statusBreakdown} />
@@ -130,11 +128,10 @@ export function AdminDashboardView({
       {/* BAND 4: โดนัทเต็มแถว เพื่อให้วงกับรายการอยู่ข้างกันเมื่อการ์ดถึง @3xl */}
       <StatusDonutChart items={statusBreakdown} />
 
-      {/* BAND 5: หมวดเรื่องคู่กับหน่วยงาน - คนละมิติกับสถานะ */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <CategoryRankedChart categories={categoryBreakdown} />
-        <DepartmentAttributionTable departments={departmentBreakdown} />
-      </div>
+      {/* BAND 5: หมวดเรื่องและหน่วยงาน - คนละมิติกับสถานะ
+          § ไม่วางคู่กัน: หมวดมีได้ 10 แถวแต่หน่วยงานมักมีไม่กี่แถว การ์ดที่เตี้ยกว่าจะโล่งครึ่งใบ */}
+      <CategoryRankedChart categories={categoryBreakdown} />
+      <DepartmentAttributionTable departments={departmentBreakdown} />
 
       {/* BAND 6: Ending on Purpose (Operational Footer) */}
       <div className="rounded-xl border border-border/80 bg-surface-sunken/60 px-5 py-4 text-xs text-muted">

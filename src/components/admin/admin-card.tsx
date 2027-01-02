@@ -43,6 +43,7 @@ export function AdminCard({
  * AdminCardTitle — title ของ section ใน card (consistent typography)
  *
  * ไอคอนอยู่ในกรอบ accent-sunken ให้เป็นจุดนำสายตาแบบเดียวกับการ์ดบริการบน landing
+ * § หัวข้อกว้างอย่างน้อย basis-36 ปุ่มจึงตกบรรทัดใหม่บนมือถือ แทนที่จะเบียดหัวข้อจนเหลือตัวอักษรเดียว
  */
 export function AdminCardTitle({
   children,
@@ -56,8 +57,8 @@ export function AdminCardTitle({
   className?: string;
 }) {
   return (
-    <div className={cn('mb-4 flex items-center justify-between gap-3', className)}>
-      <h2 className="flex min-w-0 items-center gap-2.5 text-base font-bold text-ink">
+    <div className={cn('mb-4 flex flex-wrap items-center justify-between gap-3', className)}>
+      <h2 className="flex min-w-0 flex-1 basis-36 items-center gap-2.5 text-base font-bold text-ink">
         {icon && (
           <span className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-accent-sunken text-accent-strong">
             {icon}

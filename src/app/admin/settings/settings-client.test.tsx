@@ -26,8 +26,37 @@ afterEach(() => {
   vi.mocked(adminApi.getLineQuota).mockReset();
   vi.mocked(adminApi.refreshLineQuota).mockReset();
   vi.mocked(adminApi.getSystemSettings).mockReset();
+  vi.mocked(adminApi.saveSystemSettings).mockReset();
   vi.mocked(adminApi.listApiConnections).mockReset();
 });
+
+/** ทุกก้อนโหลดสำเร็จ */
+function mockLoaded() {
+  vi.mocked(adminApi.getSettings).mockResolvedValue({
+    ok: true,
+    data: {
+      welcome_message: 'สวัสดี',
+      handoff_keywords: ['เจ้าหน้าที่'],
+      business_hours: { start: '08:30', end: '16:30', days: [1, 2, 3, 4, 5] },
+      bot_enabled: true,
+      bot_engine_v2: false,
+      line_notify_enabled: true,
+      line: { configured: true, maskedToken: '****1234' },
+    },
+  });
+  vi.mocked(adminApi.getSystemSettings).mockResolvedValue({
+    ok: true,
+    data: { maintenance_mode: false, audit_retention_days: 365, import_default_org: 'sw' },
+  });
+  vi.mocked(adminApi.listApiConnections).mockResolvedValue({
+    ok: true,
+    data: { items: [] },
+  });
+  vi.mocked(adminApi.getLineQuota).mockResolvedValue({
+    ok: true,
+    data: { type: 'limited', limit: 500, used: 120, remaining: 380 },
+  });
+}
 
 describe('SettingsClient initial error', () => {
   it('โหลดครั้งแรก 401 แสดง Unauthorized ไม่ใช่หน้าว่าง', async () => {
@@ -58,36 +87,13 @@ describe('SettingsClient initial error', () => {
   });
 
   it('สวิตช์ intent matching กดเปิดแล้วบันทึกค่า bot_engine_v2 ได้', async () => {
-    vi.mocked(adminApi.getSettings).mockResolvedValue({
-      ok: true,
-      data: {
-        welcome_message: 'สวัสดี',
-        handoff_keywords: ['เจ้าหน้าที่'],
-        business_hours: { start: '08:30', end: '16:30', days: [1, 2, 3, 4, 5] },
-        bot_enabled: true,
-        bot_engine_v2: false,
-        line_notify_enabled: true,
-        line: { configured: true, maskedToken: '****1234' },
-      },
-    });
-    vi.mocked(adminApi.getSystemSettings).mockResolvedValue({
-      ok: true,
-      data: { maintenance_mode: false, audit_retention_days: 365, import_default_org: 'sw' },
-    });
-    vi.mocked(adminApi.listApiConnections).mockResolvedValue({
-      ok: true,
-      data: { items: [] },
-    });
-    vi.mocked(adminApi.getLineQuota).mockResolvedValue({
-      ok: true,
-      data: { type: 'limited', limit: 500, used: 120, remaining: 380 },
-    });
+    mockLoaded();
     vi.mocked(adminApi.saveSettings).mockResolvedValue({ ok: true, data: { ok: true } });
 
     render(<SettingsClient />);
 
     vi.mocked(adminApi.refreshApiConnection).mockResolvedValueOnce({ ok: false, error: 'ตรวจไม่สำเร็จ', status: 500 });
-    fireEvent.click(await screen.findByRole('button', { name: 'ตรวจ: ที่เก็บไฟล์ (S3)' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'ตรวจ: ที่เก็บไฟล์แนบ' }));
     expect(adminApi.refreshApiConnection).toHaveBeenCalledWith('s3');
     await screen.findByText('ตรวจไม่สำเร็จ');
     const v2Checkbox = (await screen.findByLabelText('ให้บอทตอบตามหมวดเจตนา')) as HTMLInputElement;
@@ -95,7 +101,7 @@ describe('SettingsClient initial error', () => {
     fireEvent.click(v2Checkbox);
     expect(v2Checkbox.checked).toBe(true);
 
-    fireEvent.click(screen.getByRole('button', { name: /บันทึกตั้งค่า$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกตั้งค่าบอท' }));
     await waitFor(() => {
       expect(adminApi.saveSettings).toHaveBeenCalledWith(
         expect.objectContaining({ bot_engine_v2: true }),
@@ -104,30 +110,7 @@ describe('SettingsClient initial error', () => {
   });
 
   it('แสดงโควต้า LINE คงเหลือ กดรีเฟรชได้ และบันทึกสวิตช์แจ้งเตือนทาง LINE ได้', async () => {
-    vi.mocked(adminApi.getSettings).mockResolvedValue({
-      ok: true,
-      data: {
-        welcome_message: 'สวัสดี',
-        handoff_keywords: ['เจ้าหน้าที่'],
-        business_hours: { start: '08:30', end: '16:30', days: [1, 2, 3, 4, 5] },
-        bot_enabled: true,
-        bot_engine_v2: false,
-        line_notify_enabled: true,
-        line: { configured: true, maskedToken: '****1234' },
-      },
-    });
-    vi.mocked(adminApi.getSystemSettings).mockResolvedValue({
-      ok: true,
-      data: { maintenance_mode: false, audit_retention_days: 365, import_default_org: 'sw' },
-    });
-    vi.mocked(adminApi.listApiConnections).mockResolvedValue({
-      ok: true,
-      data: { items: [] },
-    });
-    vi.mocked(adminApi.getLineQuota).mockResolvedValue({
-      ok: true,
-      data: { type: 'limited', limit: 500, used: 120, remaining: 380 },
-    });
+    mockLoaded();
     vi.mocked(adminApi.refreshLineQuota).mockResolvedValue({
       ok: true,
       data: { type: 'limited', limit: 500, used: 130, remaining: 370 },
@@ -148,7 +131,7 @@ describe('SettingsClient initial error', () => {
     fireEvent.click(notifyCheckbox);
     expect(notifyCheckbox.checked).toBe(false);
 
-    fireEvent.click(screen.getByRole('button', { name: /บันทึกตั้งค่า$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกตั้งค่าบอท' }));
     await waitFor(() => {
       expect(adminApi.saveSettings).toHaveBeenCalledWith(
         expect.objectContaining({ line_notify_enabled: false }),
@@ -164,5 +147,42 @@ describe('SettingsClient initial error', () => {
     expect(
       await screen.findByText('ไม่สามารถดึงข้อมูลโควต้าจาก LINE ได้ชั่วคราว'),
     ).toBeInTheDocument();
+  });
+
+  it('ปุ่มบันทึกแต่ละปุ่มบอกว่าบันทึกอะไร และตั้งค่าระบบบันทึกแยกจากบอท', async () => {
+    mockLoaded();
+    vi.mocked(adminApi.saveSystemSettings).mockResolvedValue({ ok: true, data: { ok: true } });
+    render(<SettingsClient />);
+
+    const days = await screen.findByLabelText(/เก็บประวัติการกระทำไว้กี่วัน/);
+    expect(screen.getAllByRole('button', { name: /^บันทึก/ }).map((b) => b.textContent)).toEqual([
+      'บันทึกตั้งค่าบอท',
+      'บันทึกตั้งค่าระบบ',
+    ]);
+
+    fireEvent.change(days, { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกตั้งค่าระบบ' }));
+    expect(await screen.findByText('จำนวนวันต้องอยู่ระหว่าง 30 ถึง 3650')).toBeInTheDocument();
+    expect(adminApi.saveSystemSettings).not.toHaveBeenCalled();
+
+    fireEvent.change(days, { target: { value: '90' } });
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกตั้งค่าระบบ' }));
+    await waitFor(() =>
+      expect(adminApi.saveSystemSettings).toHaveBeenCalledWith({
+        maintenance_mode: false,
+        audit_retention_days: 90,
+      }),
+    );
+    expect(adminApi.saveSettings).not.toHaveBeenCalled();
+  });
+
+  it('โหลดตั้งค่าระบบไม่สำเร็จ ต้องเห็นเหตุผลในการ์ดนั้น ไม่ใช่การ์ดว่าง', async () => {
+    mockLoaded();
+    vi.mocked(adminApi.getSystemSettings).mockResolvedValue({ ok: false, error: 'อ่านค่าระบบไม่ได้', status: 500 });
+    render(<SettingsClient />);
+
+    expect(await screen.findByText('อ่านค่าระบบไม่ได้')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'บันทึกตั้งค่าระบบ' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'บันทึกตั้งค่าบอท' })).toBeInTheDocument();
   });
 });

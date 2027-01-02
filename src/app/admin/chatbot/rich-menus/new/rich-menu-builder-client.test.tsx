@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   RICH_MENU_TEMPLATES,
+  areaPosition,
   areaStyle,
   templateByKey,
   templatesByGroup,
@@ -22,13 +23,21 @@ const listReplyObjects = vi.fn();
 const listIntents = vi.fn();
 const listMenuAliases = vi.fn();
 
+const push = vi.fn();
+const createRichMenu = vi.fn();
+const syncRichMenu = vi.fn();
+const uploadRichMenuImage = vi.fn();
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 
 vi.mock('@/app/admin/_lib/admin-api', () => ({
   adminApi: {
-    createRichMenu: vi.fn().mockResolvedValue({ ok: true, data: { id: 'm1' } }),
+    createRichMenu: (...args: unknown[]) => createRichMenu(...args),
+    syncRichMenu: (...args: unknown[]) => syncRichMenu(...args),
+    uploadRichMenuImage: (...args: unknown[]) => uploadRichMenuImage(...args),
+    publishRichMenu: vi.fn().mockResolvedValue({ ok: true, data: { ok: true } }),
     listReplyObjects: (...args: unknown[]) => listReplyObjects(...args),
     listIntents: (...args: unknown[]) => listIntents(...args),
     listMenuAliases: (...args: unknown[]) => listMenuAliases(...args),
@@ -37,12 +46,18 @@ vi.mock('@/app/admin/_lib/admin-api', () => ({
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
 });
 
 beforeEach(() => {
   listReplyObjects.mockResolvedValue({ ok: true, data: { items: [] } });
   listIntents.mockResolvedValue({ ok: true, data: { items: [] } });
   listMenuAliases.mockResolvedValue({ ok: true, data: { items: [] } });
+  createRichMenu.mockResolvedValue({ ok: true, data: { id: 'm1' } });
+  syncRichMenu.mockResolvedValue({ ok: true, data: { ok: true } });
+  uploadRichMenuImage.mockResolvedValue({ ok: true, data: { ok: true } });
+  URL.createObjectURL = vi.fn(() => 'blob:menu');
+  URL.revokeObjectURL = vi.fn();
 });
 
 describe('rich-menu-templates', () => {
@@ -84,6 +99,19 @@ describe('rich-menu-templates', () => {
     });
   });
 
+  it('areaPosition เรียกตำแหน่งเป็นคำไทย และไม่ซ้ำกันในเทมเพลตเดียวกัน', () => {
+    const positions = (key: string) => {
+      const { areas, size } = templateByKey(key);
+      return areas.map((a) => areaPosition(a.bounds, size));
+    };
+    expect(positions('large-6')).toEqual(['บนซ้าย', 'บนกลาง', 'บนขวา', 'ล่างซ้าย', 'ล่างกลาง', 'ล่างขวา']);
+    expect(positions('large-3-top')).toEqual(['บน', 'ล่างซ้าย', 'ล่างขวา']);
+    expect(positions('large-1')).toEqual(['เต็มเมนู']);
+    for (const { key, areas } of RICH_MENU_TEMPLATES) {
+      expect(new Set(positions(key)).size, key).toBe(areas.length);
+    }
+  });
+
   it('areaStyle แปลง bounds เป็น percent', () => {
     const s = areaStyle({ x: 0, y: 0, width: 833, height: 843 }, { width: 2500, height: 1686 });
     expect(s.left).toBe('0%');
@@ -120,5 +148,28 @@ describe('RichMenuBuilderClient', () => {
     await user.click(screen.getByRole('button', { name: 'บันทึกฉบับร่าง' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('กรุณากรอกชื่อเมนู');
+  });
+
+  it('สร้างแล้วแต่ซิงค์ไม่ผ่าน ต้องพาไปหน้าแก้ไข ไม่ให้กดบันทึกซ้ำจนได้เมนูซ้ำ', { timeout: RICH_MENU_BUILDER_TIMEOUT_MS }, async () => {
+    syncRichMenu.mockResolvedValue({ ok: false, error: 'LINE ไม่ตอบ', status: 502 });
+    const user = userEvent.setup();
+    render(<RichMenuBuilderClient />);
+    await user.click(screen.getByRole('button', { name: /เปลี่ยนเทมเพลต/ }));
+    await user.click(screen.getAllByRole('button', { name: '1 ปุ่ม (เต็ม)' })[0]!);
+    await user.click(screen.getByRole('button', { name: 'ใช้เทมเพลตนี้' }));
+    await user.type(screen.getByLabelText('ชื่อเมนู'), 'เมนูทดสอบ');
+    await user.type(screen.getByLabelText('ลิงก์เว็บไซต์'), 'https://example.com');
+    await user.upload(screen.getByLabelText('เลือกรูปเมนู'), new File(['x'], 'menu.png', { type: 'image/png' }));
+
+    await user.click(screen.getByRole('button', { name: 'บันทึกและซิงค์' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('สร้างเมนูแล้ว แต่ซิงค์ไม่สำเร็จ: LINE ไม่ตอบ');
+    expect(screen.getByRole('link', { name: 'ไปแก้ไขเมนูที่สร้างไว้' })).toHaveAttribute(
+      'href',
+      '/admin/chatbot/rich-menus/m1/edit',
+    );
+    expect(screen.queryByRole('button', { name: /^บันทึก/ })).not.toBeInTheDocument();
+    expect(uploadRichMenuImage).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
   });
 });

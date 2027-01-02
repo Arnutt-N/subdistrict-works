@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { PieChart, ChevronRight } from 'lucide-react';
+import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { CaseStatusBadge } from '@/components/ui/case-status-badge';
 import type { StatusBreakdownItem } from './admin-dashboard-types';
 import type { CaseStatus } from '@/lib/cases/state-machine';
@@ -73,34 +74,29 @@ export function StatusDonutChart({ items }: StatusDonutChartProps) {
   const activeSegment = segments.find((s) => s.status === activeStatus) ?? null;
 
   return (
-    <div className="glass-panel @container flex flex-col justify-between rounded-xl p-5 shadow-sm">
-      {/* Title */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-sunken text-accent-strong">
-            <PieChart className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <h2 className="text-base font-bold text-ink">สัดส่วนตามสถานะเรื่อง</h2>
-        </div>
-        <Link
-          href="/admin/reports"
-          className="text-xs font-semibold text-accent-strong hover:underline"
-        >
-          ดูทั้งหมด
-        </Link>
-      </div>
+    <AdminCard className="@container">
+      <AdminCardTitle
+        icon={<PieChart className="h-4 w-4" aria-hidden="true" />}
+        action={
+          <Link href="/admin/reports" className="text-xs font-semibold text-accent-strong hover:underline">
+            ดูทั้งหมด
+          </Link>
+        }
+      >
+        สัดส่วนตามสถานะเรื่อง
+      </AdminCardTitle>
 
       {validItems.length === 0 ? (
         <div className="flex h-64 items-center justify-center text-sm text-muted">
           ยังไม่มีข้อมูลสถานะเรื่องร้องเรียน
         </div>
       ) : (
-        <div className="mt-4 grid items-center gap-6 @3xl:grid-cols-12">
+        <div className="grid items-center gap-6 @3xl:grid-cols-12">
           {/* § วางคู่กันเมื่อการ์ดกว้างถึง @3xl (768px) - การ์ดนี้เต็มแถวแดชบอร์ด
               จอแคบยังเรียงวงไว้เหนือรายการ เพื่อไม่ให้ป้ายยาวทับแถบ */}
           {/* Donut Visual (Col 5) */}
           <div className="relative flex flex-col items-center justify-center @3xl:col-span-5">
-            <div className="relative h-44 w-44">
+            <div className="relative h-44 w-44 @3xl:h-60 @3xl:w-60">
               <svg
                 viewBox="0 0 160 160"
                 className="h-full w-full -rotate-90 transform"
@@ -118,11 +114,14 @@ export function StatusDonutChart({ items }: StatusDonutChartProps) {
                 />
 
                 {/* Slices */}
+                {/* § ชิ้นโดนัทรับเฉพาะเมาส์ — วงนี้เป็น role="img" ปุ่มข้างในโปรแกรมอ่านจอมองไม่เห็น
+                    คีย์บอร์ดใช้รายการด้านข้างซึ่งมีทุกสถานะ และโฟกัสแล้วชิ้นในวงเน้นตาม */}
                 {segments.map((seg) => {
                   const isHovered = activeStatus === seg.status;
                   return (
                     <circle
                       key={seg.status}
+                      data-status={seg.status}
                       cx="80"
                       cy="80"
                       r={RADIUS}
@@ -135,11 +134,6 @@ export function StatusDonutChart({ items }: StatusDonutChartProps) {
                       className="transition-all duration-normal ease-out-expo cursor-pointer"
                       onMouseEnter={() => setActiveStatus(seg.status)}
                       onMouseLeave={() => setActiveStatus(null)}
-                      onFocus={() => setActiveStatus(seg.status)}
-                      onBlur={() => setActiveStatus(null)}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`${seg.label} ${seg.count} เรื่อง (${seg.percentage.toFixed(1)}%)`}
                     />
                   );
                 })}
@@ -182,6 +176,8 @@ export function StatusDonutChart({ items }: StatusDonutChartProps) {
                       aria-label={`ดูเรื่องสถานะ ${seg.label} จำนวน ${seg.count} เรื่อง`}
                       onMouseEnter={() => setActiveStatus(seg.status)}
                       onMouseLeave={() => setActiveStatus(null)}
+                      onFocus={() => setActiveStatus(seg.status)}
+                      onBlur={() => setActiveStatus(null)}
                       className={cn(
                         'group grid min-w-0 grid-cols-[clamp(7rem,44%,12rem)_minmax(0,1fr)_2.75rem_1rem] [grid-template-areas:"badge_bar_count_chev"] items-center gap-x-3 rounded-lg p-2 transition',
                         '@max-[26rem]:grid-cols-[minmax(0,1fr)_auto_1rem] @max-[26rem]:[grid-template-areas:"badge_count_chev"_"bar_bar_bar"] @max-[26rem]:gap-y-1.5',
@@ -228,6 +224,6 @@ export function StatusDonutChart({ items }: StatusDonutChartProps) {
           </div>
         </div>
       )}
-    </div>
+    </AdminCard>
   );
 }

@@ -3,14 +3,8 @@
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select';
 import { updateQueueBooking, type QueueActionState } from '@/app/admin/actions/queue';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   QUEUE_BOOKING_STATUS_LABELS,
   QUEUE_TRANSITIONS,
@@ -19,6 +13,10 @@ import {
 
 const initialState: QueueActionState = { error: null };
 
+/**
+ * เปลี่ยนสถานะคิวหนึ่งรายการ — บรรทัดเดียวในตาราง (ช่อง 352px ที่จอ 1280)
+ * ในการ์ดแคบปุ่มลงบรรทัดใหม่เต็มความกว้าง และบนมือถือเล็กสุดเรียงช่องละบรรทัด
+ */
 export function QueueRowForm({
   bookingId,
   currentStatus,
@@ -29,74 +27,66 @@ export function QueueRowForm({
   currentNote: string | null;
 }) {
   const [state, formAction, pending] = useActionState(updateQueueBooking, initialState);
-  const next = QUEUE_TRANSITIONS[currentStatus];
-  const [status, setStatus] = useState<QueueBookingStatus>(next[0] ?? 'confirmed');
-  const [showCancelWarning, setShowCancelWarning] = useState(false);
+  const [chosen, setChosen] = useState<QueueBookingStatus | null>(null);
 
-  if (next.length === 0) {
+  const next = QUEUE_TRANSITIONS[currentStatus];
+  // § บันทึกแล้วแถวนี้ไม่ remount แต่ตัวเลือกเปลี่ยนตามสถานะใหม่ — ค่าที่เลือกค้างไว้ใช้ได้
+  // เฉพาะเมื่อยังอยู่ในตัวเลือก ไม่งั้นช่องจะว่างและกดบันทึกซ้ำจะถูกปฏิเสธ
+  const status = chosen && next.includes(chosen) ? chosen : next[0];
+
+  if (!status) {
     return <span className="text-sm text-muted">—</span>;
   }
 
-  function handleStatusChange(val: string) {
-    const nextStatus = val as QueueBookingStatus;
-    setStatus(nextStatus);
-    setShowCancelWarning(nextStatus === 'cancelled');
-  }
+  const isCancelling = status === 'cancelled';
 
   return (
-    <form action={formAction} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <form action={formAction} className="@container space-y-2">
       <input type="hidden" name="id" value={bookingId} />
       <input type="hidden" name="status" value={status} />
 
-      <div className="w-full sm:w-36">
-        <Select value={status} onValueChange={handleStatusChange}>
-          <SelectTrigger aria-label="เปลี่ยนสถานะคิว">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {next.map((s) => (
-              <SelectItem key={s} value={s}>
-                {QUEUE_BOOKING_STATUS_LABELS[s]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex flex-wrap items-center gap-2">
+        <SelectField
+          ariaLabel="เปลี่ยนสถานะคิว"
+          value={status}
+          onValueChange={(value) => setChosen(value as QueueBookingStatus)}
+          options={next.map((s) => ({ value: s, label: QUEUE_BOOKING_STATUS_LABELS[s] }))}
+          className="w-36 flex-none @max-[18rem]:w-full"
+        />
+        <div className="min-w-28 flex-1">
+          <Input
+            name="adminNote"
+            type="text"
+            aria-label="โน้ตภายใน"
+            defaultValue={currentNote ?? ''}
+            placeholder={isCancelling ? 'เหตุผลที่ยกเลิก' : 'โน้ตภายใน'}
+            maxLength={500}
+            invalid={isCancelling}
+          />
+        </div>
+        <Button
+          type="submit"
+          size="sm"
+          variant={isCancelling ? 'destructive' : 'primary'}
+          disabled={pending}
+          className="flex-none @max-[22rem]:w-full"
+        >
+          {pending ? 'กำลังบันทึก…' : 'บันทึก'}
+        </Button>
       </div>
 
-      <Input
-        id={`queue-note-${bookingId}`}
-        name="adminNote"
-        type="text"
-        aria-label="โน้ตภายใน"
-        defaultValue={currentNote ?? ''}
-        placeholder={status === 'cancelled' ? 'ระบุเหตุผลการยกเลิก' : 'โน้ตภายใน (ถ้ามี)'}
-        maxLength={500}
-        invalid={status === 'cancelled'}
-        className="sm:w-48"
-      />
-
-      <Button
-        type="submit"
-        size="sm"
-        variant={status === 'cancelled' ? 'destructive' : 'primary'}
-        disabled={pending}
-      >
-        {pending ? 'กำลังบันทึก…' : 'บันทึก'}
-      </Button>
-
-      {showCancelWarning && (
-        <p className="w-full text-xs font-semibold text-danger-ink">
-          ข้อควรระวัง: การยกเลิกคิวจะแจ้งเตือนไปยังประชาชนทาง LINE กรุณาระบุเหตุผลในช่องโน้ต
+      {isCancelling && (
+        <p className="text-xs font-semibold text-danger-ink">
+          การยกเลิกคิวจะแจ้งประชาชนทาง LINE กรุณาระบุเหตุผลในช่องโน้ต
         </p>
       )}
-
       {state.error && (
-        <p role="alert" className="w-full text-xs font-semibold text-danger-ink">
+        <p role="alert" className="text-xs font-semibold text-danger-ink">
           {state.error}
         </p>
       )}
       {state.success && (
-        <p role="status" className="w-full text-xs font-semibold text-success-ink">
+        <p role="status" className="text-xs font-semibold text-success-ink">
           {state.success}
         </p>
       )}

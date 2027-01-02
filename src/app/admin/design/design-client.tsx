@@ -138,22 +138,24 @@ export function DesignClient() {
     <div className="space-y-6">
       {/* สรุปผลตรวจ — วางบนสุดเพราะเป็นสิ่งที่ต้องรู้ก่อนอย่างอื่น */}
       <AdminCard>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <AdminCardTitle icon={<AlertTriangle className="h-4 w-4" />}>
-            ผลตรวจความคมชัดของสี — ธีม{theme === 'dark' ? 'มืด' : 'สว่าง'}
-          </AdminCardTitle>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={toggleTheme} className="gap-2">
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              ดูธีม{theme === 'dark' ? 'สว่าง' : 'มืด'}
-            </Button>
-            <Button variant="ghost" onClick={measure} className="gap-2">
-              <RefreshCw className="h-4 w-4" />
-              วัดใหม่
-            </Button>
-          </div>
-        </div>
-        <p className="mt-2 text-sm text-muted">
+        <AdminCardTitle
+          icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+          action={
+            <>
+              <Button variant="secondary" size="sm" onClick={toggleTheme} className="gap-2">
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                ดูธีม{theme === 'dark' ? 'สว่าง' : 'มืด'}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={measure} className="gap-2">
+                <RefreshCw className="h-4 w-4" />
+                วัดใหม่
+              </Button>
+            </>
+          }
+        >
+          ความคมชัดของสี ธีม{theme === 'dark' ? 'มืด' : 'สว่าง'}
+        </AdminCardTitle>
+        <p className="text-sm text-muted">
           ตัวเลขทั้งหมดคำนวณจากสีที่เบราว์เซอร์แสดงจริง (ผ่าน canvas) ไม่ใช่จากตัวเลขใน{' '}
           <code className="rounded bg-surface-sunken px-1 py-0.5 text-xs">tokens.css</code> —
           จึงเห็นผลของ gamut mapping ที่สคริปต์{' '}
