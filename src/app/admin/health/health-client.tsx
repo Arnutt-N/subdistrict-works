@@ -36,6 +36,7 @@ export function HealthClient() {
     <AdminCard>
       <AdminCardTitle
         icon={<HeartPulse className="h-4 w-4" />}
+        className="flex-wrap sm:flex-nowrap"
         action={
           <>
             {data && (
