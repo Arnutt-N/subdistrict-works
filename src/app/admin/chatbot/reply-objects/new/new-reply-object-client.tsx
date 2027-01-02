@@ -2,19 +2,20 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { adminApi } from '@/app/admin/_lib/admin-api';
-import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/admin/page-header';
+import { Notice } from '@/components/admin/notice';
 import {
   EMPTY_REPLY_OBJECT_FORM,
   ReplyObjectForm,
   type ReplyObjectFormData,
 } from '../_components/reply-object-form';
 
+const LIST_HREF = '/admin/chatbot/reply-objects';
+
 export function NewReplyObjectClient() {
   const router = useRouter();
-  const back = () => router.push('/admin/chatbot/reply-objects');
+  const back = () => router.push(LIST_HREF);
   const [serverError, setServerError] = useState<string | null>(null);
 
   async function handleSave(form: ReplyObjectFormData): Promise<boolean> {
@@ -44,17 +45,8 @@ export function NewReplyObjectClient() {
 
   return (
     <div className="space-y-6">
-      <PageHeader subtitle="สร้างข้อความเก็บไว้เรียกใช้ซ้ำ">
-        <Button variant="outline" size="sm" onClick={back} className="gap-1.5">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          กลับรายการ
-        </Button>
-      </PageHeader>
-      {serverError && (
-        <div role="alert" className="rounded-lg px-4 py-3 text-sm font-medium bg-danger-soft text-danger-ink">
-          {serverError}
-        </div>
-      )}
+      <PageHeader subtitle="สร้างข้อความเก็บไว้เรียกใช้ซ้ำ" back={{ href: LIST_HREF }} />
+      {serverError && <Notice tone="danger">{serverError}</Notice>}
       <div className="rounded-2xl border border-border/50 bg-surface p-6">
         <ReplyObjectForm
           initial={EMPTY_REPLY_OBJECT_FORM}

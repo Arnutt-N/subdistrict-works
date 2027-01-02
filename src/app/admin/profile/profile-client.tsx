@@ -1,10 +1,11 @@
 'use client';
 
 import { useActionState } from 'react';
-import { AlertCircle, CheckCircle2, KeyRound, Loader2, UserCog } from 'lucide-react';
+import { KeyRound, Loader2, UserCog } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FieldHint, Input, Label } from '@/components/ui/field';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
+import { Notice } from '@/components/admin/notice';
 import {
   changeOwnPassword,
   updateProfile,
@@ -69,8 +70,8 @@ export function ProfileForm({
           <FieldHint>เว้นว่างได้ — ใช้สำหรับติดต่อภายในเท่านั้น</FieldHint>
         </div>
 
-        {state.error && <FormAlert kind="error">{state.error}</FormAlert>}
-        {state.success && <FormAlert kind="success">{state.success}</FormAlert>}
+        {state.error && <Notice tone="danger">{state.error}</Notice>}
+        {state.success && <Notice tone="success">{state.success}</Notice>}
 
         <div className="flex justify-end pt-1">
           <Button type="submit" size="sm" disabled={pending}>
@@ -137,8 +138,8 @@ export function PasswordForm() {
           </div>
         </div>
 
-        {state.error && <FormAlert kind="error">{state.error}</FormAlert>}
-        {state.success && <FormAlert kind="success">{state.success}</FormAlert>}
+        {state.error && <Notice tone="danger">{state.error}</Notice>}
+        {state.success && <Notice tone="success">{state.success}</Notice>}
 
         <div className="flex justify-end pt-1">
           <Button type="submit" size="sm" disabled={pending}>
@@ -165,32 +166,5 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
         {value}
       </dd>
     </div>
-  );
-}
-
-function FormAlert({
-  kind,
-  children,
-}: {
-  kind: 'error' | 'success';
-  children: React.ReactNode;
-}) {
-  const isError = kind === 'error';
-  return (
-    <p
-      role={isError ? 'alert' : 'status'}
-      className={
-        isError
-          ? 'flex items-start gap-2 rounded-md border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-semibold text-danger-ink'
-          : 'flex items-start gap-2 rounded-md border border-success-ink/30 bg-success-soft px-3 py-2 text-sm font-semibold text-success-ink'
-      }
-    >
-      {isError ? (
-        <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-      ) : (
-        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-      )}
-      {children}
-    </p>
   );
 }

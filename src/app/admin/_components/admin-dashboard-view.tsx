@@ -131,7 +131,7 @@ export function AdminDashboardView({
       <StatusDonutChart items={statusBreakdown} />
 
       {/* BAND 5: หมวดเรื่องคู่กับหน่วยงาน - คนละมิติกับสถานะ */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <CategoryRankedChart categories={categoryBreakdown} />
         <DepartmentAttributionTable departments={departmentBreakdown} />
       </div>

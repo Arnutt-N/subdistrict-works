@@ -6,6 +6,7 @@ import { departments, users } from '@/lib/db/schema';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { ROLE_LABELS_TH } from '@/components/admin/role-badge';
+import { PageHeader } from '@/components/admin/page-header';
 import { PasswordForm, ProfileForm } from './profile-client';
 
 export const metadata: Metadata = { title: 'โปรไฟล์ของฉัน' };
@@ -48,7 +49,7 @@ export default async function SettingsPage() {
   return (
     <AdminShell user={staffUser} active="profile" title="โปรไฟล์ของฉัน">
       <div className="space-y-6">
-        <p className="text-sm text-muted">แก้ไขข้อมูลส่วนตัวและรหัสผ่านของคุณเอง</p>
+        <PageHeader subtitle="แก้ไขข้อมูลส่วนตัวและรหัสผ่านของคุณเอง" />
 
         <div className="grid gap-6 lg:grid-cols-2">
           <ProfileForm

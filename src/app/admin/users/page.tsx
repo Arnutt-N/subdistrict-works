@@ -7,6 +7,7 @@ import { ADMIN_ROLES } from '@/lib/auth/roles';
 import { getActiveDepartments } from '@/lib/queries/lookups';
 import { getTierMatrixSafe } from '@/app/admin/actions/tiers';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { PageHeader } from '@/components/admin/page-header';
 import { UsersClient, UserSuccessToast } from './users-client';
 
 export const metadata: Metadata = { title: 'จัดการผู้ใช้' };
@@ -50,9 +51,7 @@ export default async function UsersPage({
   return (
     <AdminShell user={staffUser} active="users" title="จัดการผู้ใช้">
       <div className="space-y-6">
-        <p className="text-sm text-muted">
-          สร้าง ระงับ แก้ไขบทบาท และรีเซ็ตรหัสผ่านของบัญชีเจ้าหน้าที่
-        </p>
+        <PageHeader subtitle="สร้าง ระงับ แก้ไขบทบาท และรีเซ็ตรหัสผ่านของบัญชีเจ้าหน้าที่" />
         <UserSuccessToast ok={ok ?? null} />
         <UsersClient
           users={userRows.map((r) => ({

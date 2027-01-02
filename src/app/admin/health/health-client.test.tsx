@@ -37,7 +37,10 @@ describe('HealthClient error', () => {
       })
       .mockResolvedValueOnce({ ok: false, error: 'Forbidden', status: 403, code: 'FORBIDDEN' });
     render(<HealthClient />);
-    expect(await screen.findByText('ปกติ')).toBeInTheDocument();
+    const pill = await screen.findByText('ปกติ');
+    expect(pill).toBeInTheDocument();
+    // ป้ายต้องอยู่นอกชื่อการ์ด — ชื่อการ์ดถูกตัดเมื่อจอแคบ ป้ายข้างในจะหายไปทั้งอัน
+    expect(pill.closest('h2')).toBeNull();
     screen.getByRole('button', { name: 'รีเฟรช' }).click();
     await waitFor(() => expect(screen.getByText('Forbidden')).toBeInTheDocument());
     expect(screen.getByText('ปกติ')).toBeInTheDocument();

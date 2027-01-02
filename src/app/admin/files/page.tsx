@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { ADMIN_ROLES } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { PageHeader } from '@/components/admin/page-header';
 import { FilesClient } from './files-client';
 
 export const metadata: Metadata = { title: 'ไฟล์สื่อ' };
@@ -13,9 +14,7 @@ export default async function FilesPage() {
   return (
     <AdminShell user={staffUser} active="files" title="ไฟล์สื่อ">
       <div className="space-y-6">
-        <p className="text-sm text-muted">
-          รูปภาพที่ใช้ในริชเมนู ข้อความภาพ และประกาศ
-        </p>
+        <PageHeader subtitle="รูปภาพที่ใช้ในริชเมนู ข้อความภาพ และประกาศ" />
         <FilesClient />
       </div>
     </AdminShell>

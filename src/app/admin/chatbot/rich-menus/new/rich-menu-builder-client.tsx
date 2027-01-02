@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Loader2, RefreshCw, Upload } from 'lucide-react';
+import { Loader2, RefreshCw, Upload } from 'lucide-react';
 import { adminApi } from '@/app/admin/_lib/admin-api';
 import { useResource } from '@/app/admin/_lib/use-resource';
 import { PageHeader } from '@/components/admin/page-header';
+import { Notice } from '@/components/admin/notice';
 import { Button } from '@/components/ui/button';
-import { IconButton } from '@/components/ui/icon-button';
 import { Label, Input } from '@/components/ui/field';
 import { SelectField } from '@/components/ui/select';
 import { cn } from '@/lib/cn';
@@ -189,20 +189,13 @@ export function RichMenuBuilderClient() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
-      <PageHeader subtitle="เลือกแบบ ใส่รูป และกำหนดการทำงานของแต่ละปุ่ม">
-        <IconButton asChild aria-label="กลับ">
-          <Link href="/admin/chatbot/rich-menus">
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-        </IconButton>
-      </PageHeader>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        subtitle="เลือกแบบ ใส่รูป และกำหนดการทำงานของแต่ละปุ่ม"
+        back={{ href: '/admin/chatbot/rich-menus', label: 'กลับไปหน้าริชเมนู' }}
+      />
 
-      {error && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="danger">{error}</Notice>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

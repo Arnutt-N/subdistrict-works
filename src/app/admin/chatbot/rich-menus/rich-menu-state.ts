@@ -1,3 +1,4 @@
+import type { PillTone } from '@/components/admin/status-pill';
 import type { RichMenuDisplayMode } from '@/lib/contracts';
 
 export const SYNC_SYNCED = 'synced';
@@ -42,14 +43,14 @@ export interface RichMenuPill {
   title?: string;
 }
 
-export const pillTone: Record<RichMenuPillTone, string> = {
-  active: 'bg-success-soft text-success-ink border-success/30',
-  error: 'bg-danger-soft text-danger-ink border-danger/30',
-  pending: 'bg-warning-soft text-warning-ink border-warning/40',
-  scheduled: 'bg-accent-sunken text-accent-strong border-accent-strong/30',
-  inactive: 'bg-surface-sunken text-muted border-border/60',
-  synced: 'bg-accent-sunken text-accent-strong border-accent-strong/30',
-  draft: 'bg-warning-soft text-warning-ink border-warning/40',
+export const pillTone: Record<RichMenuPillTone, PillTone> = {
+  active: 'success',
+  error: 'danger',
+  pending: 'warning',
+  scheduled: 'accent',
+  inactive: 'neutral',
+  synced: 'accent',
+  draft: 'warning',
 };
 
 export interface RichMenuPillFields extends RichMenuSyncFields {

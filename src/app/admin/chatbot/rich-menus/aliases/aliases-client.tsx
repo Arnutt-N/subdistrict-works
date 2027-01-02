@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '@/app/admin/_lib/admin-api';
 import { isValidAliasId } from '@/lib/contracts';
 import { isSyncedMenu, SYNC_FAILED, SYNC_SYNCED } from '../rich-menu-state';
@@ -10,11 +10,13 @@ import { useResource } from '@/app/admin/_lib/use-resource';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { PageHeader } from '@/components/admin/page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
+import { DataTable } from '@/components/admin/data-table';
+import { Notice } from '@/components/admin/notice';
+import { StatusPill } from '@/components/admin/status-pill';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/field';
 import { SelectField } from '@/components/ui/select';
-import { cn } from '@/lib/cn';
 
 function aliasSyncLabel(status: string | null): string {
   if (status === SYNC_SYNCED) return 'ซิงค์แล้ว';
@@ -90,20 +92,13 @@ export function RichMenuAliasesClient() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader subtitle="ชื่อย่อที่ปุ่มในเมนูหนึ่งใช้สลับไปอีกเมนู">
-        <Link href="/admin/chatbot/rich-menus">
-          <Button variant="ghost" size="sm" className="gap-1.5">
-            <ArrowLeft className="h-4 w-4" /> กลับไปหน้าเมนู
-          </Button>
-        </Link>
-      </PageHeader>
+    <div className="space-y-6">
+      <PageHeader
+        subtitle="ชื่อย่อที่ปุ่มในเมนูหนึ่งใช้สลับไปอีกเมนู"
+        back={{ href: '/admin/chatbot/rich-menus', label: 'กลับไปหน้าริชเมนู' }}
+      />
 
-      {formError && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
-          {formError}
-        </p>
-      )}
+      {formError && <Notice tone="danger">{formError}</Notice>}
 
       <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm">
         <h2 className="text-sm font-bold text-ink">สร้างนามแฝงใหม่</h2>
@@ -161,63 +156,52 @@ export function RichMenuAliasesClient() {
           <p className="text-sm text-muted">ยังไม่มีนามแฝงในระบบ</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-150 text-left">
-              <thead>
-                <tr className="border-b border-border/50 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th scope="col" className="px-4 py-3">ชื่อนามแฝง</th>
-                  <th scope="col" className="px-4 py-3">ชี้ไปที่เมนู</th>
-                  <th scope="col" className="px-4 py-3 text-center">การซิงค์</th>
-                  <th scope="col" className="px-4 py-3 text-center">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/30">
-                {aliases.map((alias) => (
-                  <tr key={alias.aliasId} className="hover:bg-accent/5">
-                    <td className="px-4 py-4 font-mono text-sm text-ink">{alias.aliasId}</td>
-                    <td className="px-4 py-4">
-                      <SelectField
-                        ariaLabel={`เมนูเป้าหมายของ ${alias.aliasId}`}
-                        value={alias.richMenuId}
-                        disabled={repointingAlias === alias.aliasId}
-                        onValueChange={(next) => void handleRepoint(alias.aliasId, next)}
-                        options={[
-                          ...(!syncedMenus.some((m) => m.id === alias.richMenuId)
-                            ? [{ value: alias.richMenuId, label: alias.menuName ?? alias.richMenuId }]
-                            : []),
-                          ...syncedMenus.map((m) => ({ value: m.id, label: m.name })),
-                        ]}
-                        className="w-56 max-w-full"
-                      />
-                    </td>
-                    <td className="px-4 py-4 text-center">
-                      <span
-                        className={cn(
-                          'rounded-full border px-2.5 py-1 text-xs font-bold',
-                          alias.syncStatus === SYNC_SYNCED
-                            ? 'border-success/30 bg-success-soft text-success-ink'
-                            : 'border-warning/40 bg-warning-soft text-warning-ink',
-                        )}
-                      >
-                        {aliasSyncLabel(alias.syncStatus)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-4 text-center">
-                      <IconButton
-                        intent="danger"
-                        aria-label={`ลบนามแฝง ${alias.aliasId}`}
-                        onClick={() => setDeleteTarget(alias.aliasId)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </IconButton>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <DataTable minWidth="min-w-150" framed>
+          <thead>
+            <tr>
+              <th scope="col">ชื่อนามแฝง</th>
+              <th scope="col">ชี้ไปที่เมนู</th>
+              <th scope="col" className="text-center">การซิงค์</th>
+              <th scope="col" className="text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {aliases.map((alias) => (
+              <tr key={alias.aliasId}>
+                <td className="font-mono text-sm text-ink">{alias.aliasId}</td>
+                <td>
+                  <SelectField
+                    ariaLabel={`เมนูเป้าหมายของ ${alias.aliasId}`}
+                    value={alias.richMenuId}
+                    disabled={repointingAlias === alias.aliasId}
+                    onValueChange={(next) => void handleRepoint(alias.aliasId, next)}
+                    options={[
+                      ...(!syncedMenus.some((m) => m.id === alias.richMenuId)
+                        ? [{ value: alias.richMenuId, label: alias.menuName ?? alias.richMenuId }]
+                        : []),
+                      ...syncedMenus.map((m) => ({ value: m.id, label: m.name })),
+                    ]}
+                    className="w-56 max-w-full"
+                  />
+                </td>
+                <td className="text-center">
+                  <StatusPill tone={alias.syncStatus === SYNC_SYNCED ? 'success' : 'warning'}>
+                    {aliasSyncLabel(alias.syncStatus)}
+                  </StatusPill>
+                </td>
+                <td className="text-center">
+                  <IconButton
+                    intent="danger"
+                    aria-label={`ลบนามแฝง ${alias.aliasId}`}
+                    onClick={() => setDeleteTarget(alias.aliasId)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </IconButton>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
       )}
 
       <ConfirmDialog

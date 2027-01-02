@@ -9,8 +9,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { StatusPill } from '@/components/admin/status-pill';
 import { formatRelativeTime } from '../_lib/format';
-import { MODE_SHORT } from '../_lib/labels';
+import { MODE_SHORT, MODE_TONE } from '../_lib/labels';
 import type { Conversation } from '../_lib/types';
 import { LineAvatar } from './line-avatar';
 
@@ -120,21 +121,14 @@ export const ConversationItem = memo(function ConversationItem({
               {conv.lastMessageText ?? '-'}
             </span>
             <span className="ml-auto flex flex-none items-center gap-1">
-              <span
-                className={cn(
-                  'inline-flex items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-xs font-medium',
-                  isBot
-                    ? 'bg-accent-sunken text-accent-strong'
-                    : 'bg-success-soft text-success-ink',
-                )}
-              >
+              <StatusPill tone={MODE_TONE[conv.mode]}>
                 {isBot ? (
                   <Bot className="h-2.5 w-2.5" aria-hidden="true" />
                 ) : (
                   <User className="h-2.5 w-2.5" aria-hidden="true" />
                 )}
                 {MODE_SHORT[conv.mode] ?? conv.mode}
-              </span>
+              </StatusPill>
               {slaBreached === true && (
                 <span
                   role="img"
@@ -156,15 +150,7 @@ export const ConversationItem = memo(function ConversationItem({
           {tags.length > 0 && (
             <span className="flex flex-wrap items-center gap-1">
               {tags.slice(0, MAX_TAGS).map((tag) => (
-                <span
-                  key={tag.id}
-                  className={cn(
-                    'inline-block rounded-pill px-1.5 py-0.5 text-xs font-medium',
-                    'bg-surface-sunken text-muted',
-                  )}
-                >
-                  {tag.name}
-                </span>
+                <StatusPill key={tag.id}>{tag.name}</StatusPill>
               ))}
               {extraTags > 0 && (
                 <span

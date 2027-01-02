@@ -24,8 +24,8 @@ export function FriendsHistoryClient() {
   const items = data?.items ?? [];
 
   return (
-    <div className="space-y-4">
-      <PageHeader subtitle="การเพิ่มเพื่อนและเลิกติดตามทั้งหมด" />
+    <div className="space-y-6">
+      <PageHeader subtitle="การเพิ่มเพื่อนและเลิกติดตามทั้งหมด" back={{ href: '/admin/friends' }} />
 
       <AdminCard>
         <h2 className="mb-4 text-base font-bold text-ink">เหตุการณ์ล่าสุด</h2>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { ADMIN_ROLES } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { PageHeader } from '@/components/admin/page-header';
 import { AutoRepliesClient } from './auto-replies-client';
 import { IntentSection } from './intent-section';
 
@@ -14,9 +15,7 @@ export default async function AutoRepliesPage() {
   return (
     <AdminShell user={staffUser} active="auto-replies" title="ตอบอัตโนมัติ">
       <div className="space-y-6">
-        <p className="text-sm text-muted">
-          จัดการคำถาม-คำตอบที่บอทใช้ตอบประชาชนอัตโนมัติ เพิ่มคำสำคัญเพื่อให้บอทจับคู่ได้แม่นยำขึ้น
-        </p>
+        <PageHeader subtitle="จัดการคำถาม-คำตอบที่บอทใช้ตอบประชาชนอัตโนมัติ เพิ่มคำสำคัญเพื่อให้บอทจับคู่ได้แม่นยำขึ้น" />
         <IntentSection />
         <AutoRepliesClient />
       </div>

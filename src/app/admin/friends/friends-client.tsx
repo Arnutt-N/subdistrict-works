@@ -7,6 +7,10 @@ import { AdminCard } from '@/components/admin/admin-card';
 import { PageHeader } from '@/components/admin/page-header';
 import { useConfirm } from '@/components/admin/use-confirm';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { DataTable } from '@/components/admin/data-table';
+import { Pagination } from '@/components/admin/pagination';
+import { StatusPill } from '@/components/admin/status-pill';
 import {
   Dialog,
   DialogContent,
@@ -193,16 +197,7 @@ export function FriendsClient() {
   }
 
   return (
-    <>
-      {feedback && (
-        <div
-          role="status"
-          className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}
-        >
-          {feedback.msg}
-        </div>
-      )}
-
+    <div className="space-y-6">
       <PageHeader subtitle="ผู้ที่เพิ่ม LINE OA เป็นเพื่อนและริชเมนูของแต่ละคน">
         <Link
           href="/admin/friends/history"
@@ -212,6 +207,8 @@ export function FriendsClient() {
           ประวัติ
         </Link>
       </PageHeader>
+
+      <FeedbackNotice feedback={feedback} />
 
       <AdminCard>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -264,138 +261,117 @@ export function FriendsClient() {
                 </Button>
               </div>
             )}
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-160 text-left text-sm">
-                <thead>
-                  <tr className="border-b border-border/50 text-xs text-muted">
-                    <th scope="col" className="px-3 py-2 font-medium">
+            <DataTable minWidth="min-w-160">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <input
+                      type="checkbox"
+                      aria-label="เลือกทั้งหมดในหน้านี้"
+                      checked={items.length > 0 && items.every((f) => selected.has(f.id))}
+                      onChange={(e) => toggleSelectAll(e.target.checked)}
+                      className="h-4 w-4"
+                    />
+                  </th>
+                  <th scope="col">ชื่อ</th>
+                  <th scope="col" className="w-20">ริชเมนู</th>
+                  <th scope="col">สถานะ</th>
+                  <th scope="col" className="whitespace-nowrap">ผู้ตอบ</th>
+                  <th scope="col">ติดตามเมื่อ</th>
+                  <th scope="col">ใช้งานล่าสุด</th>
+                  <th scope="col">
+                    <span className="sr-only">จัดการ</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((friend) => (
+                  <tr key={friend.id}>
+                    <td>
                       <input
                         type="checkbox"
-                        aria-label="เลือกทั้งหมดในหน้านี้"
-                        checked={items.length > 0 && items.every((f) => selected.has(f.id))}
-                        onChange={(e) => toggleSelectAll(e.target.checked)}
+                        aria-label={`เลือก ${friend.displayName ?? 'เพื่อน'}`}
+                        checked={selected.has(friend.id)}
+                        onChange={(e) => toggleSelect(friend.id, e.target.checked)}
                         className="h-4 w-4"
                       />
-                    </th>
-                    <th scope="col" className="px-3 py-2 font-medium">ชื่อ</th>
-                    <th scope="col" className="w-20 px-3 py-2 font-medium">ริชเมนู</th>
-                    <th scope="col" className="px-3 py-2 font-medium">สถานะ</th>
-                    <th scope="col" className="whitespace-nowrap px-3 py-2 font-medium">ผู้ตอบ</th>
-                    <th scope="col" className="px-3 py-2 font-medium">ติดตามเมื่อ</th>
-                    <th scope="col" className="px-3 py-2 font-medium">ใช้งานล่าสุด</th>
-                    <th scope="col" className="px-3 py-2 font-medium">
-                      <span className="sr-only">จัดการ</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((friend) => (
-                    <tr key={friend.id} className="border-b border-border/30 last:border-0">
-                      <td className="px-3 py-2.5">
-                        <input
-                          type="checkbox"
-                          aria-label={`เลือก ${friend.displayName ?? 'เพื่อน'}`}
-                          checked={selected.has(friend.id)}
-                          onChange={(e) => toggleSelect(friend.id, e.target.checked)}
-                          className="h-4 w-4"
-                        />
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <div className="flex items-center gap-2.5">
-                          {/* § ต้องผ่าน LineAvatar ไม่ใช่ <img> เปลือย — LINE CDN
-                              (sprofile.line-scdn.net) ปฏิเสธเมื่อ browser ส่ง Referer
-                              และ URL หมดอายุหลังผู้ใช้เปลี่ยนรูป <img> ตรงๆ จะโชว์
-                              ไอคอนรูปแตก/กรอบว่าง ไม่มี fallback */}
-                          <LineAvatar
-                            src={friend.pictureUrl}
-                            className="h-9 w-9 shrink-0 rounded-full object-cover"
-                            fallback={
-                              <span
-                                aria-hidden
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted/15 font-medium text-muted"
-                              >
-                                {initialOf(friend.displayName)}
-                              </span>
-                            }
-                          />
-                          <div className="min-w-0">
-                            <Link
-                              href={`/admin/friends/${friend.id}`}
-                              className="truncate font-medium text-accent-strong hover:underline"
-                              title={friend.displayName ?? 'ไม่ระบุชื่อ'}
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        {/* § ต้องผ่าน LineAvatar ไม่ใช่ <img> เปลือย — LINE CDN
+                            (sprofile.line-scdn.net) ปฏิเสธเมื่อ browser ส่ง Referer
+                            และ URL หมดอายุหลังผู้ใช้เปลี่ยนรูป <img> ตรงๆ จะโชว์
+                            ไอคอนรูปแตก/กรอบว่าง ไม่มี fallback */}
+                        <LineAvatar
+                          src={friend.pictureUrl}
+                          className="h-9 w-9 shrink-0 rounded-full object-cover"
+                          fallback={
+                            <span
+                              aria-hidden
+                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted/15 font-medium text-muted"
                             >
-                              {friend.displayName ?? 'ไม่ระบุชื่อ'}
-                            </Link>
-                            {friend.refollowCount > 0 && (
-                              <span className="ml-2 rounded-full bg-accent-sunken px-1.5 py-0.5 text-[10px] font-bold text-accent-strong">
-                                กลับมา {friend.refollowCount} ครั้ง
-                              </span>
-                            )}
-                            <p className="font-mono text-xs text-muted" title="รหัสแบบปกปิด — ไม่ใช่รหัส LINE จริง">
-                              {friend.maskedId ?? '—'}
-                            </p>
-                          </div>
+                              {initialOf(friend.displayName)}
+                            </span>
+                          }
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/admin/friends/${friend.id}`}
+                            className="truncate font-medium text-accent-strong hover:underline"
+                            title={friend.displayName ?? 'ไม่ระบุชื่อ'}
+                          >
+                            {friend.displayName ?? 'ไม่ระบุชื่อ'}
+                          </Link>
+                          {friend.refollowCount > 0 && (
+                            <StatusPill tone="accent" className="ml-2">
+                              กลับมา {friend.refollowCount} ครั้ง
+                            </StatusPill>
+                          )}
+                          <p className="font-mono text-xs text-muted" title="รหัสแบบปกปิด — ไม่ใช่รหัส LINE จริง">
+                            {friend.maskedId ?? '—'}
+                          </p>
                         </div>
-                      </td>
-                      <td className="px-3 py-2.5 text-muted">
-                        {friend.richMenuName ?? '—'}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${friend.followState === 'following' ? 'bg-success-soft text-success-ink' : 'bg-surface-sunken text-muted'}`}
-                        >
-                          {friend.followState === 'following' ? 'ติดตามอยู่' : 'เลิกติดตาม'}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5 text-xs font-medium tabular-nums text-muted">
-                        {chatModeLabel(friend.chatMode)}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-muted">
-                        {formatThaiDate(friend.lastFollowAt)}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-muted">
-                        {friend.lastActiveAt
-                          ? formatThaiDate(friend.lastActiveAt) + ' ' +
-                            new Date(friend.lastActiveAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-                          : '-'}
-                      </td>
-                      <td className="px-3 py-2.5 text-right">
-                        <Button
-                          variant="outline"
-                          onClick={() => openAssign(friend)}
-                          className="min-h-touch gap-1 text-xs"
-                        >
-                          <LayoutGrid className="h-3.5 w-3.5" /> ริชเมนู
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex items-center justify-between pt-3 text-sm text-muted">
-              <span>
-                หน้า {page} จาก {totalPages} (ทั้งหมด {total} คน)
-              </span>
-              <div className="flex gap-1">
-                <Button
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-touch text-xs"
-                >
-                  หน้าก่อนหน้า
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="min-h-touch text-xs"
-                >
-                  หน้าถัดไป
-                </Button>
-              </div>
-            </div>
+                      </div>
+                    </td>
+                    <td className="text-muted">
+                      {friend.richMenuName ?? '—'}
+                    </td>
+                    <td>
+                      <StatusPill tone={friend.followState === 'following' ? 'success' : 'neutral'}>
+                        {friend.followState === 'following' ? 'ติดตามอยู่' : 'เลิกติดตาม'}
+                      </StatusPill>
+                    </td>
+                    <td className="text-xs font-medium tabular-nums text-muted">
+                      {chatModeLabel(friend.chatMode)}
+                    </td>
+                    <td className="whitespace-nowrap text-muted">
+                      {formatThaiDate(friend.lastFollowAt)}
+                    </td>
+                    <td className="whitespace-nowrap text-muted">
+                      {friend.lastActiveAt
+                        ? formatThaiDate(friend.lastActiveAt) + ' ' +
+                          new Date(friend.lastActiveAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+                        : '-'}
+                    </td>
+                    <td className="text-right">
+                      <Button
+                        variant="outline"
+                        onClick={() => openAssign(friend)}
+                        className="min-h-touch gap-1 text-xs"
+                      >
+                        <LayoutGrid className="h-3.5 w-3.5" /> ริชเมนู
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              summary={`ทั้งหมด ${total.toLocaleString('th-TH')} คน`}
+            />
           </>
         )}
       </AdminCard>
@@ -500,6 +476,6 @@ export function FriendsClient() {
         </DialogContent>
       </Dialog>
       {confirmDialog}
-    </>
+    </div>
   );
 }

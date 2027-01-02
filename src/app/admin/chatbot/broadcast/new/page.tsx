@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { ADMIN_ROLES } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { BackLink } from '@/components/admin/back-link';
 import { BroadcastWizardClient } from './broadcast-wizard-client';
 
 export const metadata: Metadata = { title: 'สร้างประกาศ' };
@@ -13,15 +13,10 @@ export default async function BroadcastNewPage() {
 
   return (
     <AdminShell user={staffUser} active="broadcast" title="สร้างประกาศ">
-      <div className="mb-4">
-        <Link
-          href="/admin/chatbot/broadcast"
-          className="text-sm font-semibold text-accent-strong hover:underline"
-        >
-          ← กลับไปรายการ
-        </Link>
+      <div className="space-y-6">
+        <BackLink href="/admin/chatbot/broadcast" />
+        <BroadcastWizardClient />
       </div>
-      <BroadcastWizardClient />
     </AdminShell>
   );
 }

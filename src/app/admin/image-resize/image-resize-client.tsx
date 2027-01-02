@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { Upload, Download, Image as ImageIcon } from 'lucide-react';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
+import { FeedbackNotice } from '@/components/admin/notice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/field';
 
@@ -80,11 +81,7 @@ export function ImageResizeClient() {
 
   return (
     <>
-      {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-          {feedback.msg}
-        </div>
-      )}
+      <FeedbackNotice feedback={feedback} />
 
       <AdminCard>
         <AdminCardTitle icon={<ImageIcon className="h-4 w-4" />}>ย่อรูปตามขนาดของ LINE</AdminCardTitle>

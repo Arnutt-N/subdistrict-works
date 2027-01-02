@@ -10,6 +10,8 @@ import { useResource } from '@/app/admin/_lib/use-resource';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { Plus, Pencil, Trash2, Bot, Eye } from 'lucide-react';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { DataTable } from '@/components/admin/data-table';
 import {
   Dialog,
   DialogContent,
@@ -181,16 +183,7 @@ export function IntentSection() {
 
   return (
     <>
-      {feedback && (
-        <div
-          role="status"
-          className={`rounded-lg px-4 py-3 text-sm font-medium ${
-            feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'
-          }`}
-        >
-          {feedback.msg}
-        </div>
-      )}
+      <FeedbackNotice feedback={feedback} />
       <AdminCard>
         <AdminCardTitle
           icon={<Bot className="h-4 w-4" />}
@@ -218,97 +211,95 @@ export function IntentSection() {
             ยังไม่มีหมวดเจตนา — กด &quot;เพิ่มหมวดเจตนา&quot; เพื่อเริ่มสร้าง
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-border text-xs uppercase text-muted">
-                  <th className="px-3 py-2 font-medium">หมวด</th>
-                  <th className="px-3 py-2 font-medium">คำสำคัญ</th>
-                  <th className="px-3 py-2 text-center font-medium">สถานะ</th>
-                  <th className="px-3 py-2 text-right font-medium">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => {
-                  const { reason } = readinessOf(item);
-                  return (
-                    <tr key={item.id} className="border-b border-border/50 hover:bg-accent/5">
-                      <td className="max-w-xs px-3 py-3">
-                        <p className="truncate font-medium text-ink" title={item.name}>{item.name}</p>
-                        {item.description && (
-                          <p className="truncate text-xs text-muted" title={item.description}>{item.description}</p>
+          <DataTable minWidth="min-w-150">
+            <thead>
+              <tr>
+                <th scope="col">หมวด</th>
+                <th scope="col">คำสำคัญ</th>
+                <th scope="col" className="text-center">สถานะ</th>
+                <th scope="col" className="text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => {
+                const { reason } = readinessOf(item);
+                return (
+                  <tr key={item.id}>
+                    <td className="max-w-xs">
+                      <p className="truncate font-medium text-ink" title={item.name}>{item.name}</p>
+                      {item.description && (
+                        <p className="truncate text-xs text-muted" title={item.description}>{item.description}</p>
+                      )}
+                    </td>
+                    <td>
+                      <div className="flex flex-wrap gap-1">
+                        {item.keywords.slice(0, 3).map((kw) => (
+                          <span
+                            key={kw.id}
+                            className="rounded bg-accent-sunken px-1.5 py-0.5 text-xs text-accent-strong"
+                            title={MATCH_LABELS[kw.matchType]}
+                          >
+                            {kw.keyword}
+                          </span>
+                        ))}
+                        {item.keywords.length > 3 && (
+                          <span className="text-xs text-muted">+{item.keywords.length - 3}</span>
                         )}
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="flex flex-wrap gap-1">
-                          {item.keywords.slice(0, 3).map((kw) => (
-                            <span
-                              key={kw.id}
-                              className="rounded bg-accent-sunken px-1.5 py-0.5 text-xs text-accent-strong"
-                              title={MATCH_LABELS[kw.matchType]}
-                            >
-                              {kw.keyword}
-                            </span>
-                          ))}
-                          {item.keywords.length > 3 && (
-                            <span className="text-xs text-muted">+{item.keywords.length - 3}</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-3 py-3 text-center">
-                        <div className="inline-flex min-h-touch min-w-touch items-center justify-center">
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={item.isActive}
-                            aria-label={`${item.isActive ? 'ปิด' : 'เปิด'} ${item.name}`}
-                            disabled={togglingId === item.id}
-                            title={reason}
-                            onClick={() => handleToggle(item)}
-                            className={`relative inline-flex h-5 w-9 flex-none items-center rounded-pill transition-colors duration-normal ${
-                              item.isActive ? 'bg-accent-strong' : 'bg-surface-sunken'
-                            } ${togglingId === item.id ? 'opacity-50 cursor-not-allowed' : ''}`}
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={`inline-block h-4 w-4 rounded-pill bg-white shadow transition-transform duration-normal ${
-                                item.isActive ? 'translate-x-4' : 'translate-x-0.5'
-                              }`}
-                            />
-                          </button>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="flex justify-end gap-1">
-                          <Link
-                            href={`/admin/chatbot/auto-replies/${item.id}`}
-                            className="flex min-h-touch min-w-touch items-center justify-center rounded-md hover:bg-accent/10"
-                            aria-label={`ดู ${item.name}`}
-                          >
-                            <Eye className="h-4 w-4 text-muted" />
-                          </Link>
-                          <button
-                            onClick={() => openEdit(item)}
-                            className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-accent/10"
-                            aria-label={`แก้ไข ${item.name}`}
-                          >
-                            <Pencil className="h-4 w-4 text-muted" />
-                          </button>
-                          <button
-                            onClick={() => setDeleteTarget(item)}
-                            className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-danger/10"
-                            aria-label={`ลบ ${item.name}`}
-                          >
-                            <Trash2 className="h-4 w-4 text-danger-ink" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </td>
+                    <td className="text-center">
+                      <div className="inline-flex min-h-touch min-w-touch items-center justify-center">
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={item.isActive}
+                          aria-label={`${item.isActive ? 'ปิด' : 'เปิด'} ${item.name}`}
+                          disabled={togglingId === item.id}
+                          title={reason}
+                          onClick={() => handleToggle(item)}
+                          className={`relative inline-flex h-5 w-9 flex-none items-center rounded-pill transition-colors duration-normal ${
+                            item.isActive ? 'bg-accent-strong' : 'bg-surface-sunken'
+                          } ${togglingId === item.id ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`inline-block h-4 w-4 rounded-pill bg-white shadow transition-transform duration-normal ${
+                              item.isActive ? 'translate-x-4' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="flex justify-end gap-1">
+                        <Link
+                          href={`/admin/chatbot/auto-replies/${item.id}`}
+                          className="flex min-h-touch min-w-touch items-center justify-center rounded-md hover:bg-accent/10"
+                          aria-label={`ดู ${item.name}`}
+                        >
+                          <Eye className="h-4 w-4 text-muted" />
+                        </Link>
+                        <button
+                          onClick={() => openEdit(item)}
+                          className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-accent/10"
+                          aria-label={`แก้ไข ${item.name}`}
+                        >
+                          <Pencil className="h-4 w-4 text-muted" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(item)}
+                          className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-danger/10"
+                          aria-label={`ลบ ${item.name}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-danger-ink" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </DataTable>
         )}
       </AdminCard>
 

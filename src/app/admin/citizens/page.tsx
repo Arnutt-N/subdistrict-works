@@ -5,6 +5,7 @@ import { cases, lineUsers, users } from '@/lib/db/schema';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { SUPERADMIN_ONLY } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { PageHeader } from '@/components/admin/page-header';
 import { Input } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
@@ -99,10 +100,7 @@ export default async function CitizensPage({
   return (
     <AdminShell user={staffUser} active="citizens" title="บัญชีประชาชน">
       <div className="space-y-6">
-        <p className="text-sm text-muted">
-          ค้นและจัดการบัญชีประชาชน — แก้ไขข้อมูลติดต่อ เปิด/ปิดใช้งาน ผูกเลขบัตรประชาชน
-          ถอดการผูก LINE และลบ (ลบได้เฉพาะบัญชีที่ไม่มีเรื่องแจ้งอ้างถึง)
-        </p>
+        <PageHeader subtitle="ค้นและจัดการบัญชีประชาชน — แก้ไขข้อมูลติดต่อ เปิด/ปิดใช้งาน ผูกเลขบัตรประชาชน ถอดการผูก LINE และลบ (ลบได้เฉพาะบัญชีที่ไม่มีเรื่องแจ้งอ้างถึง)" />
 
         <form method="get" className="flex max-w-md items-center gap-2" role="search">
           <Input

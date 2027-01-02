@@ -1,12 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-import { ArrowLeft, RefreshCw, UserMinus, UserPlus, UserRound } from 'lucide-react';
+import { RefreshCw, UserMinus, UserPlus, UserRound } from 'lucide-react';
 import { adminApi, type FriendItem } from '@/app/admin/_lib/admin-api';
 import { useResource } from '@/app/admin/_lib/use-resource';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { Button } from '@/components/ui/button';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
+import { BackLink } from '@/components/admin/back-link';
+import { StatusPill } from '@/components/admin/status-pill';
 
 function formatThaiDateTime(iso: string | null): string {
   if (!iso) return '—';
@@ -33,10 +34,8 @@ export function FriendDetailClient({ friendId }: { friendId: string }) {
   if (!item) return <div className="py-12 text-center text-muted">ไม่พบเพื่อนคนนี้</div>;
 
   return (
-    <div className="space-y-4">
-      <Link href="/admin/friends" className="inline-flex min-h-touch items-center gap-1.5 whitespace-nowrap text-sm font-semibold leading-snug text-accent-strong">
-        <ArrowLeft className="h-4 w-4" /> กลับไปรายการ
-      </Link>
+    <div className="space-y-6">
+      <BackLink href="/admin/friends" />
       <AdminCard>
         <AdminCardTitle
           icon={<UserRound className="h-4 w-4" />}
@@ -50,7 +49,7 @@ export function FriendDetailClient({ friendId }: { friendId: string }) {
         </AdminCardTitle>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           <div><dt className="text-muted">รหัส LINE (ปกปิด)</dt><dd className="font-mono text-xs text-ink">{item.maskedId ?? '—'}</dd></div>
-          <div><dt className="text-muted">สถานะ</dt><dd className="text-ink">{item.followState === 'following' ? 'ติดตามอยู่' : 'เลิกติดตาม'}</dd></div>
+          <div><dt className="text-muted">สถานะ</dt><dd><StatusPill tone={item.followState === 'following' ? 'success' : 'neutral'}>{item.followState === 'following' ? 'ติดตามอยู่' : 'เลิกติดตาม'}</StatusPill></dd></div>
           <div><dt className="text-muted">เริ่มติดตาม</dt><dd className="text-ink">{formatThaiDateTime(item.lastFollowAt)}</dd></div>
           <div><dt className="text-muted">ติดตาม / กลับมา</dt><dd className="text-ink">{item.followCount} / {item.refollowCount}{item.refollowCount > 0 ? ` (กลับมา ${item.refollowCount} ครั้ง)` : ''}</dd></div>
           <div><dt className="text-muted">เคลื่อนไหวล่าสุด</dt><dd className="text-ink">{formatThaiDateTime(item.lastActiveAt)}</dd></div>

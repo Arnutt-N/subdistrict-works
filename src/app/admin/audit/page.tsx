@@ -10,6 +10,8 @@ import { AdminCard } from '@/components/admin/admin-card';
 import { EmptyState } from '@/components/admin/empty-state';
 import { Pagination } from '@/components/admin/pagination';
 import { RoleBadge } from '@/components/admin/role-badge';
+import { PageHeader } from '@/components/admin/page-header';
+import { StatusPill } from '@/components/admin/status-pill';
 import { formatThaiDateTime, parseThaiDateEnd, parseThaiDateStart } from '@/lib/thai-date';
 import { isReversedDateRange } from '@/lib/date-range';
 import { auditActionLabel, auditResourceLabel, isAuditResource } from '@/lib/audit-labels';
@@ -135,9 +137,7 @@ export default async function AuditPage({
   return (
     <AdminShell user={staffUser} active="audit" title="ประวัติการกระทำ">
       <div className="space-y-6">
-        <p className="text-sm text-muted">
-          บันทึกว่าใครเข้าถึงหรือเปลี่ยนแปลงข้อมูลอะไร เก็บไว้ตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
-        </p>
+        <PageHeader subtitle="บันทึกว่าใครเข้าถึงหรือเปลี่ยนแปลงข้อมูลอะไร เก็บไว้ตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)" />
 
         <AuditFilterBar actions={distinctActions.map((a) => a.action)} />
 
@@ -162,9 +162,7 @@ export default async function AuditPage({
                   <div className="min-w-0 flex-1 space-y-2">
                     {/* Action + resource */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-pill bg-accent-sunken px-3 py-1 text-xs font-semibold text-accent-strong ring-1 ring-accent-strong/20 ring-inset" title={row.action}>
-                        {auditActionLabel(row.action)}
-                      </span>
+                      <StatusPill tone="accent" title={row.action}>{auditActionLabel(row.action)}</StatusPill>
                       <span className="text-sm text-muted">
                         <span className="text-ink">{auditResourceLabel(row.resource)}</span>
                         {row.resourceId && (

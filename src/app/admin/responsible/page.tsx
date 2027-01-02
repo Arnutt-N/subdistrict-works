@@ -5,6 +5,7 @@ import { cases, departments, legacyResponsibleMap, users } from '@/lib/db/schema
 import { requireStaff } from '@/lib/auth/require-staff';
 import { STAFF_ROLES, SUPERADMIN_ONLY } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { PageHeader } from '@/components/admin/page-header';
 import { ResponsibleClient, type ResponsibleRow } from './responsible-client';
 
 export const metadata: Metadata = { title: 'ผู้รับผิดชอบย้อนหลัง' };
@@ -79,9 +80,7 @@ export default async function ResponsiblePage() {
   return (
     <AdminShell user={staffUser} active="responsible" title="ผู้รับผิดชอบย้อนหลัง">
       <div className="space-y-6">
-        <p className="text-sm text-muted">
-          ตัดสินค่าดิบจากทะเบียน Excel ทีละข้อ — ข้อที่ยังไม่มีหน่วยงานหรือถูกปิดใช้จะไม่ถูกนำเข้า
-        </p>
+        <PageHeader subtitle="ตัดสินค่าดิบจากทะเบียน Excel ทีละข้อ — ข้อที่ยังไม่มีหน่วยงานหรือถูกปิดใช้จะไม่ถูกนำเข้า" />
         <ResponsibleClient rows={rows} departments={deptRows} officers={officerRows} />
       </div>
     </AdminShell>

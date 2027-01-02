@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { Download, ExternalLink, FileText, UserRound, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatRelativeTime } from '../_lib/format';
-import { FALLBACK_BADGE, MODE_BADGE, MODE_LABELS } from '../_lib/labels';
+import { MODE_LABELS, MODE_TONE } from '../_lib/labels';
 import type { Conversation, ConversationDetail, Message, StaffMember } from '../_lib/types';
 import { downloadFile, messagesToCsv, printConversation } from '../_lib/export';
 import { useNoteAutosave } from '../_hooks/use-note-autosave';
 import { LineAvatar } from './line-avatar';
 import { TagPicker } from './tag-picker';
+import { StatusPill } from '@/components/admin/status-pill';
 
 const SAVE_LABEL: Record<string, string> = {
   dirty: 'กำลังพิมพ์...',
@@ -79,14 +80,7 @@ export function CustomerPanel({
             {conversation.lineUserId ?? '-'}
           </p>
         </div>
-        <span
-          className={cn(
-            'rounded-pill px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset',
-            MODE_BADGE[detail.mode] ?? FALLBACK_BADGE,
-          )}
-        >
-          {MODE_LABELS[detail.mode] ?? detail.mode}
-        </span>
+        <StatusPill tone={MODE_TONE[detail.mode]}>{MODE_LABELS[detail.mode] ?? detail.mode}</StatusPill>
       </div>
 
       <div className="space-y-5 p-4">

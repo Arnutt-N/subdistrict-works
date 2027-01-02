@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import {
-  ArrowLeft,
   Calendar,
   CheckCircle2,
   Clock,
@@ -14,6 +13,8 @@ import { requireStaff } from '@/lib/auth/require-staff';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { PrintButton } from '@/components/admin/print-button';
 import { KpiCard } from '@/components/admin/kpi-card';
+import { PageHeader } from '@/components/admin/page-header';
+import { DataTable } from '@/components/admin/data-table';
 import { CaseStatusBadge } from '@/components/ui/case-status-badge';
 import { ALL_STATUSES } from '@/lib/cases/state-machine';
 import { getPmqaReportData } from '@/lib/pmqa';
@@ -66,52 +67,38 @@ export default async function PmqaReportPage({ searchParams }: PageProps) {
         </div>
 
         {/* แถบนำทางด้านบนและตัวเลือกปีงบประมาณ (ซ่อนในโหมดพิมพ์เพื่อป้องกันหัวข้อซ้ำซ้อน) */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
-          <div>
-            <Link
-              href="/admin/reports"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-strong hover:underline"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              กลับไปหน้าจัดการเรื่อง
-            </Link>
-            <h2 className="mt-1 text-2xl font-bold text-ink">
-              ปีงบประมาณ พ.ศ. {report.fiscalYear}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted">
-              สรุปเรื่องร้องเรียนตามหมวดหมู่/สถานะ/ปีงบประมาณไทย (1 ต.ค.{' '}
-              {report.fiscalYear - 1} ถึง 30 ก.ย. {report.fiscalYear})
-            </p>
-          </div>
-
+        <PageHeader
+          title={`ปีงบประมาณ พ.ศ. ${report.fiscalYear}`}
+          subtitle={`สรุปเรื่องร้องเรียนตามหมวดหมู่/สถานะ/ปีงบประมาณไทย (1 ต.ค. ${report.fiscalYear - 1} ถึง 30 ก.ย. ${report.fiscalYear})`}
+          back={{ href: '/admin/reports', label: 'กลับไปหน้าจัดการเรื่อง' }}
+          className="print:hidden"
+        >
           {/* ส่วนเครื่องมือ: ตัวเลือกปีงบประมาณ และปุ่มสั่งพิมพ์ */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="glass-panel flex items-center gap-2 rounded-xl p-2 shadow-sm">
-              <Calendar className="h-4 w-4 text-muted" aria-hidden="true" />
-              <span className="text-xs font-semibold text-muted">ปีงบประมาณ:</span>
-              <div className="flex items-center gap-1">
-                {report.availableFiscalYears.map((year) => {
-                  const isActive = year === report.fiscalYear;
-                  return (
-                    <Link
-                      key={year}
-                      href={`/admin/reports/pmqa?fiscalYear=${year}`}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                        isActive
-                          ? 'bg-accent-strong text-surface shadow-xs'
-                          : 'text-muted hover:bg-surface-sunken hover:text-ink'
-                      }`}
-                    >
-                      พ.ศ. {year}
-                    </Link>
-                  );
-                })}
-              </div>
+          <div className="glass-panel flex items-center gap-2 rounded-xl p-2 shadow-sm">
+            <Calendar className="h-4 w-4 text-muted" aria-hidden="true" />
+            <span className="text-xs font-semibold text-muted">ปีงบประมาณ:</span>
+            <div className="flex items-center gap-1">
+              {report.availableFiscalYears.map((year) => {
+                const isActive = year === report.fiscalYear;
+                return (
+                  <Link
+                    key={year}
+                    href={`/admin/reports/pmqa?fiscalYear=${year}`}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-accent-strong text-surface shadow-xs'
+                        : 'text-muted hover:bg-surface-sunken hover:text-ink'
+                    }`}
+                  >
+                    พ.ศ. {year}
+                  </Link>
+                );
+              })}
             </div>
-
-            <PrintButton />
           </div>
-        </div>
+
+          <PrintButton />
+        </PageHeader>
 
         {/* แผง KPI — ใช้การ์ดเดียวกับแดชบอร์ด /admin */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 print:gap-3">
@@ -187,7 +174,7 @@ export default async function PmqaReportPage({ searchParams }: PageProps) {
 
         {/* ตารางสรุปจำแนกตามหมวดหมู่เรื่องร้องเรียน */}
         <div className="glass-panel overflow-hidden rounded-xl shadow-sm print:rounded-lg print:border print:border-border print:bg-white print:text-black print:shadow-none">
-          <div className="border-b border-border bg-surface-sunken/60 px-5 py-4 print:border-border print:bg-surface-sunken">
+          <div className="border-b border-border bg-surface-sunken/60 px-4 py-4 print:border-border print:bg-surface-sunken">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-bold text-ink print:text-black">
@@ -208,107 +195,101 @@ export default async function PmqaReportPage({ searchParams }: PageProps) {
               ไม่พบข้อมูลหมวดหมู่เรื่องร้องเรียน
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm print:text-xs">
-                <thead className="print:table-header-group">
-                  <tr className="border-b border-border bg-surface-sunken/30 text-xs font-semibold text-muted print:border-border print:bg-surface-sunken print:text-black">
-                    <th scope="col" className="px-5 py-3 print:px-3 print:py-2">
-                      หมวดหมู่เรื่อง
-                    </th>
-                    <th scope="col" className="px-3 py-3 text-right print:py-2">
-                      จำนวน (เรื่อง)
-                    </th>
-                    <th scope="col" className="px-3 py-3 text-right print:py-2">
-                      สัดส่วน (%)
-                    </th>
-                    <th scope="col" className="px-3 py-3 text-right print:py-2">
-                      แล้วเสร็จ
-                    </th>
-                    <th scope="col" className="px-3 py-3 text-right print:py-2">
-                      รอดำเนินการ
-                    </th>
-                    <th scope="col" className="px-3 py-3 text-right print:py-2">
-                      ยุติเรื่อง
-                    </th>
-                    <th scope="col" className="px-5 py-3 text-right print:px-3 print:py-2">
-                      อัตราสำเร็จ (%)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border print:divide-border">
-                  {report.categories.map((cat) => (
-                    <tr
-                      key={cat.categoryId}
-                      className="transition-colors hover:bg-surface-sunken/40 print:break-inside-avoid print:text-black"
+            <DataTable minWidth="min-w-180 print:min-w-0">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    หมวดหมู่เรื่อง
+                  </th>
+                  <th scope="col" className="text-right">
+                    จำนวน (เรื่อง)
+                  </th>
+                  <th scope="col" className="text-right">
+                    สัดส่วน (%)
+                  </th>
+                  <th scope="col" className="text-right">
+                    แล้วเสร็จ
+                  </th>
+                  <th scope="col" className="text-right">
+                    รอดำเนินการ
+                  </th>
+                  <th scope="col" className="text-right">
+                    ยุติเรื่อง
+                  </th>
+                  <th scope="col" className="text-right">
+                    อัตราสำเร็จ (%)
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.categories.map((cat) => (
+                  <tr key={cat.categoryId}>
+                    <td className="font-semibold text-ink print:text-black">
+                      {cat.categoryName}
+                    </td>
+                    <td className="text-right font-medium text-ink print:text-black">
+                      {cat.total.toLocaleString('th-TH')}
+                    </td>
+                    <td className="text-right text-muted print:text-muted">
+                      {cat.percentageOfTotal}%
+                    </td>
+                    <td className="text-right font-medium text-success-ink print:text-black">
+                      {cat.resolvedCount.toLocaleString('th-TH')}
+                    </td>
+                    <td className="text-right font-medium text-warning-ink print:text-black">
+                      {cat.openCount.toLocaleString('th-TH')}
+                    </td>
+                    <td className="text-right font-medium text-danger-ink print:text-black">
+                      {cat.rejectedCount.toLocaleString('th-TH')}
+                    </td>
+                    <td className="text-right"
+                      aria-label={`อัตราความสำเร็จ ${cat.resolutionRate}%`}
                     >
-                      <td className="px-5 py-3 font-semibold text-ink print:px-3 print:py-2 print:text-black">
-                        {cat.categoryName}
-                      </td>
-                      <td className="px-3 py-3 text-right font-medium text-ink print:py-2 print:text-black">
-                        {cat.total.toLocaleString('th-TH')}
-                      </td>
-                      <td className="px-3 py-3 text-right text-muted print:py-2 print:text-muted">
-                        {cat.percentageOfTotal}%
-                      </td>
-                      <td className="px-3 py-3 text-right font-medium text-success-ink print:py-2 print:text-black">
-                        {cat.resolvedCount.toLocaleString('th-TH')}
-                      </td>
-                      <td className="px-3 py-3 text-right font-medium text-warning-ink print:py-2 print:text-black">
-                        {cat.openCount.toLocaleString('th-TH')}
-                      </td>
-                      <td className="px-3 py-3 text-right font-medium text-danger-ink print:py-2 print:text-black">
-                        {cat.rejectedCount.toLocaleString('th-TH')}
-                      </td>
-                      <td
-                        className="px-5 py-3 text-right print:px-3 print:py-2"
-                        aria-label={`อัตราความสำเร็จ ${cat.resolutionRate}%`}
-                      >
-                        <div className="flex items-center justify-end gap-2">
-                          <div className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-sunken print:hidden">
-                            <div
-                              className="h-full rounded-full bg-accent-strong"
-                              style={{ width: `${Math.min(100, cat.resolutionRate)}%` }}
-                            />
-                          </div>
-                          <span className="w-10 text-right font-bold text-ink print:w-auto print:text-black">
-                            {cat.resolutionRate}%
-                          </span>
+                      <div className="flex items-center justify-end gap-2">
+                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-sunken print:hidden">
+                          <div
+                            className="h-full rounded-full bg-accent-strong"
+                            style={{ width: `${Math.min(100, cat.resolutionRate)}%` }}
+                          />
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot className="print:table-footer-group">
-                  <tr className="border-t-2 border-border bg-surface-sunken/50 font-semibold text-ink print:border-border print:bg-surface-sunken print:text-black">
-                    <td className="px-5 py-3 print:px-3 print:py-2">รวมทั้งสิ้น</td>
-                    <td className="px-3 py-3 text-right print:py-2">
-                      {report.totalCases.toLocaleString('th-TH')}
-                    </td>
-                    <td className="px-3 py-3 text-right print:py-2">
-                      {report.totalCases > 0 ? 100 : 0}%
-                    </td>
-                    <td className="px-3 py-3 text-right text-success-ink print:py-2 print:text-black">
-                      {report.resolvedCount.toLocaleString('th-TH')}
-                    </td>
-                    <td className="px-3 py-3 text-right text-warning-ink print:py-2 print:text-black">
-                      {report.openCount.toLocaleString('th-TH')}
-                    </td>
-                    <td className="px-3 py-3 text-right text-danger-ink print:py-2 print:text-black">
-                      {report.rejectedCount.toLocaleString('th-TH')}
-                    </td>
-                    <td className="px-5 py-3 text-right font-bold text-accent-strong print:px-3 print:py-2 print:text-black">
-                      {report.resolutionRate}%
+                        <span className="w-10 text-right font-bold text-ink print:w-auto print:text-black">
+                          {cat.resolutionRate}%
+                        </span>
+                      </div>
                     </td>
                   </tr>
-                </tfoot>
-              </table>
-            </div>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-border bg-surface-sunken/50 font-semibold text-ink print:border-border print:bg-surface-sunken print:text-black">
+                  <td>รวมทั้งสิ้น</td>
+                  <td className="text-right">
+                    {report.totalCases.toLocaleString('th-TH')}
+                  </td>
+                  <td className="text-right">
+                    {report.totalCases > 0 ? 100 : 0}%
+                  </td>
+                  <td className="text-right text-success-ink print:text-black">
+                    {report.resolvedCount.toLocaleString('th-TH')}
+                  </td>
+                  <td className="text-right text-warning-ink print:text-black">
+                    {report.openCount.toLocaleString('th-TH')}
+                  </td>
+                  <td className="text-right text-danger-ink print:text-black">
+                    {report.rejectedCount.toLocaleString('th-TH')}
+                  </td>
+                  <td className="text-right font-bold text-accent-strong print:text-black">
+                    {report.resolutionRate}%
+                  </td>
+                </tr>
+              </tfoot>
+            </DataTable>
           )}
         </div>
 
         {/* ตารางสถิติรายเดือนในรอบปีงบประมาณ (12 เดือน) */}
         <div className="glass-panel overflow-hidden rounded-xl shadow-sm print:rounded-lg print:border print:border-border print:bg-white print:text-black print:shadow-none">
-          <div className="border-b border-border bg-surface-sunken/60 px-5 py-4 print:border-border print:bg-surface-sunken">
+          <div className="border-b border-border bg-surface-sunken/60 px-4 py-4 print:border-border print:bg-surface-sunken">
             <h2 className="text-base font-bold text-ink print:text-black">
               สถิติรายเดือนในรอบปีงบประมาณ พ.ศ. {report.fiscalYear}
             </h2>
@@ -317,62 +298,57 @@ export default async function PmqaReportPage({ searchParams }: PageProps) {
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm print:text-xs">
-              <thead className="print:table-header-group">
-                <tr className="border-b border-border bg-surface-sunken/30 text-xs font-semibold text-muted print:border-border print:bg-surface-sunken print:text-black">
-                  <th scope="col" className="px-5 py-3 print:px-3 print:py-2">
-                    เดือน (ปีงบ)
-                  </th>
-                  <th scope="col" className="px-3 py-3 print:py-2">
-                    ไตรมาส
-                  </th>
-                  <th scope="col" className="px-3 py-3 text-right print:py-2">
-                    รับแจ้ง (เรื่อง)
-                  </th>
-                  <th scope="col" className="px-3 py-3 text-right print:py-2">
-                    แล้วเสร็จ
-                  </th>
-                  <th scope="col" className="px-3 py-3 text-right print:py-2">
-                    รอดำเนินการ
-                  </th>
-                  <th scope="col" className="px-3 py-3 text-right print:py-2">
-                    ยุติเรื่อง
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border print:divide-border">
-                {report.monthlyBreakdown.map((m) => {
-                  const quarter = Math.ceil(m.fiscalMonthIndex / 3);
-                  return (
-                    <tr
-                      key={m.fiscalMonthIndex}
-                      className="transition-colors hover:bg-surface-sunken/40 print:break-inside-avoid print:text-black"
-                    >
-                      <td className="px-5 py-2.5 font-medium text-ink print:px-3 print:py-2 print:text-black">
-                        {m.monthName} {m.buddhistYear}
-                      </td>
-                      <td className="px-3 py-2.5 text-xs text-muted print:py-2 print:text-muted">
-                        ไตรมาส {quarter}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-semibold text-ink print:py-2 print:text-black">
-                        {m.total.toLocaleString('th-TH')}
-                      </td>
-                      <td className="px-3 py-2.5 text-right text-success-ink print:py-2 print:text-black">
-                        {m.resolvedCount.toLocaleString('th-TH')}
-                      </td>
-                      <td className="px-3 py-2.5 text-right text-warning-ink print:py-2 print:text-black">
-                        {m.openCount.toLocaleString('th-TH')}
-                      </td>
-                      <td className="px-3 py-2.5 text-right text-danger-ink print:py-2 print:text-black">
-                        {m.rejectedCount.toLocaleString('th-TH')}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <DataTable minWidth="min-w-180 print:min-w-0">
+            <thead>
+              <tr>
+                <th scope="col">
+                  เดือน (ปีงบ)
+                </th>
+                <th scope="col">
+                  ไตรมาส
+                </th>
+                <th scope="col" className="text-right">
+                  รับแจ้ง (เรื่อง)
+                </th>
+                <th scope="col" className="text-right">
+                  แล้วเสร็จ
+                </th>
+                <th scope="col" className="text-right">
+                  รอดำเนินการ
+                </th>
+                <th scope="col" className="text-right">
+                  ยุติเรื่อง
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.monthlyBreakdown.map((m) => {
+                const quarter = Math.ceil(m.fiscalMonthIndex / 3);
+                return (
+                  <tr key={m.fiscalMonthIndex}>
+                    <td className="font-medium text-ink print:text-black">
+                      {m.monthName} {m.buddhistYear}
+                    </td>
+                    <td className="text-xs text-muted print:text-muted">
+                      ไตรมาส {quarter}
+                    </td>
+                    <td className="text-right font-semibold text-ink print:text-black">
+                      {m.total.toLocaleString('th-TH')}
+                    </td>
+                    <td className="text-right text-success-ink print:text-black">
+                      {m.resolvedCount.toLocaleString('th-TH')}
+                    </td>
+                    <td className="text-right text-warning-ink print:text-black">
+                      {m.openCount.toLocaleString('th-TH')}
+                    </td>
+                    <td className="text-right text-danger-ink print:text-black">
+                      {m.rejectedCount.toLocaleString('th-TH')}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </DataTable>
         </div>
 
         {/* ส่วนท้ายหน้าจอปกติ: เวลาที่ประมวลผลรายงาน */}

@@ -2,7 +2,6 @@
 
 import { useActionState, useEffect, useState, type ReactNode } from 'react';
 import {
-  AlertCircle,
   KeyRound,
   Link2Off,
   Loader2,
@@ -23,6 +22,8 @@ import {
 } from '@/components/ui/dialog';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { EmptyState } from '@/components/admin/empty-state';
+import { Notice } from '@/components/admin/notice';
+import { StatusPill } from '@/components/admin/status-pill';
 import {
   deleteCitizen,
   setCitizenCid,
@@ -100,21 +101,9 @@ export function CitizensClient({ rows, query }: { rows: CitizenRow[]; query: str
                   · {c.caseCount} เรื่อง
                 </p>
               </div>
-              <span
-                className={cn(
-                  'inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-sm font-semibold',
-                  c.isActive ? 'text-success-ink' : 'text-danger-ink',
-                )}
-              >
-                <span
-                  className={cn(
-                    'h-2 w-2 flex-none rounded-full',
-                    c.isActive ? 'bg-success' : 'bg-danger',
-                  )}
-                  aria-hidden="true"
-                />
+              <StatusPill tone={c.isActive ? 'success' : 'danger'}>
                 {c.isActive ? 'ใช้งาน' : 'ระงับ'}
-              </span>
+              </StatusPill>
               <div className="ml-auto flex flex-none items-center gap-1">
                 <EditDialog row={c} open={openDialog === `edit-${c.id}`} onOpenChange={(o) => setOpenDialog(o ? `edit-${c.id}` : null)} />
                 <CidDialog row={c} open={openDialog === `cid-${c.id}`} onOpenChange={(o) => setOpenDialog(o ? `cid-${c.id}` : null)} />
@@ -218,7 +207,7 @@ function EditDialog({ row, open, onOpenChange }: { row: CitizenRow; open: boolea
             />
             <FieldHint>เก็บเป็นช่องทางติดต่อเท่านั้น ไม่ใช่ตัวตนของบัญชี</FieldHint>
           </div>
-          {state.error && <FormAlert>{state.error}</FormAlert>}
+          {state.error && <Notice tone="danger">{state.error}</Notice>}
           <div className="flex justify-end pt-1">
             <Button type="submit" size="sm" disabled={pending}>
               {pending ? (
@@ -278,7 +267,7 @@ function CidDialog({ row, open, onOpenChange }: { row: CitizenRow; open: boolean
             />
             <FieldHint>ถ้าเลขนี้ถูกใช้กับบัญชีอื่นแล้ว ระบบจะปฏิเสธ ไม่รวมบัญชีให้อัตโนมัติ</FieldHint>
           </div>
-          {state.error && <FormAlert>{state.error}</FormAlert>}
+          {state.error && <Notice tone="danger">{state.error}</Notice>}
           <div className="flex justify-end pt-1">
             <Button type="submit" size="sm" disabled={pending}>
               {pending ? (
@@ -363,7 +352,7 @@ function ConfirmDialog({
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="userId" value={row.id} />
-          {state.error && <FormAlert>{state.error}</FormAlert>}
+          {state.error && <Notice tone="danger">{state.error}</Notice>}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={pending}>
               {blocked ? 'ปิด' : 'ยกเลิก'}
@@ -384,17 +373,5 @@ function ConfirmDialog({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function FormAlert({ children }: { children: ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="flex items-start gap-2 rounded-md border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-semibold text-danger-ink"
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-      {children}
-    </p>
   );
 }

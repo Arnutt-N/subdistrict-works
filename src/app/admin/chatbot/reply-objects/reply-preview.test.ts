@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { payloadSummary, typeBadgeClass } from './reply-preview';
+import { payloadSummary, typeTone } from './reply-preview';
 
 describe('reply-preview helpers', () => {
   it('text สรุปจาก text ไม่เกิน 80 ตัวอักษร', () => {
@@ -32,10 +32,10 @@ describe('reply-preview helpers', () => {
     expect(payloadSummary('flex', { type: 'bubble', quickReply: { items: [] } })).toBe('type');
   });
 
-  it('typeBadgeClass แยกสีตามกลุ่ม type', () => {
-    expect(typeBadgeClass('flex')).toContain('accent');
-    expect(typeBadgeClass('image')).toContain('success');
-    expect(typeBadgeClass('text')).toContain('surface');
+  it('typeTone แยกสีตามกลุ่ม type', () => {
+    expect(typeTone('flex')).toBe('accent');
+    expect(typeTone('image')).toBe('success');
+    expect(typeTone('text')).toBe('neutral');
   });
 
   it('payloadSummary กัน payload ผิดรูป', () => {

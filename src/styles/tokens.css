@@ -515,6 +515,30 @@
   border-color: var(--color-border);
 }
 
+/* ---------- ตารางแอดมิน (ใช้ผ่าน <DataTable>) ----------
+ * § อยู่ใน @layer components เพื่อให้ utility บนช่อง (text-right, w-40, print:px-3) ชนะเสมอ
+ * หัวตารางต้องตรงกับ LIST_HEAD_CLASS ใน data-table.tsx */
+@layer components {
+  .data-table {
+    @apply w-full text-left text-sm print:text-xs;
+  }
+  .data-table thead {
+    @apply print:table-header-group;
+  }
+  .data-table :is(th, td) {
+    @apply px-4 py-3 print:px-3 print:py-2;
+  }
+  .data-table[data-compact] :is(th, td) {
+    @apply px-3 py-2;
+  }
+  .data-table thead th {
+    @apply border-b border-border bg-surface-sunken/60 font-semibold text-muted print:bg-surface-sunken print:text-black;
+  }
+  .data-table tbody tr {
+    @apply border-b border-border/50 transition-colors last:border-b-0 hover:bg-accent-sunken/60 print:break-inside-avoid;
+  }
+}
+
 /* ---------- Brand gradient surfaces ----------
  * ใช้แทนการเขียน style={{ background: 'linear-gradient(...)' }} ซ้ำในแต่ละไฟล์
  * -br = ทแยงมุม (ใช้กับสี่เหลี่ยม/วงกลมเล็ก เช่นตราแบรนด์, avatar) */
