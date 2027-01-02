@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Layers, ChevronRight, CheckCircle2, Clock, Inbox, Wrench } from 'lucide-react';
 import type { StatusBreakdownItem } from './admin-dashboard-types';
 import { STATUS_COLORS, STAGE_REPRESENTATIVE } from '@/lib/cases/status-colors';
+import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { cn } from '@/lib/cn';
 
 export interface LifecycleStackedBarProps {
@@ -33,11 +34,15 @@ export function LifecycleStackedBar({ statusItems }: LifecycleStackedBarProps) {
     [statusItems],
   );
 
+  const rejectedCount = statusItems.find((s) => s.status === 'rejected')?.count ?? 0;
+
   const stages = useMemo<StageInfo[]>(() => {
     const map = new Map(statusItems.map((s) => [s.status, s.count]));
 
     const intakeCount = (map.get('pending') ?? 0) + (map.get('received') ?? 0);
-    const screeningCount = (map.get('reviewing') ?? 0) + (map.get('assigned') ?? 0);
+    // § awaiting_budget อยู่ระหว่างตรวจสอบกับมอบหมาย เคยตกหล่นจากทุกขั้น ผลรวมสี่ขั้นจึงน้อยกว่าเรื่องที่เปิดอยู่
+    const screeningCount =
+      (map.get('reviewing') ?? 0) + (map.get('awaiting_budget') ?? 0) + (map.get('assigned') ?? 0);
     const progressCount = map.get('in_progress') ?? 0;
     const resolvedCount = (map.get('done') ?? 0) + (map.get('closed') ?? 0);
 
@@ -88,25 +93,17 @@ export function LifecycleStackedBar({ statusItems }: LifecycleStackedBarProps) {
   }, [statusItems, totalCases]);
 
   return (
-    <div className="glass-panel flex flex-col justify-between rounded-xl p-5 shadow-sm">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-sunken text-accent-strong">
-            <Layers className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <h2 className="text-base font-bold text-ink">วงจรขั้นตอนการดำเนินงาน</h2>
-        </div>
-        <span className="text-xs text-muted">
-          สัดส่วนเรื่องตาม 4 ลำดับขั้นตอนการจัดการ
-        </span>
-      </div>
+    <AdminCard>
+      <AdminCardTitle icon={<Layers className="h-4 w-4" aria-hidden="true" />}>
+        วงจรขั้นตอนการดำเนินงาน
+      </AdminCardTitle>
 
       {totalCases === 0 ? (
-        <div className="mt-4 flex h-24 items-center justify-center text-sm text-muted">
+        <div className="flex h-24 items-center justify-center text-sm text-muted">
           ยังไม่มีข้อมูลในวงจรขั้นตอน
         </div>
       ) : (
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4">
           {/* Stacked Horizontal Bar */}
           <div
             className="flex h-3 w-full overflow-hidden rounded-pill bg-ink/10 ring-1 ring-ink/5 ring-inset"
@@ -167,8 +164,14 @@ export function LifecycleStackedBar({ statusItems }: LifecycleStackedBarProps) {
               );
             })}
           </div>
+
+          {rejectedCount > 0 && (
+            <p className="text-xs text-muted">
+              ส่วนสีเทาท้ายแถบคือเรื่องที่ไม่ดำเนินการ {rejectedCount.toLocaleString('th-TH')} เรื่อง
+            </p>
+          )}
         </div>
       )}
-    </div>
+    </AdminCard>
   );
 }

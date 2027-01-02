@@ -137,9 +137,9 @@ describe('AdminDashboardPage (admin/page)', () => {
     // 2. Trend Area Chart พร้อมช่วงเวลา 7 วัน / 30 วัน / 90 วัน
     // mock ไม่มี snapshot รายวันจริง → ต้องแจ้งว่ายังไม่มีแนวโน้ม แทนกราฟที่แต่งขึ้นจากยอดรวม
     expect(screen.getByText(/ยังไม่มีข้อมูลแนวโน้มรายวัน/)).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: '7 วัน' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: '30 วัน' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: '90 วัน' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '7 วัน', pressed: false })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '30 วัน', pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '90 วัน', pressed: false })).toBeInTheDocument();
 
     // 3. Lifecycle Funnel Stacked Bar
     const stackedBarImg = screen.getByRole('img', {
@@ -171,11 +171,6 @@ describe('AdminDashboardPage (admin/page)', () => {
         current.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
-
-    // ตารางเสริมสำหรับผู้ใช้ screen reader ในส่วนแนวโน้ม
-    expect(
-      screen.getByRole('table', { name: /สถิติแนวโน้มการรับเรื่องและปิดงานรายวัน/ }),
-    ).toBeInTheDocument();
   });
 
   it('ไม่มี snapshot รายวัน → แจ้งว่ายังไม่มีแนวโน้ม แทนการแต่งจุดกราฟจากยอดรวม', async () => {

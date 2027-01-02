@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { getDb } from '../db';
+import { getDb, type DbOrTx } from '../db';
 import { firstOrUndefined } from '../db/query-helpers';
 import { cases, caseUpdates, users, type updateTypeEnum } from '../db/schema';
 import { generateId } from '../id';
@@ -29,6 +29,19 @@ export interface CaseActor {
 }
 
 export type CaseOperationResult = { ok: true } | { ok: false; error: string };
+
+type LockedCase = Pick<
+  typeof cases.$inferSelect,
+  | 'id'
+  | 'status'
+  | 'priority'
+  | 'budgetStatus'
+  | 'budgetAmount'
+  | 'actionDetails'
+  | 'assignedTo'
+  | 'departmentId'
+  | 'title'
+>;
 
 // § actor สำหรับงานอัตโนมัติ (cron) — caseUpdates.userId/auditLogs.userId ไม่มี FK จริง
 // § F11 'system' เป็น pseudo-role ที่ไม่ใช่ UserRole (ดู roles.ts) — ขอบเขต system actor
@@ -85,100 +98,133 @@ export async function applyCaseUpdate(
   patch: CasePatch,
   actor: CaseActor,
 ): Promise<CaseOperationResult> {
-  const perm = await checkPermission(actor.role, patch);
-  if (!perm.ok) return { ok: false, error: perm.reason! };
+  return applyCaseUpdates(caseId, [patch], actor);
+}
+
+/** เหตุผลที่แสดงให้ผู้ใช้ได้ — throw เพื่อให้ transaction ย้อนทุกช่องที่เขียนไปแล้ว */
+class CaseUpdateRejected extends Error {}
+
+/**
+ * บันทึกหลายช่องของเรื่องเดียวในครั้งเดียว (ปุ่มบันทึกเดียวของฟอร์มข้อมูลเรื่อง)
+ *
+ * § ต้องสำเร็จทั้งหมดหรือไม่บันทึกเลย — ถ้าช่องหนึ่งถูกปฏิเสธแต่ช่องก่อนหน้าบันทึกไปแล้ว
+ * ผู้ใช้จะเห็นข้อความผิดพลาดทั้งที่ข้อมูลเปลี่ยนไปครึ่งหนึ่ง
+ * แต่ละช่องยังตรวจสิทธิ์ เขียน timeline และ audit แยกแถวเหมือนบันทึกทีละช่อง
+ */
+export async function applyCaseUpdates(
+  caseId: string,
+  patches: readonly CasePatch[],
+  actor: CaseActor,
+): Promise<CaseOperationResult> {
+  for (const patch of patches) {
+    const perm = await checkPermission(actor.role, patch);
+    if (!perm.ok) return { ok: false, error: perm.reason! };
+  }
 
   const db = await getDb();
 
   try {
-    return await db.transaction(async (tx): Promise<CaseOperationResult> => {
-      /**
-       * § อ่าน + ตรวจ + เขียน ต้องอยู่ใน transaction เดียวและล็อกแถว (SELECT … FOR UPDATE)
-       *
-       * เดิมอ่าน current นอก transaction แล้ว UPDATE โดยกรองแค่ id — ผู้เขียนสองราย
-       * (เจ้าหน้าที่สองคน หรือเจ้าหน้าที่กับ cron close-stale) อ่านได้สถานะเดิมพร้อมกัน
-       * ผ่าน assertTransition ทั้งคู่ แล้วจบที่ transition ผิดกติกา เช่น rejected → assigned
-       *
-       * row lock ทำให้รายที่สองรอจนรายแรก commit แล้วอ่านสถานะล่าสุด (READ COMMITTED
-       * คืน row version ใหม่หลังรอ lock) จึงถูก assertTransition ปฏิเสธด้วยเหตุผลภาษาไทยตามปกติ
-       * ล็อกทุก patch kind ไม่ใช่แค่ status — priority ("เหมือนเดิม") และ oldValue ของ
-       * assignment/department ก็อ่านจาก current เหมือนกัน
-       */
-      const current = await firstOrUndefined(
-        tx
-          .select({
-            id: cases.id,
-            status: cases.status,
-            priority: cases.priority,
-            budgetStatus: cases.budgetStatus,
-            budgetAmount: cases.budgetAmount,
-            actionDetails: cases.actionDetails,
-            assignedTo: cases.assignedTo,
-            departmentId: cases.departmentId,
-            title: cases.title,
-          })
-          .from(cases)
-          .where(eq(cases.id, caseId))
-          .limit(1)
-          .for('update')
-      );
-
-      // คืน error จากใน callback (ไม่ throw) — tx commit แบบไม่มีการเขียน และปล่อย lock ทันที
-      if (!current) return { ok: false, error: 'ไม่พบเรื่องที่ระบุ' };
-
-      // § F13: ตรวจสถานะเจ้าหน้าที่ภายใน transaction เดียวกับการเขียนเรื่อง — บัญชีที่ถูกปิด
-      // หลังเปิดฟอร์มต้องรับงานไม่ได้ ปฏิเสธก่อนเขียน case/timeline/audit (ไม่ใช่อนุญาตให้เขียนแล้วค่อยรู้)
-      if (patch.kind === 'assignment' && patch.officerId !== null) {
-        // § F-011: FOR SHARE กันบัญชีถูกระงับ (UPDATE) commit ระหว่างตรวจ isActive กับบันทึกการมอบหมาย
-        const officer = await firstOrUndefined(
-          tx
-            .select({ id: users.id, role: users.role, isActive: users.isActive })
-            .from(users)
-            .where(eq(users.id, patch.officerId))
-            .limit(1)
-            .for('share')
-        );
-        if (!officer) {
-          return { ok: false, error: 'ไม่พบเจ้าหน้าที่ที่ระบุ' };
-        }
-        if (!officer.isActive || officer.role === 'citizen') {
-          return {
-            ok: false,
-            error: 'บัญชีเจ้าหน้าที่นี้ถูกปิดใช้งานแล้ว — กรุณาเลือกเจ้าหน้าที่อื่น',
-          };
-        }
+    await db.transaction(async (tx) => {
+      let current = await lockCase(tx, caseId);
+      for (const patch of patches) {
+        current = await writePatch(tx, current, patch, actor);
       }
-
-      const timeline = buildTimeline(patch, current);
-      if ('error' in timeline) return { ok: false, error: timeline.error };
-
-      const updateSet = buildUpdateSet(patch, timeline);
-
-      await tx.update(cases).set(updateSet).where(eq(cases.id, caseId));
-
-      await tx.insert(caseUpdates).values({
-        id: generateId(),
-        caseId,
-        userId: actor.userId,
-        ...timeline.entry,
-      });
-
-      await logAudit({
-        userId: actor.userId,
-        action: PATCH_AUDIT_ACTIONS[patch.kind],
-        resource: 'cases',
-        resourceId: caseId,
-        ipAddress: actor.ipAddress,
-        userAgent: actor.userAgent,
-        metadata: { title: current.title, ...timeline.auditMeta },
-      }, tx);
-
-      return { ok: true };
     });
+    return { ok: true };
   } catch (err) {
-    console.error(`[applyCaseUpdate:${patch.kind}] failed`, err);
+    if (err instanceof CaseUpdateRejected) return { ok: false, error: err.message };
+    console.error(`[applyCaseUpdates:${patches.map((p) => p.kind).join('+')}] failed`, err);
     return { ok: false, error: 'เกิดข้อผิดพลาดในการบันทึก กรุณาลองอีกครั้ง' };
   }
+}
+
+/**
+ * § อ่าน + ตรวจ + เขียน ต้องอยู่ใน transaction เดียวและล็อกแถว (SELECT … FOR UPDATE)
+ *
+ * เดิมอ่าน current นอก transaction แล้ว UPDATE โดยกรองแค่ id — ผู้เขียนสองราย
+ * (เจ้าหน้าที่สองคน หรือเจ้าหน้าที่กับ cron close-stale) อ่านได้สถานะเดิมพร้อมกัน
+ * ผ่าน assertTransition ทั้งคู่ แล้วจบที่ transition ผิดกติกา เช่น rejected → assigned
+ *
+ * row lock ทำให้รายที่สองรอจนรายแรก commit แล้วอ่านสถานะล่าสุด (READ COMMITTED
+ * คืน row version ใหม่หลังรอ lock) จึงถูก assertTransition ปฏิเสธด้วยเหตุผลภาษาไทยตามปกติ
+ * ล็อกทุก patch kind ไม่ใช่แค่ status — priority ("เหมือนเดิม") และ oldValue ของ
+ * assignment/department ก็อ่านจาก current เหมือนกัน
+ */
+async function lockCase(tx: DbOrTx, caseId: string): Promise<LockedCase> {
+  const current = await firstOrUndefined(
+    tx
+      .select({
+        id: cases.id,
+        status: cases.status,
+        priority: cases.priority,
+        budgetStatus: cases.budgetStatus,
+        budgetAmount: cases.budgetAmount,
+        actionDetails: cases.actionDetails,
+        assignedTo: cases.assignedTo,
+        departmentId: cases.departmentId,
+        title: cases.title,
+      })
+      .from(cases)
+      .where(eq(cases.id, caseId))
+      .limit(1)
+      .for('update')
+  );
+  if (!current) throw new CaseUpdateRejected('ไม่พบเรื่องที่ระบุ');
+  return current;
+}
+
+// § F13: ตรวจสถานะเจ้าหน้าที่ภายใน transaction เดียวกับการเขียนเรื่อง — บัญชีที่ถูกปิด
+// หลังเปิดฟอร์มต้องรับงานไม่ได้ ปฏิเสธก่อนเขียน case/timeline/audit (ไม่ใช่อนุญาตให้เขียนแล้วค่อยรู้)
+async function assertOfficerCanTakeCase(tx: DbOrTx, officerId: string): Promise<void> {
+  // § F-011: FOR SHARE กันบัญชีถูกระงับ (UPDATE) commit ระหว่างตรวจ isActive กับบันทึกการมอบหมาย
+  const officer = await firstOrUndefined(
+    tx
+      .select({ id: users.id, role: users.role, isActive: users.isActive })
+      .from(users)
+      .where(eq(users.id, officerId))
+      .limit(1)
+      .for('share')
+  );
+  if (!officer) throw new CaseUpdateRejected('ไม่พบเจ้าหน้าที่ที่ระบุ');
+  if (!officer.isActive || officer.role === 'citizen') {
+    throw new CaseUpdateRejected('บัญชีเจ้าหน้าที่นี้ถูกปิดใช้งานแล้ว — กรุณาเลือกเจ้าหน้าที่อื่น');
+  }
+}
+
+/** เขียนช่องเดียว (case + timeline + audit) แล้วคืนค่าล่าสุดของเรื่องให้ช่องถัดไปใช้ตรวจ */
+async function writePatch(
+  tx: DbOrTx,
+  current: LockedCase,
+  patch: CasePatch,
+  actor: CaseActor,
+): Promise<LockedCase> {
+  if (patch.kind === 'assignment' && patch.officerId !== null) {
+    await assertOfficerCanTakeCase(tx, patch.officerId);
+  }
+
+  const timeline = buildTimeline(patch, current);
+  if ('error' in timeline) throw new CaseUpdateRejected(timeline.error);
+
+  await tx.update(cases).set(buildUpdateSet(timeline)).where(eq(cases.id, current.id));
+
+  await tx.insert(caseUpdates).values({
+    id: generateId(),
+    caseId: current.id,
+    userId: actor.userId,
+    ...timeline.entry,
+  });
+
+  await logAudit({
+    userId: actor.userId,
+    action: PATCH_AUDIT_ACTIONS[patch.kind],
+    resource: 'cases',
+    resourceId: current.id,
+    ipAddress: actor.ipAddress,
+    userAgent: actor.userAgent,
+    metadata: { title: current.title, ...timeline.auditMeta },
+  }, tx);
+
+  return { ...current, ...timeline.updateSet };
 }
 
 type TimelineEntry = {
@@ -377,10 +423,7 @@ export function buildTimeline(
 }
 
 function buildUpdateSet(
-  patch: CasePatch,
   timeline: Extract<TimelineResult, { entry: TimelineEntry }>,
 ): Record<string, unknown> {
-  const base: Record<string, unknown> = { updatedAt: new Date() };
-  if (timeline.updateSet) Object.assign(base, timeline.updateSet);
-  return base;
+  return { updatedAt: new Date(), ...timeline.updateSet };
 }

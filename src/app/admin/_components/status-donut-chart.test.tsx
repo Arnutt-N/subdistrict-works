@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { StatusDonutChart } from './status-donut-chart';
 import type { StatusBreakdownItem } from './admin-dashboard-types';
@@ -41,7 +41,7 @@ const EXPECTED_COLOR: Record<StatusBreakdownItem['status'], string> = {
 };
 
 function dashLengths(container: HTMLElement): number[] {
-  return Array.from(container.querySelectorAll('svg circle[role="button"]')).map((c) => {
+  return Array.from(container.querySelectorAll('svg circle[data-status]')).map((c) => {
     const first = (c.getAttribute('stroke-dasharray') ?? '0').split(' ')[0] ?? '0';
     return Number.parseFloat(first);
   });
@@ -98,12 +98,19 @@ describe('StatusDonutChart', () => {
     expect(badge.parentElement?.classList.contains('w-full')).toBe(false);
   });
 
+  it('วงโดนัทเป็นภาพเดียว ไม่มีจุดรับโฟกัสซ้อนข้างใน และโฟกัสที่รายการเน้นชิ้นในวงแทน', () => {
+    const { container } = render(<StatusDonutChart items={ITEMS} />);
+    expect(container.querySelectorAll('[role="img"] [tabindex], [role="img"] [role="button"]')).toHaveLength(0);
+
+    fireEvent.focus(container.querySelector('a[data-status="done"]')!);
+    expect(screen.getByText('สัดส่วน: เสร็จสิ้น')).toBeInTheDocument();
+  });
+
   it('สีแถบสัดส่วนตรงกับสีชิ้นโดนัทของสถานะเดียวกันทุกสถานะ', () => {
     const { container } = render(<StatusDonutChart items={ALL_ITEMS} />);
-    const slices = Array.from(container.querySelectorAll('svg circle[role="button"]'));
     for (const item of ALL_ITEMS) {
       const expected = EXPECTED_COLOR[item.status];
-      const slice = slices.find((c) => c.getAttribute('aria-label')?.startsWith(item.label));
+      const slice = container.querySelector(`svg circle[data-status="${item.status}"]`);
       expect(slice?.getAttribute('stroke'), item.status).toBe(expected);
       const row = container.querySelector(`a[data-status="${item.status}"]`);
       const bar = row?.querySelector('div[style]');

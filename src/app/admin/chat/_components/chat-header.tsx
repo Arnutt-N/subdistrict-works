@@ -48,7 +48,7 @@ export function ChatHeader({
           <IconButton
             onClick={onBack}
             aria-label="กลับไปรายการสนทนา"
-            className="border border-border md:hidden"
+            className="border border-border lg:hidden"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </IconButton>
@@ -77,7 +77,13 @@ export function ChatHeader({
         <div className="flex flex-wrap items-center gap-2">
           {/* สลับผู้ตอบ - บอท / เจ้าหน้าที่ (แทนปุ่ม "รับเรื่อง" เดิม เรียก handler เดียวกัน) */}
           {mode !== 'resolved' && (
-            <div className="hidden items-center gap-0.5 rounded-pill bg-surface-sunken p-1 md:flex">
+            // § บนมือถือต้องเห็นปุ่มนี้ด้วย ไม่งั้นรับเรื่องเพื่อตอบไม่ได้ — ซ่อนเฉพาะตอนดูแลเองอยู่ ซึ่งมีปุ่มคืนให้ทีมแล้ว
+            <div
+              className={cn(
+                'items-center gap-0.5 rounded-pill bg-surface-sunken p-1 md:flex',
+                isHuman ? 'hidden' : 'flex',
+              )}
+            >
               <button
                 type="button"
                 onClick={() => onModeChange('bot_active')}
@@ -136,14 +142,14 @@ export function ChatHeader({
             </Button>
           )}
 
-          {/* toggle panel - desktop พับ/กาง aside, mobile เปิดเป็น dialog */}
+          {/* toggle panel - จอกว้าง (xl) พับ/กาง aside แคบกว่านั้นเปิดเป็น dialog */}
           <button
             type="button"
             onClick={onTogglePanel}
             aria-label={panelOpen ? 'ซ่อนข้อมูลลูกค้า' : 'แสดงข้อมูลลูกค้า'}
             aria-pressed={panelOpen}
             className={cn(
-              'hidden min-h-touch min-w-touch items-center justify-center rounded-md border md:inline-flex',
+              'hidden min-h-touch min-w-touch items-center justify-center rounded-md border xl:inline-flex',
               'transition-colors duration-normal ease-out-expo',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong',
               panelOpen
@@ -161,7 +167,7 @@ export function ChatHeader({
             type="button"
             onClick={onOpenPanelMobile}
             aria-label="แสดงข้อมูลลูกค้า"
-            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border text-muted transition-colors duration-normal ease-out-expo hover:bg-surface-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong md:hidden"
+            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border text-muted transition-colors duration-normal ease-out-expo hover:bg-surface-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong xl:hidden"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>

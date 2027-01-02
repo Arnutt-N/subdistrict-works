@@ -95,7 +95,7 @@ export function monthOverMonthChange(
  *   ซึ่งอ่านเหมือนข้อมูลขาดทั้งที่ข้อมูลครบ แยกสาเหตุให้ตรงจริง
  */
 export function monthOverMonthLabel(summary: TrendWindowSummary): string {
-  if (monthOverMonthChange(summary) !== null) return 'เทียบกับเดือนที่ผ่านมา';
+  if (monthOverMonthChange(summary) !== null) return 'เทียบ 30 วันก่อน';
   const missingDays = Math.max(summary.missingCurrent30Days, summary.missingPrevious30Days);
   if (missingDays > 0) return `ข้อมูลไม่ครบ ${missingDays} วัน — งดเทียบเดือน`;
   return 'เดือนก่อนไม่มีเรื่องรับ — งดเทียบเดือน';

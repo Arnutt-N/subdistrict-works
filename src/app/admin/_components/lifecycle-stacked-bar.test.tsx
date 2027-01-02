@@ -33,6 +33,17 @@ describe('LifecycleStackedBar', () => {
     expect(sum).toBeLessThanOrEqual(100.0001);
   });
 
+  it('ทุกสถานะที่ยังเดินหน้าอยู่ถูกนับในสี่ขั้น ส่วนที่ไม่ดำเนินการบอกแยกไว้ใต้แถบ', () => {
+    render(
+      <LifecycleStackedBar
+        statusItems={[...ITEMS, { status: 'rejected', count: 26, label: 'ไม่ดำเนินการ' }]}
+      />,
+    );
+    // ตรวจสอบ 21 + รองบ 4 = 25
+    expect(screen.getByText('25')).toBeInTheDocument();
+    expect(screen.getByText(/ไม่ดำเนินการ 26 เรื่อง/)).toBeInTheDocument();
+  });
+
   it('แสดงข้อความว่างเมื่อไม่มีข้อมูล', () => {
     render(<LifecycleStackedBar statusItems={[]} />);
     expect(screen.getByText('ยังไม่มีข้อมูลในวงจรขั้นตอน')).toBeInTheDocument();

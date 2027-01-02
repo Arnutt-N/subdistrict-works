@@ -24,9 +24,10 @@ vi.mock('@/components/admin/admin-shell', () => ({
   AdminShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock('./case-detail-client', () => ({
-  CaseDetailClient: () => <div data-testid="case-detail-client" />,
-}));
+vi.mock('./case-status-form', () => ({ CaseStatusForm: () => null }));
+vi.mock('./case-details-form', () => ({ CaseDetailsForm: () => null }));
+vi.mock('./case-progress-form', () => ({ CaseProgressForm: () => null }));
+vi.mock('@/components/admin/resolution-photo-manager', () => ({ ResolutionPhotoManager: () => null }));
 
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(() => {
@@ -195,6 +196,29 @@ describe('CaseDetailPage — ข้อความที่เจ้าหน้
     expect(screen.queryByText('case-1')).not.toBeInTheDocument();
     expect(screen.queryByText('status_change')).not.toBeInTheDocument();
     expect(screen.getByText('เปลี่ยนสถานะ')).toBeInTheDocument();
+  });
+
+  it('รายการมอบหมายแสดงชื่อเจ้าหน้าที่ ไม่ใช่รหัสบัญชี', async () => {
+    mockTimelineRows = [
+      {
+        id: 'u1',
+        createdAt: new Date('2026-10-29T10:00:00Z'),
+        updateType: 'assignment',
+        oldValue: '(ยังไม่มอบหมาย)',
+        newValue: 'officer-assigned',
+        comment: null,
+        isPublic: false,
+        userId: 'actor-2',
+      },
+    ];
+    const jsx = await CaseDetailPage({
+      params: Promise.resolve({ id: 'case-1' }),
+      searchParams: Promise.resolve({}),
+    });
+    render(jsx);
+
+    expect(screen.getByText('(ยังไม่มอบหมาย) → ช่างสมศักดิ์ รับผิดชอบ')).toBeInTheDocument();
+    expect(screen.queryByText(/officer-assigned/)).not.toBeInTheDocument();
   });
 });
 

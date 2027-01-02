@@ -181,8 +181,8 @@ export function ConversationList({
       aria-label="การสนทนา LINE"
       className={cn(
         'flex-none flex-col overflow-hidden border-r border-border bg-surface-raised text-ink',
-        collapsed ? 'hidden w-[4.5rem] md:flex' : 'w-full md:w-80',
-        !collapsed && (selectedId ? 'hidden md:flex' : 'flex'),
+        collapsed ? 'hidden w-[4.5rem] lg:flex' : 'w-full lg:w-80',
+        !collapsed && (selectedId ? 'hidden lg:flex' : 'flex'),
       )}
     >
       {collapsed ? (
@@ -204,7 +204,7 @@ export function ConversationList({
                   type="button"
                   onClick={onToggleCollapsed}
                   aria-label="ย่อรายการสนทนา"
-                  className="hidden items-center justify-center rounded-md p-1.5 text-muted transition-colors duration-normal ease-out-expo hover:bg-surface-sunken hover:text-ink md:inline-flex"
+                  className="hidden items-center justify-center rounded-md p-1.5 text-muted transition-colors duration-normal ease-out-expo hover:bg-surface-sunken hover:text-ink lg:inline-flex"
                 >
                   <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
                 </button>

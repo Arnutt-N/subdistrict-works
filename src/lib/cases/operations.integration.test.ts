@@ -3,7 +3,13 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { closeDb, getDb } from '@/lib/db';
 import { auditLogs, cases, caseUpdates, users } from '@/lib/db/schema';
 import { generateId } from '@/lib/id';
-import { applyCaseUpdate, checkPermission, SYSTEM_ACTOR, type CaseActor } from './operations';
+import {
+  applyCaseUpdate,
+  applyCaseUpdates,
+  checkPermission,
+  SYSTEM_ACTOR,
+  type CaseActor,
+} from './operations';
 import type { CaseStatus } from './state-machine';
 
 /**
@@ -400,5 +406,61 @@ describe('applyCaseUpdate - assignment to officer status (F13)', () => {
     expect(rejectResult.ok).toBe(false);
     expect((await getCase(caseId)).assignedTo).toBeNull();
     expect(await getTimeline(caseId)).toHaveLength(0);
+  });
+});
+
+describe('applyCaseUpdates — หลายช่องจากปุ่มบันทึกเดียว', () => {
+  test('บันทึกครบทุกช่อง และเขียน timeline + audit แยกแถวตามช่อง', async () => {
+    const id = await createTestCase('in_progress');
+    const result = await applyCaseUpdates(
+      id,
+      [
+        { kind: 'department', departmentId: 'dept-multi' },
+        { kind: 'priority', priority: 'urgent' },
+        { kind: 'budget_amount', budgetAmount: 15000 },
+      ],
+      SUPERVISOR,
+    );
+    expect(result).toEqual({ ok: true });
+
+    const row = await getCase(id);
+    expect(row).toMatchObject({ departmentId: 'dept-multi', priority: 'urgent', budgetAmount: 15000 });
+    expect(await getTimeline(id)).toHaveLength(3);
+
+    const db = await getDb();
+    const audits = await db.select({ action: auditLogs.action }).from(auditLogs).where(eq(auditLogs.resourceId, id));
+    expect(audits).toHaveLength(3);
+  });
+
+  test('ช่องหนึ่งถูกปฏิเสธ → ช่องที่เขียนไปก่อนหน้าต้องย้อนทั้งหมด', async () => {
+    const id = await createTestCase('in_progress');
+    const result = await applyCaseUpdates(
+      id,
+      [
+        { kind: 'priority', priority: 'urgent' },
+        { kind: 'assignment', officerId: generateId() },
+      ],
+      SUPERVISOR,
+    );
+    expect(result).toEqual({ ok: false, error: 'ไม่พบเจ้าหน้าที่ที่ระบุ' });
+    expect((await getCase(id)).priority).toBe('normal');
+    expect(await getTimeline(id)).toHaveLength(0);
+
+    const db = await getDb();
+    expect(await db.select().from(auditLogs).where(eq(auditLogs.resourceId, id))).toHaveLength(0);
+  });
+
+  test('มีช่องที่สิทธิ์ไม่ถึงแม้ช่องเดียว → ไม่บันทึกช่องอื่นด้วย', async () => {
+    const id = await createTestCase('in_progress');
+    const result = await applyCaseUpdates(
+      id,
+      [
+        { kind: 'priority', priority: 'urgent' },
+        { kind: 'budget_amount', budgetAmount: 500 },
+      ],
+      ACTOR,
+    );
+    expect(result.ok).toBe(false);
+    expect((await getCase(id)).priority).toBe('normal');
   });
 });

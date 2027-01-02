@@ -9,7 +9,6 @@ export interface RichMenuAreaAction {
 }
 
 export interface RichMenuArea {
-  label: string;
   bounds: { x: number; y: number; width: number; height: number };
   action: RichMenuAreaAction;
 }
@@ -27,11 +26,14 @@ export interface RichMenuTemplate {
 const LARGE = { width: 2500, height: 1686 } as const;
 const COMPACT = { width: 2500, height: 843 } as const;
 
-function area(
-  label: string,
-  bounds: RichMenuArea['bounds'],
-): RichMenuArea {
-  return { label, bounds, action: { type: 'uri', uri: '' } };
+/** ชื่อกลุ่มที่แสดงในหน้าเลือกแบบ */
+export const TEMPLATE_GROUP_LABEL: Record<RichMenuTemplateGroup, string> = {
+  Large: 'เมนูขนาดใหญ่',
+  Compact: 'เมนูขนาดเล็ก',
+};
+
+function area(bounds: RichMenuArea['bounds']): RichMenuArea {
+  return { bounds, action: { type: 'uri', uri: '' } };
 }
 
 // § 11 เทมเพลตตาม LINE OA Manager (Large 7 + Compact 4)
@@ -42,12 +44,12 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Large',
     size: LARGE,
     areas: [
-      area('Area 1', { x: 0, y: 0, width: 833, height: 843 }),
-      area('Area 2', { x: 833, y: 0, width: 834, height: 843 }),
-      area('Area 3', { x: 1667, y: 0, width: 833, height: 843 }),
-      area('Area 4', { x: 0, y: 843, width: 833, height: 843 }),
-      area('Area 5', { x: 833, y: 843, width: 834, height: 843 }),
-      area('Area 6', { x: 1667, y: 843, width: 833, height: 843 }),
+      area({ x: 0, y: 0, width: 833, height: 843 }),
+      area({ x: 833, y: 0, width: 834, height: 843 }),
+      area({ x: 1667, y: 0, width: 833, height: 843 }),
+      area({ x: 0, y: 843, width: 833, height: 843 }),
+      area({ x: 833, y: 843, width: 834, height: 843 }),
+      area({ x: 1667, y: 843, width: 833, height: 843 }),
     ],
   },
   {
@@ -56,10 +58,10 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Large',
     size: LARGE,
     areas: [
-      area('Top Left', { x: 0, y: 0, width: 1250, height: 843 }),
-      area('Top Right', { x: 1250, y: 0, width: 1250, height: 843 }),
-      area('Bottom Left', { x: 0, y: 843, width: 1250, height: 843 }),
-      area('Bottom Right', { x: 1250, y: 843, width: 1250, height: 843 }),
+      area({ x: 0, y: 0, width: 1250, height: 843 }),
+      area({ x: 1250, y: 0, width: 1250, height: 843 }),
+      area({ x: 0, y: 843, width: 1250, height: 843 }),
+      area({ x: 1250, y: 843, width: 1250, height: 843 }),
     ],
   },
   {
@@ -68,9 +70,9 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Large',
     size: LARGE,
     areas: [
-      area('Top', { x: 0, y: 0, width: 2500, height: 843 }),
-      area('Bottom Left', { x: 0, y: 843, width: 1250, height: 843 }),
-      area('Bottom Right', { x: 1250, y: 843, width: 1250, height: 843 }),
+      area({ x: 0, y: 0, width: 2500, height: 843 }),
+      area({ x: 0, y: 843, width: 1250, height: 843 }),
+      area({ x: 1250, y: 843, width: 1250, height: 843 }),
     ],
   },
   {
@@ -79,9 +81,9 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Large',
     size: LARGE,
     areas: [
-      area('Main (Left)', { x: 0, y: 0, width: 1667, height: 1686 }),
-      area('Top Right', { x: 1667, y: 0, width: 833, height: 843 }),
-      area('Bottom Right', { x: 1667, y: 843, width: 833, height: 843 }),
+      area({ x: 0, y: 0, width: 1667, height: 1686 }),
+      area({ x: 1667, y: 0, width: 833, height: 843 }),
+      area({ x: 1667, y: 843, width: 833, height: 843 }),
     ],
   },
   {
@@ -90,8 +92,8 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Large',
     size: LARGE,
     areas: [
-      area('Top', { x: 0, y: 0, width: 2500, height: 843 }),
-      area('Bottom', { x: 0, y: 843, width: 2500, height: 843 }),
+      area({ x: 0, y: 0, width: 2500, height: 843 }),
+      area({ x: 0, y: 843, width: 2500, height: 843 }),
     ],
   },
   {
@@ -100,8 +102,8 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Large',
     size: LARGE,
     areas: [
-      area('Left', { x: 0, y: 0, width: 1250, height: 1686 }),
-      area('Right', { x: 1250, y: 0, width: 1250, height: 1686 }),
+      area({ x: 0, y: 0, width: 1250, height: 1686 }),
+      area({ x: 1250, y: 0, width: 1250, height: 1686 }),
     ],
   },
   {
@@ -109,7 +111,7 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     label: '1 ปุ่ม (เต็ม)',
     group: 'Large',
     size: LARGE,
-    areas: [area('Full Area', { x: 0, y: 0, width: 2500, height: 1686 })],
+    areas: [area({ x: 0, y: 0, width: 2500, height: 1686 })],
   },
   {
     key: 'compact-3',
@@ -117,9 +119,9 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Compact',
     size: COMPACT,
     areas: [
-      area('Left', { x: 0, y: 0, width: 833, height: 843 }),
-      area('Middle', { x: 833, y: 0, width: 834, height: 843 }),
-      area('Right', { x: 1667, y: 0, width: 833, height: 843 }),
+      area({ x: 0, y: 0, width: 833, height: 843 }),
+      area({ x: 833, y: 0, width: 834, height: 843 }),
+      area({ x: 1667, y: 0, width: 833, height: 843 }),
     ],
   },
   {
@@ -128,8 +130,8 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Compact',
     size: COMPACT,
     areas: [
-      area('Left', { x: 0, y: 0, width: 1250, height: 843 }),
-      area('Right', { x: 1250, y: 0, width: 1250, height: 843 }),
+      area({ x: 0, y: 0, width: 1250, height: 843 }),
+      area({ x: 1250, y: 0, width: 1250, height: 843 }),
     ],
   },
   {
@@ -138,8 +140,8 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     group: 'Compact',
     size: COMPACT,
     areas: [
-      area('Left', { x: 0, y: 0, width: 833, height: 843 }),
-      area('Right', { x: 833, y: 0, width: 1667, height: 843 }),
+      area({ x: 0, y: 0, width: 833, height: 843 }),
+      area({ x: 833, y: 0, width: 1667, height: 843 }),
     ],
   },
   {
@@ -147,7 +149,7 @@ export const RICH_MENU_TEMPLATES: RichMenuTemplate[] = [
     label: '1 ปุ่ม (เต็ม)',
     group: 'Compact',
     size: COMPACT,
-    areas: [area('Full Area', { x: 0, y: 0, width: 2500, height: 843 })],
+    areas: [area({ x: 0, y: 0, width: 2500, height: 843 })],
   },
 ];
 
@@ -177,6 +179,24 @@ export function validateArea(action: RichMenuAreaAction): string | null {
   if (!action.text?.trim()) return 'กรุณากรอกข้อความที่จะส่ง';
   if (action.text.trim().length > 300) return 'ข้อความยาวเกิน 300 ตัวอักษร';
   return null;
+}
+
+/**
+ * ตำแหน่งของพื้นที่บนเมนูเป็นคำ เช่น "บนซ้าย" คิดจากพิกัดจริง
+ * § ไม่เก็บชื่อไว้กับเทมเพลต เพราะเมนูที่บันทึกแล้วมีแต่พิกัด หน้าแก้ไขจึงเรียกชื่อได้เหมือนหน้าสร้าง
+ */
+export function areaPosition(bounds: RichMenuArea['bounds'], size: RichMenuTemplate['size']): string {
+  const spans = (length: number, total: number) => length / total > 0.9;
+  const center = (bounds.x + bounds.width / 2) / size.width;
+  const row = spans(bounds.height, size.height) ? '' : bounds.y < size.height / 2 ? 'บน' : 'ล่าง';
+  const column = spans(bounds.width, size.width)
+    ? ''
+    : center < 0.4
+      ? 'ซ้าย'
+      : center > 0.6
+        ? 'ขวา'
+        : 'กลาง';
+  return `${row}${column}` || 'เต็มเมนู';
 }
 
 export function areaStyle(

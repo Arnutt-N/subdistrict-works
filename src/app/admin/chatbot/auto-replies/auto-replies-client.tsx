@@ -15,6 +15,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { useConfirm } from '@/components/admin/use-confirm';
 import { FeedbackNotice } from '@/components/admin/notice';
 import { DataTable } from '@/components/admin/data-table';
@@ -175,21 +176,17 @@ export function AutoRepliesClient() {
                   </td>
                   <td>
                     <div className="flex justify-end gap-1">
-                      <button
-                        onClick={() => openEdit(item)}
-                        className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-accent/10"
-                        aria-label={`แก้ไข ${item.question}`}
-                      >
-                        <Pencil className="h-4 w-4 text-muted" />
-                      </button>
+                      <IconButton onClick={() => openEdit(item)} aria-label={`แก้ไข ${item.question}`}>
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </IconButton>
                       {item.isActive && (
-                        <button
+                        <IconButton
+                          intent="danger"
                           onClick={() => handleDelete(item)}
-                          className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-danger/10"
                           aria-label={`ปิดใช้งาน ${item.question}`}
                         >
-                          <Trash2 className="h-4 w-4 text-danger-ink" />
-                        </button>
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </IconButton>
                       )}
                     </div>
                   </td>

@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { FieldHint, Input, Label, Textarea } from '@/components/ui/field';
 import {
   Select,
@@ -105,7 +106,7 @@ export function DepartmentsCard({ rows }: { rows: DepartmentRow[] }) {
         <ul className="divide-y divide-border">
           {rows.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-44">
                 <p
                   className={cn(
                     'truncate font-semibold',
@@ -121,9 +122,9 @@ export function DepartmentsCard({ rows }: { rows: DepartmentRow[] }) {
               <div className="flex flex-none items-center gap-1">
                 <Dialog open={openId === d.id} onOpenChange={(o) => setOpenId(o ? d.id : null)}>
                   <DialogTrigger asChild>
-                    <Button type="button" variant="ghost" size="sm" aria-label={`แก้ไข ${d.name}`}>
+                    <IconButton aria-label={`แก้ไข ${d.name}`}>
                       <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </Button>
+                    </IconButton>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
@@ -256,7 +257,7 @@ export function CategoriesCard({
         <ul className="divide-y divide-border">
           {rows.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-44">
                 <p
                   className={cn(
                     'truncate font-semibold',
@@ -281,9 +282,9 @@ export function CategoriesCard({
               <div className="flex flex-none items-center gap-1">
                 <Dialog open={openId === c.id} onOpenChange={(o) => setOpenId(o ? c.id : null)}>
                   <DialogTrigger asChild>
-                    <Button type="button" variant="ghost" size="sm" aria-label={`แก้ไข ${c.name}`}>
+                    <IconButton aria-label={`แก้ไข ${c.name}`}>
                       <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </Button>
+                    </IconButton>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
@@ -417,15 +418,9 @@ function DeleteDepartmentDialog({ row, open, onOpenChange }: { row: DepartmentRo
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={`ลบหน่วยงาน ${row.name}`}
-          className="text-danger-ink hover:text-danger-ink"
-        >
+        <IconButton intent="danger" aria-label={`ลบหน่วยงาน ${row.name}`}>
           <Trash2 className="h-4 w-4" aria-hidden="true" />
-        </Button>
+        </IconButton>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -468,10 +463,8 @@ function ToggleButton({
     <form action={formAction} className="inline-flex items-center gap-1">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="kind" value={kind} />
-      <Button
+      <IconButton
         type="submit"
-        variant="ghost"
-        size="sm"
         disabled={pending}
         aria-busy={pending}
         aria-label={`${isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'} ${name}`}
@@ -482,7 +475,7 @@ function ToggleButton({
         ) : (
           <Power className="h-4 w-4" aria-hidden="true" />
         )}
-      </Button>
+      </IconButton>
       {state?.error && (
         <span role="alert" className="text-xs text-danger-ink">
           {state.error}

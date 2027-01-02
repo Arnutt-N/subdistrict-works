@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { FolderTree, ChevronRight } from 'lucide-react';
 import type { CategoryBreakdownItem } from './admin-dashboard-types';
+import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { cn } from '@/lib/cn';
 
 export interface CategoryRankedChartProps {
@@ -17,29 +18,25 @@ export function CategoryRankedChart({ categories }: CategoryRankedChartProps) {
   );
 
   return (
-    <div className="glass-panel flex flex-col justify-between rounded-xl p-5 shadow-sm">
-      {/* Title */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-sunken text-accent-strong">
-            <FolderTree className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <h2 className="text-base font-bold text-ink">10 หมวดยอดนิยม</h2>
-        </div>
-        <Link
-          href="/admin/reports"
-          className="text-xs font-semibold text-accent-strong hover:underline"
-        >
-          คัดกรองทั้งหมด
-        </Link>
-      </div>
+    <AdminCard>
+      <AdminCardTitle
+        icon={<FolderTree className="h-4 w-4" aria-hidden="true" />}
+        action={
+          <Link href="/admin/reports" className="text-xs font-semibold text-accent-strong hover:underline">
+            ดูทั้งหมด
+          </Link>
+        }
+      >
+        10 หมวดยอดนิยม
+      </AdminCardTitle>
 
       {categories.length === 0 ? (
         <div className="flex h-64 items-center justify-center text-sm text-muted">
           ยังไม่มีข้อมูลหมวดหมู่เรื่องร้องเรียน
         </div>
       ) : (
-        <ul className="mt-4 space-y-2.5">
+        // อันดับ 1-5 อยู่คอลัมน์ซ้าย 6-10 คอลัมน์ขวา (columns ไล่จากบนลงล่าง)
+        <ol className="gap-x-10 lg:columns-2">
           {categories.map((item, idx) => {
             const rank = idx + 1;
             const barWidthPercent = (item.count / maxCount) * 100;
@@ -48,7 +45,7 @@ export function CategoryRankedChart({ categories }: CategoryRankedChartProps) {
               : '/admin/reports';
 
             return (
-              <li key={item.id ?? `cat-${idx}`}>
+              <li key={item.id ?? `cat-${idx}`} className="break-inside-avoid pb-1.5">
                 <Link
                   href={targetHref}
                   aria-label={`หมวด ${item.name} อันดับ ${rank} จำนวน ${item.count} เรื่อง`}
@@ -106,8 +103,8 @@ export function CategoryRankedChart({ categories }: CategoryRankedChartProps) {
               </li>
             );
           })}
-        </ul>
+        </ol>
       )}
-    </div>
+    </AdminCard>
   );
 }

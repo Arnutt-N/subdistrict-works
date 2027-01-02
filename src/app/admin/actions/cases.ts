@@ -2,11 +2,22 @@
 
 import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
+import type { z } from 'zod';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { CASE_SUPERVISOR_ROLES } from '@/lib/auth/roles';
 import { notifyCitizenStatusChange } from '@/lib/cases/line-notify';
 import { notifyUrgentCase } from '@/lib/notify';
-import { applyCaseUpdate, type CaseActor } from '@/lib/cases/operations';
+import {
+  applyCaseUpdate,
+  applyCaseUpdates,
+  type CaseActor,
+  type CasePatch,
+} from '@/lib/cases/operations';
+import {
+  SUPERVISOR_DETAIL_FIELDS,
+  UNASSIGNED_VALUE,
+  UNSET_VALUE,
+} from '@/lib/cases/detail-fields';
 import { getDb } from '@/lib/db';
 import { firstOrUndefined } from '@/lib/db/query-helpers';
 import { cases, caseUpdates, categories, users } from '@/lib/db/schema';
@@ -29,12 +40,7 @@ import {
 } from '@/lib/cases/resolution-photos';
 import {
   changeStatusFormSchema,
-  assignOfficerFormSchema,
-  changeDepartmentFormSchema,
-  setPriorityFormSchema,
-  changeBudgetFormSchema,
-  changeBudgetAmountFormSchema,
-  changeActionDetailsFormSchema,
+  caseDetailsFormSchema,
   addUpdateFormSchema,
   validateFormData,
 } from '@/lib/validation';
@@ -81,66 +87,64 @@ export async function changeStatus(
   return { error: null, success: 'บันทึกข้อมูลเรียบร้อย' };
 }
 
-export async function assignOfficer(
+/** ช่องที่ส่งมาในฟอร์มข้อมูลเรื่อง → รายการ patch (ช่องที่ไม่ส่งมาไม่ถูกแตะ) */
+function toDetailPatches({
+  officerId,
+  departmentId,
+  priority,
+  budgetStatus,
+  budgetAmount,
+  actionDetails,
+}: z.infer<typeof caseDetailsFormSchema>): CasePatch[] {
+  const patches: CasePatch[] = [];
+  if (officerId !== undefined) {
+    patches.push({ kind: 'assignment', officerId: officerId === UNASSIGNED_VALUE ? null : officerId });
+  }
+  if (departmentId !== undefined) {
+    patches.push({ kind: 'department', departmentId: departmentId === UNSET_VALUE ? null : departmentId });
+  }
+  if (priority !== undefined) patches.push({ kind: 'priority', priority });
+  if (budgetStatus !== undefined) patches.push({ kind: 'budget', budgetStatus });
+  if (budgetAmount !== undefined) patches.push({ kind: 'budget_amount', budgetAmount });
+  if (actionDetails !== undefined) patches.push({ kind: 'action_details', actionDetails });
+  return patches;
+}
+
+/**
+ * บันทึกข้อมูลเรื่อง (ผู้รับผิดชอบ หน่วยงาน ความเร่งด่วน งบประมาณ รายละเอียดการดำเนินการ) ด้วยปุ่มเดียว
+ *
+ * § สิทธิ์ตรวจจากช่องที่ส่งมาจริง ไม่ใช่จากหน้าจอ — หน่วยงาน/งบ/รายละเอียดจำกัด supervisor ขึ้นไป
+ * เจ้าหน้าที่ทั่วไปที่ส่งช่องเหล่านี้มาเองจะถูกปฏิเสธทั้งคำขอ (requireStaff เขียน audit ให้)
+ * และ applyCaseUpdates ตรวจซ้ำต่อช่องอีกชั้น
+ */
+export async function saveCaseDetails(
   _prevState: CaseActionState,
   formData: FormData
 ): Promise<CaseActionState> {
-  const auth = await requireStaff();
-  const v = validateFormData(assignOfficerFormSchema, formData);
+  const needsSupervisor = SUPERVISOR_DETAIL_FIELDS.some((field) => formData.has(field));
+  const auth = await (needsSupervisor ? requireStaff(CASE_SUPERVISOR_ROLES) : requireStaff());
+  const v = validateFormData(caseDetailsFormSchema, formData);
   if (!v.success) return { error: v.error };
-  const { caseId, officerId } = v.data;
+  const { caseId, priority } = v.data;
 
-  const result = await applyCaseUpdate(caseId, {
-    kind: 'assignment',
-    officerId: officerId === '__unassign__' ? null : officerId,
-  }, toActor(auth));
+  const patches = toDetailPatches(v.data);
+  if (patches.length === 0) return { error: 'ยังไม่มีข้อมูลที่แก้ไข' };
 
+  const result = await applyCaseUpdates(caseId, patches, toActor(auth));
   if (!result.ok) return { error: result.error };
+
+  if (priority === 'urgent') void sendUrgentNotice(caseId);
 
   revalidatePath(`/admin/cases/${caseId}`);
   revalidatePath('/admin');
   return { error: null, success: 'บันทึกข้อมูลเรียบร้อย' };
 }
 
-export async function changeDepartment(
-  _prevState: CaseActionState,
-  formData: FormData
-): Promise<CaseActionState> {
-  const auth = await requireStaff(CASE_SUPERVISOR_ROLES);
-  const v = validateFormData(changeDepartmentFormSchema, formData);
-  if (!v.success) return { error: v.error };
-  const { caseId, departmentId } = v.data;
-
-  const result = await applyCaseUpdate(caseId, {
-    kind: 'department',
-    departmentId: departmentId === '__unset__' ? null : departmentId,
-  }, toActor(auth));
-
-  if (!result.ok) return { error: result.error };
-
-  revalidatePath(`/admin/cases/${caseId}`);
-  return { error: null, success: 'บันทึกข้อมูลเรียบร้อย' };
-}
-
-export async function setPriority(
-  _prevState: CaseActionState,
-  formData: FormData
-): Promise<CaseActionState> {
-  const auth = await requireStaff();
-  const v = validateFormData(setPriorityFormSchema, formData);
-  if (!v.success) return { error: v.error };
-  const { caseId, priority } = v.data;
-
-  const result = await applyCaseUpdate(caseId, {
-    kind: 'priority',
-    priority,
-  }, toActor(auth));
-
-  if (!result.ok) return { error: result.error };
-
-  if (priority === 'urgent') {
+/** แจ้งเจ้าหน้าที่ว่ามีเรื่องด่วน — พลาดแล้วแค่เขียน log การบันทึกเรื่องสำเร็จไปแล้ว */
+async function sendUrgentNotice(caseId: string): Promise<void> {
+  try {
     const db = await getDb();
-    firstOrUndefined(
+    const row = await firstOrUndefined(
       db
         .select({
           trackingCode: cases.trackingCode,
@@ -153,102 +157,11 @@ export async function setPriority(
         .leftJoin(users, eq(cases.assignedTo, users.id))
         .where(eq(cases.id, caseId))
         .limit(1),
-    )
-      .then((c) => {
-        if (c) {
-          notifyUrgentCase({
-            trackingCode: c.trackingCode ?? caseId,
-            title: c.title,
-            categoryName: c.categoryName,
-            assignedToName: c.assignedToName,
-          }).catch((err) => console.warn('[cases-action] urgent notice dispatch failed', err));
-        }
-      })
-      .catch((err) => console.warn('[cases-action] case lookup for urgent notice failed', err));
+    );
+    if (row) await notifyUrgentCase({ ...row, trackingCode: row.trackingCode ?? caseId });
+  } catch (err) {
+    console.warn('[cases-action] urgent notice failed', err);
   }
-
-  revalidatePath(`/admin/cases/${caseId}`);
-  revalidatePath('/admin');
-  return { error: null, success: 'บันทึกข้อมูลเรียบร้อย' };
-}
-
-/**
- * เปลี่ยนสถานะงบประมาณ — เรื่องเงินจึงจำกัด supervisor ขึ้นไป (เหมือนเปลี่ยนหน่วยงาน)
- * timeline เป็น internal (ประชาชนไม่เห็นงบ) บันทึก audit UPDATE_CASE_BUDGET
- */
-export async function changeBudget(
-  _prevState: CaseActionState,
-  formData: FormData
-): Promise<CaseActionState> {
-  const auth = await requireStaff(CASE_SUPERVISOR_ROLES);
-  const v = validateFormData(changeBudgetFormSchema, formData);
-  if (!v.success) return { error: v.error };
-  const { caseId, budgetStatus } = v.data;
-
-  const result = await applyCaseUpdate(caseId, {
-    kind: 'budget',
-    budgetStatus,
-  }, toActor(auth));
-
-  if (!result.ok) return { error: result.error };
-
-  revalidatePath(`/admin/cases/${caseId}`);
-  revalidatePath('/admin');
-  return { error: null, success: 'บันทึกข้อมูลเรียบร้อย' };
-}
-
-/**
- * บันทึกยอดงบประมาณที่ใช้ (บาท) — ช่องว่างคือล้างยอด supervisor ขึ้นไปเท่านั้น
- */
-export async function changeBudgetAmount(
-  _prevState: CaseActionState,
-  formData: FormData
-): Promise<CaseActionState> {
-  const auth = await requireStaff(CASE_SUPERVISOR_ROLES);
-  const v = validateFormData(changeBudgetAmountFormSchema, formData);
-  if (!v.success) return { error: v.error };
-  const { caseId, budgetAmount } = v.data;
-
-  let amount: number | null = null;
-  if (budgetAmount !== undefined && budgetAmount !== '') {
-    if (!/^\d{1,12}$/.test(budgetAmount)) return { error: 'ยอดงบประมาณต้องเป็นตัวเลขบาท ไม่ติดลบ' };
-    amount = Number(budgetAmount);
-  }
-
-  const result = await applyCaseUpdate(caseId, {
-    kind: 'budget_amount',
-    budgetAmount: amount,
-  }, toActor(auth));
-
-  if (!result.ok) return { error: result.error };
-
-  revalidatePath(`/admin/cases/${caseId}`);
-  revalidatePath('/admin');
-  return { error: null, success: 'บันทึกข้อมูลเรียบร้อย' };
-}
-
-/**
- * แก้ไขรายละเอียดการดำเนินการ — ช่องว่างคือล้าง supervisor ขึ้นไปเท่านั้น
- */
-export async function changeActionDetails(
-  _prevState: CaseActionState,
-  formData: FormData
-): Promise<CaseActionState> {
-  const auth = await requireStaff(CASE_SUPERVISOR_ROLES);
-  const v = validateFormData(changeActionDetailsFormSchema, formData);
-  if (!v.success) return { error: v.error };
-  const { caseId, actionDetails } = v.data;
-
-  const result = await applyCaseUpdate(caseId, {
-    kind: 'action_details',
-    actionDetails: actionDetails && actionDetails !== '' ? actionDetails : null,
-  }, toActor(auth));
-
-  if (!result.ok) return { error: result.error };
-
-  revalidatePath(`/admin/cases/${caseId}`);
-  revalidatePath('/admin');
-  return { error: null, success: 'บันทึกข้อมูลเรียบร้อย' };
 }
 
 export async function addUpdate(

@@ -1,10 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { Building2, ArrowUpDown, ChevronRight } from 'lucide-react';
+import { Building2, ArrowUpDown } from 'lucide-react';
 import type { DepartmentBreakdownItem } from './admin-dashboard-types';
-import { cn } from '@/lib/cn';
+import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { DataTable } from '@/components/admin/data-table';
 
 export interface DepartmentAttributionTableProps {
@@ -45,25 +44,20 @@ export function DepartmentAttributionTable({
   };
 
   return (
-    <div className="glass-panel flex flex-col justify-between rounded-xl p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-sunken text-accent-strong">
-            <Building2 className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <h2 className="text-base font-bold text-ink">ภาระงานตามหน่วยงานรับผิดชอบ</h2>
-        </div>
-        <span className="text-xs text-muted">
-          ทั้งหมด {departments.length} หน่วยงาน
-        </span>
-      </div>
+    <AdminCard>
+      <AdminCardTitle
+        icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
+        action={<span className="text-xs text-muted">{departments.length} หน่วยงาน</span>}
+      >
+        ภาระงานตามหน่วยงานรับผิดชอบ
+      </AdminCardTitle>
 
       {departments.length === 0 ? (
         <div className="flex h-48 items-center justify-center text-sm text-muted">
           ยังไม่มีข้อมูลการมอบหมายหน่วยงาน
         </div>
       ) : (
-        <DataTable minWidth="min-w-80" compact className="mt-4">
+        <DataTable minWidth="min-w-72" compact>
           <caption className="sr-only">ตารางสถิติเรื่องร้องเรียนแยกตามหน่วยงานรับผิดชอบ</caption>
           <thead>
             <tr>
@@ -89,58 +83,36 @@ export function DepartmentAttributionTable({
                   <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
                 </button>
               </th>
-              <th scope="col" className="text-right">
+              <th scope="col" className="w-1/2 text-right">
                 สัดส่วน
-              </th>
-              <th scope="col" className="text-right">
-                ดำเนินการ
               </th>
             </tr>
           </thead>
           <tbody>
-            {sortedDepts.map((item, idx) => {
-              const targetHref = '/admin/reports';
-
-              return (
-                <tr
-                  key={item.id ?? `${item.name}-${idx}`}
-                  className="group transition-colors hover:bg-surface-raised"
-                >
-                  <th scope="row" className="font-medium text-ink">
-                    <span className="block max-w-[180px] sm:max-w-[240px] truncate" title={item.name}>
-                      {item.name}
+            {sortedDepts.map((item, idx) => (
+              <tr key={item.id ?? `${item.name}-${idx}`}>
+                <th scope="row" className="font-medium text-ink">
+                  {item.name}
+                </th>
+                <td className="text-right font-bold tabular-nums text-ink">
+                  {item.count.toLocaleString('th-TH')}
+                </td>
+                <td className="text-right tabular-nums text-muted">
+                  <div className="flex items-center justify-end gap-3">
+                    <span className="hidden h-2 flex-1 overflow-hidden rounded-pill bg-ink/10 sm:block" aria-hidden="true">
+                      <span
+                        className="block h-full rounded-pill bg-accent-strong"
+                        style={{ width: `${(item.count / maxCount) * 100}%` }}
+                      />
                     </span>
-                  </th>
-                  <td className="text-right font-bold tabular-nums text-ink">
-                    {item.count.toLocaleString('th-TH')}
-                  </td>
-                  <td className="text-right tabular-nums text-muted">
-                    <div className="flex items-center justify-end gap-2">
-                      <span className="hidden h-1.5 w-16 overflow-hidden rounded-pill bg-ink/10 sm:block" aria-hidden="true">
-                        <span
-                          className="block h-full rounded-pill bg-accent-strong"
-                          style={{ width: `${(item.count / maxCount) * 100}%` }}
-                        />
-                      </span>
-                      {item.percentage.toFixed(1)}%
-                    </div>
-                  </td>
-                  <td className="text-right">
-                    <Link
-                      href={targetHref}
-                      aria-label={`ดูเรื่องของ ${item.name} จำนวน ${item.count} เรื่อง`}
-                      className="inline-flex items-center gap-1 rounded px-2 py-1 font-semibold text-accent-strong hover:bg-accent-sunken hover:underline"
-                    >
-                      ดูรายการ
-                      <ChevronRight className="h-3 w-3" aria-hidden="true" />
-                    </Link>
-                  </td>
-                </tr>
-              );
-            })}
+                    <span className="w-14">{item.percentage.toFixed(1)}%</span>
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </DataTable>
       )}
-    </div>
+    </AdminCard>
   );
 }

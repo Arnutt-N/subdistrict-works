@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Calendar, Clock, MapPin, User, Users } from 'lucide-react';
+import { Calendar, Clock, FileText, MapPin, User, Users } from 'lucide-react';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { firstOrUndefined } from '@/lib/db/query-helpers';
@@ -15,18 +15,20 @@ import {
   users,
   villages,
 } from '@/lib/db/schema';
-import { requireStaff } from '@/lib/auth/require-staff';
-import { canUseSupervisorAction } from '@/lib/auth/require-staff';
+import { canUseSupervisorAction, requireStaff } from '@/lib/auth/require-staff';
 import { BUDGET_LABELS_TH } from '@/lib/cases/budget';
 import { getActiveDepartments, getActiveOfficers } from '@/lib/queries/lookups';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { STATUS_LABELS_TH } from '@/lib/cases/state-machine';
-import { CASE_UPDATE_TYPE_LABELS_TH } from '@/lib/cases/update-types';
 import { formatThaiDateTime } from '@/lib/thai-date';
 import { CaseStatusBadge } from '@/components/ui/case-status-badge';
-import { CaseDetailClient } from './case-detail-client';
+import { CaseDetailsForm } from './case-details-form';
+import { CaseProgressForm } from './case-progress-form';
+import { CaseStatusForm } from './case-status-form';
+import { CaseTimeline } from './case-timeline';
 import { safeInternalPath } from '@/lib/navigation';
+import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { CaseAttachments } from '@/components/admin/case-attachments';
+import { ResolutionPhotoManager } from '@/components/admin/resolution-photo-manager';
 import { BackLink } from '@/components/admin/back-link';
 import { StatusPill } from '@/components/admin/status-pill';
 import { isStorageConfigured, keyFromUrl, readUrlForKey } from '@/lib/storage';
@@ -160,7 +162,8 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
       })
       .from(caseUpdates)
       .where(eq(caseUpdates.caseId, caseId))
-      .orderBy(asc(caseUpdates.createdAt)),
+      // § บันทึกหลายช่องพร้อมกันได้เวลาเดียวกันทุกแถว — id (UUID v7) เป็นตัวตัดสินให้ลำดับนิ่ง
+      .orderBy(asc(caseUpdates.createdAt), asc(caseUpdates.id)),
     // fetch officers ในระบบ (active, role != citizen) สำหรับ dropdown มอบหมาย
     getActiveOfficers(db),
     // fetch departments สำหรับ dropdown (เฉพาะ active)
@@ -206,22 +209,26 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
       )
     : rawResolutionPhotos.map((photo) => ({ ...photo, url: null }));
 
-  // § รวม assignedTo และผู้ทำรายการใน timeline เข้าด้วยกันแล้วดึงชื่อจาก users ในครั้งเดียวด้วย inArray (แก้ N+1)
+  // § รวม assignedTo ผู้ทำรายการ และผู้ที่ถูกมอบหมายใน timeline แล้วดึงชื่อจาก users ในครั้งเดียวด้วย inArray (แก้ N+1)
+  const assignmentValues = timeline
+    .filter((t) => t.updateType === 'assignment')
+    .flatMap((t) => [t.oldValue, t.newValue]);
   const userIdsToFetch = [
-    ...new Set([
-      ...timeline.map((t) => t.userId),
-      ...(caseRow.assignedTo ? [caseRow.assignedTo] : []),
-    ]),
+    ...new Set(
+      [caseRow.assignedTo, ...timeline.map((t) => t.userId), ...assignmentValues].filter(
+        (id): id is string => Boolean(id),
+      ),
+    ),
   ];
   const actorRows =
     userIdsToFetch.length === 0
       ? []
       : await db
-          .select({ id: users.id, fullName: users.fullName, role: users.role })
+          .select({ id: users.id, fullName: users.fullName })
           .from(users)
           .where(inArray(users.id, userIdsToFetch));
-  const actorMap = new Map(actorRows.map((a) => [a.id, a]));
-  const assigneeName = caseRow.assignedTo ? (actorMap.get(caseRow.assignedTo)?.fullName ?? null) : null;
+  const staffNames = new Map(actorRows.map((a) => [a.id, a.fullName]));
+  const assigneeName = caseRow.assignedTo ? (staffNames.get(caseRow.assignedTo) ?? null) : null;
 
   // filter officers: เจ้าหน้าที่ทั่วไปเห็นทุกคน (admin สามารถมอบหมายข้ามหน่วยงานได้ใน MVP)
   const officerOptions = officers.map((o) => ({
@@ -233,42 +240,33 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
 
-  const canChangeDepartment = canSupervise;
-  const canChangeBudget = canSupervise;
-  const canChangeBudgetAmount = canSupervise;
-  const canChangeActionDetails = canSupervise;
-
   return (
     <AdminShell user={staffUser} active="reports" title="รายละเอียดเรื่อง">
       <BackLink href={backHref}>กลับไปหน้าจัดการเรื่อง</BackLink>
 
-      {/* หัวเรื่อง + meta — การ์ด glass ใบเดียวแทนข้อความลอยบนพื้นเปล่า */}
+      {/* หัวเรื่อง + meta — เต็มความกว้าง ให้รู้ทันทีว่าเรื่องอะไร ถึงขั้นไหน ใครดูแล */}
       <header className="glass-panel mt-2 rounded-xl p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              {/* § เลขเดียวกับที่ประชาชนถือ — id ภายในเป็น UUID ใช้คุยกันไม่ได้ แสดงเฉพาะแถวที่ไม่มีเลขติดตาม */}
-              <StatusPill tone="accent" className="font-mono">
-                {caseRow.trackingCode ?? caseRow.id}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            {/* § เลขเดียวกับที่ประชาชนถือ — id ภายในเป็น UUID ใช้คุยกันไม่ได้ แสดงเฉพาะแถวที่ไม่มีเลขติดตาม */}
+            <StatusPill tone="accent" className="font-mono">
+              {caseRow.trackingCode ?? caseRow.id}
+            </StatusPill>
+            {caseRow.priority === 'urgent' && (
+              <StatusPill tone="danger">ฉุกเฉิน</StatusPill>
+            )}
+            {caseRow.budgetStatus !== 'unspecified' && (
+              <StatusPill tone="warning">
+                {BUDGET_LABELS_TH[caseRow.budgetStatus]}
               </StatusPill>
-              {caseRow.priority === 'urgent' && (
-                <StatusPill tone="danger">ฉุกเฉิน</StatusPill>
-              )}
-              {caseRow.budgetStatus !== 'unspecified' && (
-                <StatusPill tone="warning">
-                  {BUDGET_LABELS_TH[caseRow.budgetStatus]}
-                </StatusPill>
-              )}
-            </div>
-            <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
-              {caseRow.title}
-            </h2>
+            )}
           </div>
           <CaseStatusBadge status={caseRow.status} />
         </div>
+        <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">{caseRow.title}</h2>
 
         {/* meta grid */}
-        <dl className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-5 grid gap-3 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-3">
           <MetaItem icon={<Calendar className="h-4 w-4" />} label="วันที่รับเรื่อง">
             {formatThaiDateTime(caseRow.createdAt)}
             <span className="ml-1 text-muted">
@@ -298,127 +296,72 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
           )}
         </dl>
 
-        {/* location + description */}
-        <div className="mt-6 space-y-4 border-t border-border pt-5">
-          <div>
-            <h2 className="mb-2 text-sm font-bold text-muted">ที่ตั้ง</h2>
-            <div className="flex items-start gap-2 text-sm text-ink">
-              <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" aria-hidden="true" />
-              <div className="space-y-1">
-                {(caseRow.provinceName || caseRow.districtName || caseRow.subDistrictName) && (
-                  <p>
-                    {[caseRow.subDistrictName, caseRow.districtName, caseRow.provinceName]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                )}
-                {(caseRow.villageName || caseRow.village) && <p>หมู่บ้าน: {caseRow.villageName || caseRow.village}</p>}
-                {caseRow.location && <p className="text-muted">{caseRow.location}</p>}
-              </div>
-            </div>
-          </div>
-          <div>
-            <h2 className="mb-2 text-sm font-bold text-muted">รายละเอียด</h2>
-            <p className="whitespace-pre-wrap text-sm text-ink">{caseRow.description}</p>
-          </div>
-          {caseRow.actionDetails && (
-            <div>
-              <h2 className="mb-2 text-sm font-bold text-muted">รายละเอียดการดำเนินการ (ภายใน)</h2>
-              <p className="whitespace-pre-wrap text-sm text-ink">{caseRow.actionDetails}</p>
-            </div>
-          )}
-
-          {/* § ภาพถ่ายหรือเอกสารประกอบที่ประชาชนแนบมา */}
-          <div className="pt-2">
-            <CaseAttachments attachments={signedAttachments} storageConfigured={storageConfigured} />
-          </div>
-        </div>
       </header>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1fr]">
-        {/* ซ้าย: actions */}
-        <section aria-label="การจัดการเรื่อง">
-          <h2 className="mb-4 text-lg font-bold text-ink">การจัดการเรื่อง</h2>
-          <CaseDetailClient
+      {/* § จอกว้าง: เนื้อเรื่องกับความคืบหน้าอยู่ซ้าย สิ่งที่ต้องกดอยู่ขวา
+          จอแคบ: เรียงตามลำดับใน DOM คือ เนื้อเรื่อง → จัดการ → ความคืบหน้า
+          แถวที่สองเป็น 1fr เพื่อให้คอลัมน์ขวาที่สูงกว่าไม่ดันให้เกิดช่องว่างใต้เนื้อเรื่อง */}
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_1fr]">
+        <AdminCard className="min-w-0">
+          <AdminCardTitle icon={<FileText className="h-4 w-4" aria-hidden="true" />}>
+            เนื้อเรื่องที่แจ้ง
+          </AdminCardTitle>
+          <div className="space-y-5">
+            <p className="whitespace-pre-wrap text-sm text-ink">{caseRow.description}</p>
+            <div>
+              <h3 className="mb-2 text-sm font-bold text-muted">ที่ตั้ง</h3>
+              <div className="flex items-start gap-2 text-sm text-ink">
+                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" aria-hidden="true" />
+                <div className="space-y-1">
+                  {(caseRow.provinceName || caseRow.districtName || caseRow.subDistrictName) && (
+                    <p>
+                      {[caseRow.subDistrictName, caseRow.districtName, caseRow.provinceName]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  )}
+                  {(caseRow.villageName || caseRow.village) && <p>หมู่บ้าน: {caseRow.villageName || caseRow.village}</p>}
+                  {caseRow.location && <p className="text-muted">{caseRow.location}</p>}
+                </div>
+              </div>
+            </div>
+            {/* § ภาพถ่ายหรือเอกสารประกอบที่ประชาชนแนบมา */}
+            <CaseAttachments attachments={signedAttachments} storageConfigured={storageConfigured} />
+          </div>
+        </AdminCard>
+
+        <section
+          aria-label="การจัดการเรื่อง"
+          className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-2 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:grid-cols-1 xl:content-start"
+        >
+          <CaseStatusForm
             caseId={caseRow.id}
             currentStatus={caseRow.status}
-            currentPriority={caseRow.priority}
-            currentBudgetStatus={caseRow.budgetStatus}
-            currentBudgetAmount={caseRow.budgetAmount}
-            currentActionDetails={caseRow.actionDetails}
-            currentAssignedTo={caseRow.assignedTo}
-            currentDepartmentId={caseRow.departmentId}
+            hasAssignee={caseRow.assignedTo !== null}
+          />
+          <CaseDetailsForm
+            caseId={caseRow.id}
+            status={caseRow.status}
+            priority={caseRow.priority}
+            budgetStatus={caseRow.budgetStatus}
+            budgetAmount={caseRow.budgetAmount}
+            actionDetails={caseRow.actionDetails}
+            assignedTo={caseRow.assignedTo}
+            departmentId={caseRow.departmentId}
             officers={officerOptions}
             departments={deptRows}
-            canChangeDepartment={canChangeDepartment}
-            canChangeBudget={canChangeBudget}
-            canChangeBudgetAmount={canChangeBudgetAmount}
-            canChangeActionDetails={canChangeActionDetails}
-            resolutionPhotos={signedResolutionPhotos}
-            storageConfigured={storageConfigured}
+            canSupervise={canSupervise}
           />
         </section>
 
-        {/* ขวา: timeline */}
-        <section aria-label="ไทม์ไลน์">
-          <h2 className="mb-4 text-lg font-bold text-ink">ไทม์ไลน์</h2>
-          {timeline.length === 0 ? (
-            <p className="glass-panel rounded-xl px-4 py-8 text-center text-sm text-muted shadow-sm">
-              ยังไม่มีความคืบหน้า — เริ่มด้วยการเปลี่ยนสถานะหรือเพิ่มความคืบ
-            </p>
-          ) : (
-            <ol className="space-y-3">
-              {timeline.map((entry) => {
-                const actor = actorMap.get(entry.userId);
-                return (
-                  <li
-                    key={entry.id}
-                    className="glass-panel rounded-xl p-4 shadow-sm"
-                  >
-                    <div className="flex items-start justify-between gap-2 text-xs text-muted">
-                      <span>
-                        {actor?.fullName ?? 'ระบบ'} ·{' '}
-                        <span className="font-medium">{CASE_UPDATE_TYPE_LABELS_TH[entry.updateType]}</span>
-                      </span>
-                      <time dateTime={entry.createdAt.toISOString()}>
-                        {formatThaiDateTime(entry.createdAt)}
-                      </time>
-                    </div>
-                    <div className="mt-2 text-sm text-ink">
-                      {entry.updateType === 'status_change' && (
-                        <p>
-                          {entry.oldValue && STATUS_LABELS_TH[entry.oldValue as keyof typeof STATUS_LABELS_TH]
-                            ? STATUS_LABELS_TH[entry.oldValue as keyof typeof STATUS_LABELS_TH]
-                            : entry.oldValue}
-                          {' → '}
-                          {entry.newValue && STATUS_LABELS_TH[entry.newValue as keyof typeof STATUS_LABELS_TH]
-                            ? STATUS_LABELS_TH[entry.newValue as keyof typeof STATUS_LABELS_TH]
-                            : entry.newValue}
-                        </p>
-                      )}
-                      {entry.updateType === 'assignment' && (
-                        <p>
-                          มอบหมาย: {entry.oldValue} → {entry.newValue}
-                        </p>
-                      )}
-                      {entry.comment && (
-                        <p className="mt-1 whitespace-pre-wrap">{entry.comment}</p>
-                      )}
-                      {/* § ติดป้ายทั้งสองฝั่ง ไม่ใช่เฉพาะ "ภายใน"
-                          เดิมมีแต่ป้าย "ภายใน" ทำให้รายการที่เผยแพร่แล้วดูเหมือนรายการ
-                          ธรรมดาที่ไม่มีป้ายอะไร เจ้าหน้าที่จึงไล่ดูย้อนหลังไม่ออกว่า
-                          มีอันไหนที่เผยแพร่ไปโดยไม่ตั้งใจ ซึ่งเป็นความผิดพลาดที่แก้คืนไม่ได้ */}
-                      {entry.isPublic ? (
-                        <StatusPill tone="accent" className="mt-2">เผยแพร่แล้ว</StatusPill>
-                      ) : (
-                        <StatusPill tone="warning" className="mt-2">ภายใน</StatusPill>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+        <section aria-label="ความคืบหน้า" className="min-w-0 space-y-6">
+          <CaseProgressForm caseId={caseRow.id} />
+          <CaseTimeline entries={timeline} names={staffNames} />
+          <ResolutionPhotoManager
+            caseId={caseRow.id}
+            photos={signedResolutionPhotos}
+            storageConfigured={storageConfigured}
+          />
         </section>
       </div>
     </AdminShell>

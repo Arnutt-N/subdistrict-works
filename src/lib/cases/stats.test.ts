@@ -57,7 +57,7 @@ describe('monthOverMonthLabel · บอกสาเหตุที่งดเ�
   };
 
   it('ข้อมูลครบและเทียบได้ → label ปกติ', () => {
-    expect(monthOverMonthLabel(complete)).toBe('เทียบกับเดือนที่ผ่านมา');
+    expect(monthOverMonthLabel(complete)).toBe('เทียบ 30 วันก่อน');
   });
 
   it('ข้อมูลครบ 60 วันแต่เดือนก่อนไม่มีเรื่อง → ห้ามขึ้น "ข้อมูลไม่ครบ 0 วัน"', () => {

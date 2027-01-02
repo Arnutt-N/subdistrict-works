@@ -32,7 +32,8 @@ const RULES: Rule[] = [
   {
     name: 'ปุ่มกลับ',
     use: 'BackLink หรือ PageHeader back',
-    pattern: /\bArrowLeft\b/,
+    // (?!:) กันชื่อปุ่มลูกศรบนแป้นพิมพ์ เช่น { ArrowLeft: index - 1 } ซึ่งไม่ใช่ไอคอน
+    pattern: /\bArrowLeft\b(?!:)/,
     allow: [
       'chat/_components/chat-header.tsx', // กลับไปรายการสนทนาในหน้าเดียวกัน
       'chatbot/broadcast/new/broadcast-wizard-client.tsx', // ย้อนขั้นตอน
