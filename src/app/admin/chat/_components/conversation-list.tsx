@@ -197,7 +197,7 @@ export function ConversationList({
       <div className="flex h-full flex-col">
         <div className="flex-none space-y-2.5 px-3 pb-3 pt-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-ink">Live Chat</h2>
+            <h2 className="text-sm font-bold text-ink">การสนทนา</h2>
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -306,11 +306,11 @@ export function ConversationList({
 
         <div className="flex-none border-t border-border bg-surface-sunken px-3 py-2.5">
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-success">
+            <span className="inline-flex items-center gap-1.5 text-success-ink">
               <span className="h-1.5 w-1.5 rounded-pill bg-success" aria-hidden="true" />
               กำลังคุย {counts.active}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-warning">
+            <span className="inline-flex items-center gap-1.5 text-warning-ink">
               <span className="h-1.5 w-1.5 rounded-pill bg-warning" aria-hidden="true" />
               รอรับ {counts.waiting}
             </span>

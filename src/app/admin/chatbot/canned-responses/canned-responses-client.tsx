@@ -152,10 +152,7 @@ export function CannedResponsesClient() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="ข้อความสำเร็จรูป"
-        subtitle="จัดการชุดข้อความที่เจ้าหน้าที่เรียกใช้เร็วในแชทสดด้วยเครื่องหมาย /"
-      >
+      <PageHeader subtitle="ชุดข้อความที่เจ้าหน้าที่เรียกใช้เร็วในหน้าสนทนาสดด้วยเครื่องหมาย /">
         <Button size="sm" onClick={startCreate} className="gap-1.5">
           <Plus className="h-4 w-4" aria-hidden="true" />
           เพิ่มข้อความ
@@ -178,7 +175,7 @@ export function CannedResponsesClient() {
       ) : data === null && error ? (
         <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />
       ) : data === null ? (
-        <p role="status" className="py-10 text-center text-sm text-danger">โหลดข้อมูลไม่สำเร็จ</p>
+        <p role="status" className="py-10 text-center text-sm text-danger-ink">โหลดข้อมูลไม่สำเร็จ</p>
       ) : data.items.length === 0 ? (
         <EmptyState
           icon={Plus}
@@ -376,7 +373,7 @@ export function CannedResponsesClient() {
                       <span
                         className={`rounded-pill px-2 py-0.5 text-xs font-medium ${
                           (viewRow.isActive ?? true)
-                            ? 'bg-success/10 text-success'
+                            ? 'bg-success-soft text-success-ink'
                             : 'bg-surface-sunken text-muted'
                         }`}
                       >

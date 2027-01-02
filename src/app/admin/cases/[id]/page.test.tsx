@@ -183,6 +183,21 @@ describe('CaseDetailPage — batch user lookup & parallel queries (Tranche G)', 
   });
 });
 
+describe('CaseDetailPage — ข้อความที่เจ้าหน้าที่เห็น', () => {
+  it('แสดงเลขติดตามแทน id ภายใน และไทม์ไลน์ใช้ชื่อไทย', async () => {
+    const jsx = await CaseDetailPage({
+      params: Promise.resolve({ id: 'case-1' }),
+      searchParams: Promise.resolve({}),
+    });
+    render(jsx);
+
+    expect(screen.getByText('DEMO69-00001')).toBeInTheDocument();
+    expect(screen.queryByText('case-1')).not.toBeInTheDocument();
+    expect(screen.queryByText('status_change')).not.toBeInTheDocument();
+    expect(screen.getByText('เปลี่ยนสถานะ')).toBeInTheDocument();
+  });
+});
+
 describe('CaseDetailPage — citizen attachments view', () => {
   it('แสดงภาพถ่ายหลักฐานของเรื่องร้องเรียนเมื่อมี attachments', async () => {
     mockCaseRow = {

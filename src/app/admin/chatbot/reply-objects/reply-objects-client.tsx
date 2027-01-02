@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { replyObjectTypeLabel } from '@/lib/line/reply-object-validation';
 import { typeBadgeClass } from './reply-preview';
 import {
   EMPTY_REPLY_OBJECT_FORM,
@@ -38,7 +39,7 @@ export function ReplyObjectsClient() {
     const params = new URLSearchParams(window.location.search);
     const created = params.get('created');
     if (created) {
-      notify('success', `สร้าง ${created === '1' ? 'เทมเพลต' : created} เรียบร้อย`);
+      notify('success', `สร้าง ${created === '1' ? 'รูปแบบคำตอบ' : created} เรียบร้อย`);
       const url = new URL(window.location.href);
       url.searchParams.delete('created');
       const searchStr = url.searchParams.toString();
@@ -126,16 +127,16 @@ export function ReplyObjectsClient() {
   return (
     <div className="space-y-6">
       {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
           {feedback.msg}
         </div>
       )}
 
-      <PageHeader title="Reply Objects" subtitle="Manage reusable message templates">
+      <PageHeader subtitle="ข้อความที่สร้างไว้ให้บอทและเจ้าหน้าที่เรียกใช้ซ้ำ">
         <Link href="/admin/chatbot/reply-objects/new">
           <Button size="sm" className="gap-1.5">
             <Plus className="h-4 w-4" aria-hidden="true" />
-            New Template
+            สร้างรูปแบบคำตอบ
           </Button>
         </Link>
       </PageHeader>
@@ -153,12 +154,12 @@ export function ReplyObjectsClient() {
       ) : data === null && error ? (
         <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />
       ) : data === null ? (
-        <p role="status" className="py-10 text-center text-sm text-danger">โหลดข้อมูลไม่สำเร็จ</p>
+        <p role="status" className="py-10 text-center text-sm text-danger-ink">โหลดข้อมูลไม่สำเร็จ</p>
       ) : data.items.length === 0 ? (
         <EmptyState
           icon={Plus}
-          title="ยังไม่มี reply object"
-          description="สร้างเทมเพลตแรกเพื่อใช้ซ้ำใน FAQ และ intent responses"
+          title="ยังไม่มีรูปแบบคำตอบ"
+          description="สร้างรูปแบบแรกเพื่อใช้ซ้ำใน FAQ และหมวดเจตนา"
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -169,15 +170,15 @@ export function ReplyObjectsClient() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-mono text-sm font-bold text-accent-strong">$${item.objectId}</p>
+                  <p className="font-mono text-sm font-bold text-accent-strong">{item.objectId}</p>
                   <h3 className="mt-1 line-clamp-2 text-base font-bold text-ink" title={item.name ?? item.objectId}>
                     {item.name ?? item.objectId}
                   </h3>
                 </div>
                 <span
-                  className={`flex-none rounded-md px-2 py-0.5 text-xs font-bold uppercase ${typeBadgeClass(item.objectType)}`}
+                  className={`flex-none rounded-md px-2 py-0.5 text-xs font-bold ${typeBadgeClass(item.objectType)}`}
                 >
-                  {item.objectType}
+                  {replyObjectTypeLabel(item.objectType)}
                 </span>
               </div>
 
@@ -229,7 +230,7 @@ export function ReplyObjectsClient() {
                   disabled={pendingId !== null}
                   aria-busy={pendingId === item.id}
                   aria-label={`ลบ ${item.objectId}`}
-                  className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md text-danger hover:bg-danger-soft disabled:opacity-50"
+                  className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md text-danger-ink hover:bg-danger-soft disabled:opacity-50"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -242,14 +243,14 @@ export function ReplyObjectsClient() {
       <Dialog open={editing !== null} onOpenChange={(o) => (!o ? setEditing(null) : undefined)}>
         <DialogContent className="sm:max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Edit Object</DialogTitle>
+            <DialogTitle>แก้ไขรูปแบบคำตอบ</DialogTitle>
           </DialogHeader>
           {editInitial && (
             <ReplyObjectForm
               key={editing?.objectId}
               initial={editInitial}
               lockObjectId
-              submitLabel="Save Modifications"
+              submitLabel="บันทึก"
               onSave={handleEditSave}
               onCancel={() => setEditing(null)}
             />
@@ -268,12 +269,12 @@ export function ReplyObjectsClient() {
                   label: 'รหัส',
                   value: (
                     <span className="font-mono font-semibold text-accent-strong">
-                      $${viewObj.objectId}
+                      {viewObj.objectId}
                     </span>
                   ),
                 },
                 { label: 'ชื่อ', value: viewObj.name ?? viewObj.objectId },
-                { label: 'ประเภท', value: <span className="uppercase">{viewObj.objectType}</span> },
+                { label: 'ประเภท', value: replyObjectTypeLabel(viewObj.objectType) },
                 { label: 'หมวดหมู่', value: viewObj.category || '-' },
               ]
             : []

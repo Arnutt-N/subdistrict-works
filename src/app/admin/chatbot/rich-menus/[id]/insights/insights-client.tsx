@@ -75,10 +75,10 @@ function ImpressionsChart({
       </svg>
       <div className="mt-2 flex gap-4 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 bg-accent-strong" /> Impressions
+          <span className="h-0.5 w-4 bg-accent-strong" /> จำนวนครั้งที่เห็น
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 bg-success" /> Unique Users
+          <span className="h-0.5 w-4 bg-success" /> จำนวนคน
         </span>
       </div>
     </div>
@@ -146,7 +146,7 @@ export function RichMenuInsightsClient({ menuId }: { menuId: string }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="สถิติ Rich Menu" subtitle="ข้อมูลการใช้งานจาก LINE Insight API">
+      <PageHeader subtitle="ข้อมูลการใช้งานจาก LINE">
         <div className="flex flex-wrap items-center gap-1.5">
           {PRESETS.map((p) => (
             <button
@@ -178,7 +178,7 @@ export function RichMenuInsightsClient({ menuId }: { menuId: string }) {
           <AlertTriangle className="mt-0.5 h-5 w-5 flex-none text-warning-ink" />
           <div>
             <p className="text-sm font-medium text-warning-ink">ข้อมูลไม่เพียงพอ</p>
-            <p className="mt-0.5 text-xs text-warning-ink/80">
+            <p className="mt-0.5 text-xs text-warning-ink">
               LINE จะแสดงสถิติเมื่อเมนูมีข้อมูลสะสมรายวันแล้ว และมีผู้ใช้งานอย่างน้อย 20 คนในช่วงเวลาที่เลือก
             </p>
           </div>
@@ -186,7 +186,7 @@ export function RichMenuInsightsClient({ menuId }: { menuId: string }) {
       )}
 
       {error && (
-        <p role="alert" className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
           {error}
         </p>
       )}
@@ -197,24 +197,24 @@ export function RichMenuInsightsClient({ menuId }: { menuId: string }) {
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <KpiCard
-              label="Impressions"
+              label="จำนวนครั้งที่เห็น"
               value={summary?.impression?.count.toLocaleString('th-TH') ?? '-'}
               icon={<Eye className="h-4 w-4" />}
             />
             <KpiCard
-              label="Unique Viewers"
+              label="จำนวนคนที่เห็น"
               value={summary?.impression?.unique_users.toLocaleString('th-TH') ?? '-'}
               icon={<BarChart3 className="h-4 w-4" />}
             />
             <KpiCard
-              label="Total Clicks"
+              label="จำนวนครั้งที่กด"
               value={totalClicks.toLocaleString('th-TH')}
               icon={<MousePointerClick className="h-4 w-4" />}
             />
           </div>
 
           <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-            <h3 className="mb-4 text-sm font-semibold text-ink">Impressions รายวัน</h3>
+            <h3 className="mb-4 text-sm font-semibold text-ink">จำนวนครั้งที่เห็นรายวัน</h3>
             <ImpressionsChart points={points} />
           </div>
 
@@ -235,7 +235,7 @@ export function RichMenuInsightsClient({ menuId }: { menuId: string }) {
                       {c.count.toLocaleString('th-TH')}
                     </span>
                     <span className="w-20 flex-none text-right text-xs text-muted">
-                      {c.unique_users.toLocaleString('th-TH')} users
+                      {c.unique_users.toLocaleString('th-TH')} คน
                     </span>
                   </li>
                 ))}

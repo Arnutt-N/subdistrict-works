@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn';
 const intentClass = {
   neutral:
     'text-muted hover:bg-accent-sunken hover:text-accent-strong focus-visible:outline-accent-strong',
-  danger: 'text-danger hover:bg-danger/10 focus-visible:outline-danger',
+  danger: 'text-danger-ink hover:bg-danger/10 focus-visible:outline-danger',
 } as const;
 
 export type IconButtonIntent = keyof typeof intentClass;

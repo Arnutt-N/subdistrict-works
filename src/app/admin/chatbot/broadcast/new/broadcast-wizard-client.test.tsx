@@ -48,7 +48,7 @@ describe('BroadcastWizardClient ตัวช่วยสร้าง 4 ขั้
     await user.click(screen.getByRole('button', { name: /รูปภาพ/ }));
     await user.click(screen.getByRole('button', { name: /ถัดไป/ }));
 
-    expect(screen.getByLabelText('URL รูปภาพ (https)')).toBeInTheDocument();
+    expect(screen.getByLabelText('ที่อยู่รูปภาพ (https://)')).toBeInTheDocument();
   });
 
   it('ขั้นเขียนข้อความมีช่องชื่อแคมเปญ + ตัวนับ 5000', async () => {
@@ -112,7 +112,7 @@ describe('BroadcastWizardClient ตัวช่วยสร้าง 4 ขั้
 
     await user.click(screen.getByRole('button', { name: /รูปภาพ/ }));
     await user.click(screen.getByRole('button', { name: /ถัดไป/ }));
-    await user.type(screen.getByLabelText('URL รูปภาพ (https)'), 'https://example.com/a.jpg');
+    await user.type(screen.getByLabelText('ที่อยู่รูปภาพ (https://)'), 'https://example.com/a.jpg');
     await user.click(screen.getByRole('button', { name: /ถัดไป/ }));
     await user.click(screen.getByRole('button', { name: /ถัดไป/ }));
     await user.click(screen.getByRole('button', { name: 'บันทึกแบบร่าง' }));
@@ -170,12 +170,12 @@ describe('BroadcastWizardClient ตัวช่วยสร้าง 4 ขั้
     const user = userEvent.setup();
     render(<BroadcastWizardClient />);
 
-    await user.click(screen.getByRole('button', { name: /Flex Message/ }));
+    await user.click(screen.getByRole('button', { name: /ข้อความ Flex/ }));
     await user.click(screen.getByRole('button', { name: /ถัดไป/ }));
     await user.click(screen.getByRole('button', { name: /ถัดไป/ }));
 
-    expect(await screen.findByText('กรุณากรอกข้อความสำรอง (altText)')).toBeInTheDocument();
-    expect(screen.getByLabelText('Flex JSON')).toBeInTheDocument();
+    expect(await screen.findByText('กรุณากรอกข้อความสำรอง')).toBeInTheDocument();
+    expect(screen.getByLabelText('โค้ด Flex (JSON)')).toBeInTheDocument();
   });
 
   it('schedule แปลงเป็น ISO มี offset', async () => {

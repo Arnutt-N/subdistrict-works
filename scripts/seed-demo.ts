@@ -180,7 +180,7 @@ async function seedChatbot(tx: Tx, now: Date, people: People): Promise<number> {
   await tx.insert(chatBroadcasts).values(DEMO_BROADCASTS.map((b) => {
     const at = new Date(now.getTime() - b.daysAgo * 24 * HOUR);
     return {
-      id: generateId(), createdAt: at, updatedAt: at, title: b.title, content: { type: 'text', text: b.text },
+      id: generateId(), createdAt: at, updatedAt: at, title: b.title, content: [{ type: 'text', text: b.text }],
       status: b.status, sentAt: b.status === 'sent' ? at : null, totalRecipients: b.recipients,
       successCount: b.recipients - b.failed, failedCount: b.failed, createdBy,
     };

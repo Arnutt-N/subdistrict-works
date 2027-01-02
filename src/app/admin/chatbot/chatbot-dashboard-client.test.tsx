@@ -55,7 +55,7 @@ beforeEach(() => {
 });
 
 describe('ChatbotDashboardClient overview', () => {
-  it('แสดง 3 KPI: Reply Objects / Intent Categories / Active Responses', async () => {
+  it('แสดง 3 KPI: รูปแบบคำตอบ / หมวดเจตนา / คำตอบที่เปิดใช้', async () => {
     mockReplyObjects.mockResolvedValue({
       ok: true,
       data: { items: [replyObject(), replyObject({ id: 'o2', objectId: 'flex_bye' })] },
@@ -72,9 +72,9 @@ describe('ChatbotDashboardClient overview', () => {
     });
     render(<ChatbotDashboardClient />);
 
-    expect(await screen.findByText('Reply Objects')).toBeInTheDocument();
-    expect(screen.getByText('Intent Categories')).toBeInTheDocument();
-    expect(screen.getByText('Active Responses')).toBeInTheDocument();
+    expect(await screen.findByText('รูปแบบคำตอบ')).toBeInTheDocument();
+    expect(screen.getByText('หมวดเจตนา')).toBeInTheDocument();
+    expect(screen.getByText('คำตอบที่เปิดใช้')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
     expect(screen.getByText('2 หมวดที่เปิดใช้')).toBeInTheDocument();
     expect(screen.getByText('คำตอบในหมวดที่เปิดใช้')).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('ChatbotDashboardClient overview', () => {
     expect(await screen.findByText('Template 0')).toBeInTheDocument();
     expect(screen.getByText('Template 4')).toBeInTheDocument();
     expect(screen.queryByText('Template 5')).not.toBeInTheDocument();
-    expect(screen.getByText('$flex_0')).toBeInTheDocument();
+    expect(screen.getByText('flex_0')).toBeInTheDocument();
   });
 
   it('Active Intents แสดงจำนวน keyword/response และเหตุผลไม่พร้อม', async () => {
@@ -104,8 +104,8 @@ describe('ChatbotDashboardClient overview', () => {
     });
     render(<ChatbotDashboardClient />);
 
-    expect(await screen.findByText('1 keywords · 1 responses')).toBeInTheDocument();
-    expect(screen.getByLabelText('ยังไม่มี keyword')).toBeInTheDocument();
+    expect(await screen.findByText('1 คำสำคัญ · 1 คำตอบ')).toBeInTheDocument();
+    expect(screen.getByLabelText('ยังไม่มีคำสำคัญ')).toBeInTheDocument();
   });
 
   it('ไม่มีข้อมูลแสดงลิงก์สร้างทั้งสองฝั่ง', async () => {

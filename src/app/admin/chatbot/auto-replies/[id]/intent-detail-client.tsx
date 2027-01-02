@@ -57,15 +57,15 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
     if (!item || mutating) return;
     // § server min(1) — ลบตัวสุดท้ายฝั่ง client ก่อนยิง ไม่ให้ 400 แล้วงง
     if (item.keywords.length <= 1) {
-      notify('error', 'ต้องเหลือ keyword อย่างน้อย 1 คำ');
+      notify('error', 'ต้องเหลือคำสำคัญอย่างน้อย 1 คำ');
       return;
     }
     setMutating(true);
     try {
       // § FORM-06: ใช้ useConfirm แทน window.confirm
       const ok = await confirm({
-        title: 'ลบ keyword',
-        description: 'ลบ keyword นี้ใช่หรือไม่?',
+        title: 'ลบคำสำคัญ',
+        description: 'ลบคำสำคัญนี้ใช่หรือไม่?',
         confirmText: 'ลบ',
         danger: true,
       });
@@ -150,7 +150,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
     if (!item || mutating) return;
     const kw = newKeyword.trim();
     if (!kw) {
-      notify('error', 'กรุณากรอก keyword');
+      notify('error', 'กรุณากรอกคำสำคัญ');
       return;
     }
     setMutating(true);
@@ -176,7 +176,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
     if (!item || mutating) return;
     const value = newResponseText.trim();
     if (!value) {
-      notify('error', newReplyType === 'text' ? 'กรุณากรอกข้อความคำตอบ' : 'กรุณากรอก reply object id');
+      notify('error', newReplyType === 'text' ? 'กรุณากรอกข้อความคำตอบ' : 'กรุณากรอกรหัสรูปแบบคำตอบ');
       return;
     }
     setMutating(true);
@@ -217,7 +217,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
   return (
     <div className="space-y-4">
       {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
           {feedback.msg}
         </div>
       )}
@@ -237,7 +237,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
               aria-pressed={item.isActive}
               className="min-h-touch rounded-full px-3 text-xs font-semibold hover:bg-accent/10"
             >
-              <span className={`inline-block rounded-full px-2 py-0.5 ${item.isActive ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+              <span className={`inline-block rounded-full px-2 py-0.5 ${item.isActive ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
                 {ready && item.isActive ? 'พร้อม' : `ไม่พร้อม (${reason})`}
               </span>
             </button>
@@ -291,7 +291,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
           onClick={() => setActiveTab('keywords')}
           className={`min-h-touch whitespace-nowrap rounded-md px-4 text-sm font-semibold leading-snug ${activeTab === 'keywords' ? 'bg-accent-strong text-on-accent' : 'border border-border text-muted'}`}
         >
-          Keywords ({item.keywords.length})
+          คำสำคัญ ({item.keywords.length})
         </button>
         <button
           type="button"
@@ -306,9 +306,9 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
 
       {activeTab === 'keywords' ? (
         <AdminCard>
-          <AdminCardTitle icon={<Key className="h-4 w-4" />}>Keywords</AdminCardTitle>
+          <AdminCardTitle icon={<Key className="h-4 w-4" />}>คำสำคัญ</AdminCardTitle>
           {item.keywords.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted">ยังไม่มี keyword — เพิ่มด้านล่าง</p>
+            <p className="py-6 text-center text-sm text-muted">ยังไม่มีคำสำคัญ — เพิ่มด้านล่าง</p>
           ) : (
             <ul className="space-y-2">
               {item.keywords.map((kw) => (
@@ -321,7 +321,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
                     intent="danger"
                     disabled={mutating}
                     onClick={() => handleDeleteKeyword(kw.id)}
-                    aria-label={`ลบ keyword ${kw.keyword}`}
+                    aria-label={`ลบคำสำคัญ ${kw.keyword}`}
                   >
                     <Trash2 className="h-4 w-4" />
                   </IconButton>
@@ -331,10 +331,10 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
           )}
           <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-border/50 pt-3">
             <div className="min-w-40 flex-1">
-              <label htmlFor="add-keyword" className="text-xs text-muted">keyword ใหม่</label>
+              <label htmlFor="add-keyword" className="text-xs text-muted">คำสำคัญใหม่</label>
               <Input
                 id="add-keyword"
-                aria-label="keyword ใหม่"
+                aria-label="คำสำคัญใหม่"
                 value={newKeyword}
                 onChange={(e) => setNewKeyword(e.target.value)}
                 placeholder="เช่น กี่โมง"
@@ -344,7 +344,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
               <label htmlFor="add-match" className="text-xs text-muted">วิธีจับคู่</label>
               <SelectField
                 id="add-match"
-                ariaLabel="วิธีจับคู่ keyword"
+                ariaLabel="วิธีจับคู่คำสำคัญ"
                 value={newMatchType}
                 onValueChange={(next) => setNewMatchType(next as IntentMatchType)}
                 options={(Object.keys(MATCH_LABELS) as IntentMatchType[]).map((key) => ({
@@ -396,7 +396,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
                 aria-label="คำตอบใหม่"
                 value={newResponseText}
                 onChange={(e) => setNewResponseText(e.target.value)}
-                placeholder={newReplyType === 'text' ? 'ข้อความตอบกลับ' : 'reply object id เช่น rpl_xxx'}
+                placeholder={newReplyType === 'text' ? 'ข้อความตอบกลับ' : 'รหัสรูปแบบคำตอบ เช่น rpl_xxx'}
               />
             </div>
             <div>
@@ -408,7 +408,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
                 onValueChange={(next) => setNewReplyType(next as 'text' | 'reply_object')}
                 options={[
                   { value: 'text', label: 'ข้อความ' },
-                  { value: 'reply_object', label: 'reply object' },
+                  { value: 'reply_object', label: 'รูปแบบคำตอบ' },
                 ]}
                 className="w-44"
               />
@@ -425,7 +425,7 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
           <Plus className="h-4 w-4" /> จัดการจากหน้ารายการ
         </Button>
         <span className="inline-flex min-h-touch items-center gap-1 text-xs text-muted">
-          <Pencil className="h-3.5 w-3.5" /> แก้ไข keyword/คำตอบแบบเต็มที่ปุ่มแก้ไขในตารางรายการ
+          <Pencil className="h-3.5 w-3.5" /> แก้ไขคำสำคัญและคำตอบทั้งชุดได้ที่ปุ่มแก้ไขในหน้ารายการ
         </span>
       </div>
       {confirmDialog}

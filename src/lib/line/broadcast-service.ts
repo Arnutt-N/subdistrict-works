@@ -6,6 +6,7 @@ import { chatBroadcasts, chatBroadcastBatches, chatBroadcastFailedRecipients, li
 import { generateId } from '@/lib/id';
 import { broadcastMessage, getFollowerIds, multicast, LineApiError } from './client';
 import { LineCircuitOpenError } from './circuit-breaker';
+import { normalizeBroadcastContent } from './broadcast-content-schema';
 import { parseBroadcastTarget, type BroadcastTarget } from './broadcast-target';
 import { decryptLineId } from './identity';
 import type { LineOutgoingMessage } from './types';
@@ -179,10 +180,10 @@ export async function sendBroadcast(broadcastId: string): Promise<SendBroadcastO
       .where(and(eq(chatBroadcasts.id, broadcastId), eq(chatBroadcasts.status, 'draft')))
       .returning({ id: chatBroadcasts.id, content: chatBroadcasts.content, target: chatBroadcasts.target });
     if (!draft) return { kind: 'skipped-not-claimable' };
-    return deliverAndRecord(db, draft.id, draft.content as LineOutgoingMessage[], parseBroadcastTarget(draft.target), owner);
+    return deliverAndRecord(db, draft.id, normalizeBroadcastContent(draft.content) as LineOutgoingMessage[], parseBroadcastTarget(draft.target), owner);
   }
 
-  return deliverAndRecord(db, row.id, row.content as LineOutgoingMessage[], parseBroadcastTarget(row.target), owner);
+  return deliverAndRecord(db, row.id, normalizeBroadcastContent(row.content) as LineOutgoingMessage[], parseBroadcastTarget(row.target), owner);
 }
 
 async function deliverAndRecord(
@@ -194,7 +195,7 @@ async function deliverAndRecord(
 ): Promise<SendBroadcastOutcome> {
   // § stored target เพี้ยน = อย่าส่งต่อ (มิเช่นนั้น fallback 'all' จะขยายผู้รับทั้งระบบ)
   if (target === null) {
-    const outcome = await markFailed(db, id, 'เป้าหมาย broadcast ไม่ถูกต้อง', { total: 0, success: 0, failed: 0 }, owner);
+    const outcome = await markFailed(db, id, 'กลุ่มผู้รับประกาศไม่ถูกต้อง', { total: 0, success: 0, failed: 0 }, owner);
     return outcome.kind === 'skipped-not-claimable' ? outcome : { kind: 'skipped-invalid-target' };
   }
   const prepared = await writeAsOwner(db, id, owner, (tx) => prepareBatches(tx, id, target));

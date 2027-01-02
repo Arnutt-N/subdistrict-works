@@ -87,10 +87,10 @@ describe('SettingsClient initial error', () => {
     render(<SettingsClient />);
 
     vi.mocked(adminApi.refreshApiConnection).mockResolvedValueOnce({ ok: false, error: 'ตรวจไม่สำเร็จ', status: 500 });
-    fireEvent.click(await screen.findByRole('button', { name: 'ตรวจ s3' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'ตรวจ: ที่เก็บไฟล์ (S3)' }));
     expect(adminApi.refreshApiConnection).toHaveBeenCalledWith('s3');
     await screen.findByText('ตรวจไม่สำเร็จ');
-    const v2Checkbox = (await screen.findByLabelText('ใช้ intent matching (bot_engine_v2)')) as HTMLInputElement;
+    const v2Checkbox = (await screen.findByLabelText('ให้บอทตอบตามหมวดเจตนา')) as HTMLInputElement;
     expect(v2Checkbox.checked).toBe(false);
     fireEvent.click(v2Checkbox);
     expect(v2Checkbox.checked).toBe(true);

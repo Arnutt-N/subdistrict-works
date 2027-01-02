@@ -18,7 +18,7 @@ export default async function BroadcastNewPage() {
           href="/admin/chatbot/broadcast"
           className="text-sm font-semibold text-accent-strong hover:underline"
         >
-          ← กลับประวัติ Broadcast
+          ← กลับไปรายการ
         </Link>
       </div>
       <BroadcastWizardClient />

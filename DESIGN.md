@@ -20,7 +20,7 @@ colors:
   success-soft: "oklch(94% 0.04 160)"
   warning: "oklch(82% 0.14 80)"
   warning-soft: "oklch(95% 0.05 80)"
-  danger: "oklch(60% 0.22 25)"
+  danger: "oklch(57% 0.21 25)"
   danger-soft: "oklch(95% 0.05 25)"
   info: "oklch(42% 0.155 24)"
   dark:
@@ -192,7 +192,7 @@ dark mode กลับทิศ: `accent` = `oklch(70% 0.14 24)`, `accent-strong
 **Semantic:**
 - Success = emerald `oklch(55% 0.13 160)` — คงเขียวไว้ ตอนนี้แยกจาก accent ได้แล้ว
 - Warning = amber gold
-- Danger = `oklch(60% 0.22 25)` red-orange
+- Danger = `oklch(57% 0.21 25)` red-orange
 - **ไม่มี Info** — เคยมีค่าเท่ากับ accent เป๊ะในธีม light (บั๊กแบบเดียวกับที่ accent เคยชนกับ success) และไม่มีที่ไหนใช้ ถ้าต้องการ info alert แยกจากปุ่ม primary ให้ออกแบบค่าใหม่โดยตั้งใจ
 
 **สีเต็ม vs สีข้อความ:** `--color-*` เป็น "สีเต็ม" สำหรับพื้น/ไอคอนบนพื้นเข้ม ส่วนบนพื้น `*-soft` **ต้องใช้ `*-ink` เท่านั้น** — สีเต็มบนพื้น soft ให้ 1.5–3.6:1 ซึ่งอ่านไม่ออก (เป็นบั๊กที่เกิดซ้ำมาแล้ว 3 รอบ)

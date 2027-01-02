@@ -16,7 +16,7 @@ export default async function IntentDetailPage({
   const { id } = await params;
 
   return (
-    <AdminShell user={staffUser} active="auto-replies" title="รายละเอียดหมวด">
+    <AdminShell user={staffUser} active="auto-replies" title="รายละเอียดหมวดเจตนา">
       <IntentDetailClient intentId={id} />
     </AdminShell>
   );

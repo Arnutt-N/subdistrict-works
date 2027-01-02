@@ -22,6 +22,8 @@ vi.mock('@/components/admin/case-filter-bar', () => ({
   CaseFilterBar: () => <div data-testid="filter-bar" />,
 }));
 
+let mockCaseRows: Record<string, unknown>[] = [];
+
 vi.mock('@/lib/db', async () => {
   return {
     getDb: vi.fn(async () => ({
@@ -32,7 +34,7 @@ vi.mock('@/lib/db', async () => {
             where: () => builder,
             orderBy: () => builder,
             limit: () => builder,
-            offset: () => Promise.resolve([]),
+            offset: () => Promise.resolve(mockCaseRows),
             then: (onFulfilled: (v: unknown) => unknown) =>
               Promise.resolve([{ c: 0, count: 0, avg: null }]).then(onFulfilled),
           };
@@ -46,9 +48,33 @@ vi.mock('@/lib/db', async () => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mockCaseRows = [];
 });
 
 describe('CaseManagementPage (admin/reports)', () => {
+  it('รายการแสดงเลขติดตามเดียวกับที่ประชาชนถือ ไม่ใช่ id ภายใน', async () => {
+    const row = {
+      title: 'ถนนชำรุด',
+      location: 'หมู่ 1',
+      status: 'received',
+      priority: 'normal',
+      createdAt: new Date('2026-10-29T08:00:00Z'),
+      dueDate: null,
+      categoryName: 'ถนน',
+      assigneeName: null,
+    };
+    mockCaseRows = [
+      { ...row, id: '0190-internal', trackingCode: 'DEMO-691103001' },
+      { ...row, id: 'legacy-no-code', trackingCode: null },
+    ];
+
+    render(await CaseManagementPage({ searchParams: Promise.resolve({}) }));
+
+    expect(screen.getByText('DEMO-691103001')).toBeInTheDocument();
+    expect(screen.queryByText('0190-internal')).not.toBeInTheDocument();
+    expect(screen.getByText('legacy-no-code')).toBeInTheDocument();
+  });
+
   it('เมื่อ searchParams มี overdue=1 แสดง Active Filter Pill เกินกำหนดเวลา SLA', async () => {
     const page = await CaseManagementPage({
       searchParams: Promise.resolve({ overdue: '1' }),
@@ -56,7 +82,7 @@ describe('CaseManagementPage (admin/reports)', () => {
 
     render(page);
 
-    expect(screen.getByText(/กำลังกรอง: เรื่องที่เกินกำหนดเวลา \(SLA Breach\)/)).toBeInTheDocument();
+    expect(screen.getByText(/กำลังกรอง: เรื่องที่เลยกำหนดเวลา \(SLA\)/)).toBeInTheDocument();
     const clearLinks = screen.getAllByRole('link', { name: /ล้างตัวกรอง/ });
     expect(clearLinks.length).toBeGreaterThanOrEqual(1);
     expect(clearLinks[0]).toHaveAttribute('href', '/admin/reports');

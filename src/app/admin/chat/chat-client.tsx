@@ -184,7 +184,7 @@ export function ChatClient({ adminUserId }: { adminUserId: string }) {
           <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void loadConversations()} variant="inline" />
         ) : (
           feedback?.type === 'error' && (
-            <p role="status" className="px-3 py-2 text-sm text-danger">{feedback.msg}</p>
+            <p role="status" className="px-3 py-2 text-sm text-danger-ink">{feedback.msg}</p>
           )
         )}
         <ConversationList

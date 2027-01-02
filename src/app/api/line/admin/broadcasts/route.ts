@@ -9,7 +9,7 @@ import { ADMIN_ROLES } from '@/lib/auth/roles';
 import { logAudit, AUDIT_ACTIONS } from '@/lib/audit';
 import { broadcastTargetSchema } from '@/lib/line/broadcast-target';
 import { BROADCAST_TITLE_MAX } from '@/lib/contracts';
-import { broadcastContentSchema as contentSchema } from '@/lib/line/broadcast-content-schema';
+import { broadcastContentSchema as contentSchema, normalizeBroadcastContent } from '@/lib/line/broadcast-content-schema';
 import { z } from 'zod';
 import { parseThaiDateEnd, parseThaiDateStart } from '@/lib/thai-date';
 
@@ -115,7 +115,11 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({
-    items: rows.map((row) => ({ ...row, failedRecipients: failedById.get(row.id) ?? 0 })),
+    items: rows.map((row) => ({
+      ...row,
+      content: normalizeBroadcastContent(row.content),
+      failedRecipients: failedById.get(row.id) ?? 0,
+    })),
     total,
     page,
     pageSize,

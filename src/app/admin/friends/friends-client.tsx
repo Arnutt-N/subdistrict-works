@@ -35,8 +35,8 @@ function formatThaiDate(iso: string | null): string {
 
 function chatModeLabel(mode: string | null): string {
   if (mode === null) return '-';
-  if (mode === 'human_active' || mode === 'waiting_handoff') return 'HUMAN';
-  return 'BOT';
+  if (mode === 'human_active' || mode === 'waiting_handoff') return 'เจ้าหน้าที่';
+  return 'บอท';
 }
 
 function initialOf(name: string | null): string {
@@ -99,7 +99,7 @@ export function FriendsClient() {
   async function handleAssign() {
     if (!assignTarget) return;
     if (!selectedMenu) {
-      notify('error', 'กรุณาเลือก Rich Menu');
+      notify('error', 'กรุณาเลือกริชเมนู');
       return;
     }
     setAssignSaving(true);
@@ -119,7 +119,7 @@ export function FriendsClient() {
     // § FORM-06: ใช้ useConfirm แทน window.confirm
     const ok = await confirm({
       title: 'ปลดริชเมนูเฉพาะบุคคล',
-      description: `ปลดริชเมนูเฉพาะบุคคลของ "${assignTarget.displayName ?? 'เพื่อนคนนี้'}" ใช่หรือไม่? จะกลับไปใช้เมนูเริ่มต้น`,
+      description: `ปลดริชเมนูเฉพาะบุคคลของ "${assignTarget.displayName ?? 'เพื่อนคนนี้'}" ใช่หรือไม่? จะกลับไปใช้เมนูหลัก`,
       confirmText: 'ปลดริชเมนู',
     });
     if (!ok) return;
@@ -130,7 +130,7 @@ export function FriendsClient() {
       notify('error', res.error);
       return;
     }
-    notify('success', 'ปลดริชเมนูเฉพาะบุคคลแล้ว — จะใช้เมนู default แทน');
+    notify('success', 'ปลดริชเมนูเฉพาะบุคคลแล้ว — จะใช้เมนูหลักแทน');
     closeAssign();
     await reload();
   }
@@ -155,7 +155,7 @@ export function FriendsClient() {
 
   async function handleBulkAssign() {
     if (selected.size === 0 || !bulkMenu) {
-      notify('error', 'กรุณาเลือกเพื่อนและ Rich Menu');
+      notify('error', 'กรุณาเลือกเพื่อนและริชเมนู');
       return;
     }
     // § FORM-06: ใช้ useConfirm แทน window.confirm
@@ -197,13 +197,13 @@ export function FriendsClient() {
       {feedback && (
         <div
           role="status"
-          className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}
+          className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}
         >
           {feedback.msg}
         </div>
       )}
 
-      <PageHeader title="ประวัติเพื่อน" subtitle="ประวัติการเพิ่มเพื่อนและการเปลี่ยนแปลง">
+      <PageHeader subtitle="ผู้ที่เพิ่ม LINE OA เป็นเพื่อนและริชเมนูของแต่ละคน">
         <Link
           href="/admin/friends/history"
           className="inline-flex min-h-touch items-center justify-center gap-1 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-ink hover:bg-accent-sunken"
@@ -224,7 +224,7 @@ export function FriendsClient() {
                 setQ(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search users..."
+              placeholder="ค้นหาชื่อ..."
             />
           </div>
           <SelectField
@@ -235,7 +235,7 @@ export function FriendsClient() {
               setPage(1);
             }}
             options={[
-              { value: 'all', label: 'All Status' },
+              { value: 'all', label: 'ทุกสถานะ' },
               { value: 'following', label: 'ติดตามอยู่' },
               { value: 'unfollowed', label: 'เลิกติดตาม' },
             ]}
@@ -257,7 +257,7 @@ export function FriendsClient() {
               <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm">
                 <span className="font-medium text-ink">เลือก {selected.size} คน</span>
                 <Button variant="outline" size="sm" onClick={() => setBulkOpen(true)} className="gap-1">
-                  <LayoutGrid className="h-3.5 w-3.5" /> กำหนด Rich Menu
+                  <LayoutGrid className="h-3.5 w-3.5" /> กำหนดริชเมนู
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
                   ล้างการเลือก
@@ -277,13 +277,12 @@ export function FriendsClient() {
                         className="h-4 w-4"
                       />
                     </th>
-                    <th scope="col" className="px-3 py-2 font-medium">User</th>
-                    <th scope="col" className="w-20 px-3 py-2 font-medium">Rich Menu</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Status</th>
-                    {/* § w-16 ให้ "Chat Mode" ตัดสองบรรทัด — ห้ามใช้ <br> (getByText หาไม่เจอ) */}
-                    <th scope="col" className="w-16 px-3 py-2 font-medium">Chat Mode</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Since</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Last Active</th>
+                    <th scope="col" className="px-3 py-2 font-medium">ชื่อ</th>
+                    <th scope="col" className="w-20 px-3 py-2 font-medium">ริชเมนู</th>
+                    <th scope="col" className="px-3 py-2 font-medium">สถานะ</th>
+                    <th scope="col" className="whitespace-nowrap px-3 py-2 font-medium">ผู้ตอบ</th>
+                    <th scope="col" className="px-3 py-2 font-medium">ติดตามเมื่อ</th>
+                    <th scope="col" className="px-3 py-2 font-medium">ใช้งานล่าสุด</th>
                     <th scope="col" className="px-3 py-2 font-medium">
                       <span className="sr-only">จัดการ</span>
                     </th>
@@ -332,7 +331,7 @@ export function FriendsClient() {
                                 กลับมา {friend.refollowCount} ครั้ง
                               </span>
                             )}
-                            <p className="font-mono text-xs text-muted" title="ID แบบปกปิด — ไม่ใช่ LINE id จริง">
+                            <p className="font-mono text-xs text-muted" title="รหัสแบบปกปิด — ไม่ใช่รหัส LINE จริง">
                               {friend.maskedId ?? '—'}
                             </p>
                           </div>
@@ -343,9 +342,9 @@ export function FriendsClient() {
                       </td>
                       <td className="px-3 py-2.5">
                         <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${friend.followState === 'following' ? 'bg-success/10 text-success' : 'bg-muted/10 text-muted'}`}
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${friend.followState === 'following' ? 'bg-success-soft text-success-ink' : 'bg-surface-sunken text-muted'}`}
                         >
-                          {friend.followState === 'following' ? 'ACTIVE' : 'UNFOLLOWED'}
+                          {friend.followState === 'following' ? 'ติดตามอยู่' : 'เลิกติดตาม'}
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-xs font-medium tabular-nums text-muted">
@@ -366,7 +365,7 @@ export function FriendsClient() {
                           onClick={() => openAssign(friend)}
                           className="min-h-touch gap-1 text-xs"
                         >
-                          <LayoutGrid className="h-3.5 w-3.5" /> Rich Menu
+                          <LayoutGrid className="h-3.5 w-3.5" /> ริชเมนู
                         </Button>
                       </td>
                     </tr>
@@ -410,15 +409,15 @@ export function FriendsClient() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <p className="text-sm text-muted">
-              ปัจจุบัน: {assignTarget?.richMenuName ?? 'ใช้เมนู default'}
+              ปัจจุบัน: {assignTarget?.richMenuName ?? 'เมนูหลัก'}
             </p>
             <div>
-              <Label htmlFor="friend-rich-menu">เลือก Rich Menu</Label>
+              <Label htmlFor="friend-rich-menu">เลือกริชเมนู</Label>
               {menusLoading ? (
                 <p className="py-2 text-sm text-muted">กำลังโหลดรายการเมนู...</p>
               ) : menusError ? (
                 <div className="space-y-2 py-2">
-                  <p className="text-sm text-danger">โหลดรายการเมนูไม่สำเร็จ: {menusError}</p>
+                  <p className="text-sm text-danger-ink">โหลดรายการเมนูไม่สำเร็จ: {menusError}</p>
                   <Button
                     variant="outline"
                     onClick={() => assignTarget && openAssign(assignTarget)}
@@ -438,7 +437,7 @@ export function FriendsClient() {
                       const usable = isUsableMenu(m);
                       return {
                         value: m.id,
-                        label: `${m.name}${usable ? '' : ' (ใช้ไม่ได้ — ยังไม่ sync หรือปิดใช้งาน)'}`,
+                        label: `${m.name}${usable ? '' : ' (ใช้ไม่ได้ — ยังไม่ซิงค์หรือปิดใช้งาน)'}`,
                         disabled: !usable,
                       };
                     }),
@@ -446,7 +445,7 @@ export function FriendsClient() {
                 />
               )}
               <p className="mt-1 text-xs text-muted">
-                เมนูที่ยังไม่ sync ขึ้น LINE หรือถูกปิดใช้งานเลือกไม่ได้ — จัดการที่หน้าริชเมนู
+                เมนูที่ยังไม่ซิงค์ไป LINE หรือถูกปิดใช้งานเลือกไม่ได้ — จัดการที่หน้าริชเมนู
               </p>
             </div>
           </div>
@@ -471,10 +470,10 @@ export function FriendsClient() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div>
-              <Label htmlFor="friend-bulk-menu">เลือก Rich Menu (bulk)</Label>
+              <Label htmlFor="friend-bulk-menu">เลือกริชเมนู</Label>
               <SelectField
                 id="friend-bulk-menu"
-                ariaLabel="เลือก Rich Menu (bulk)"
+                ariaLabel="เลือกริชเมนู"
                 value={bulkMenu}
                 onValueChange={setBulkMenu}
                 options={[
@@ -482,13 +481,13 @@ export function FriendsClient() {
                   ...usableBulkMenus.map((m) => ({ value: m.id, label: m.name })),
                   ...bulkMenus.filter((m) => !isUsableMenu(m)).map((m) => ({
                     value: m.id,
-                    label: `${m.name} (ใช้ไม่ได้ — ยังไม่ sync หรือปิดใช้งาน)`,
+                    label: `${m.name} (ใช้ไม่ได้ — ยังไม่ซิงค์หรือปิดใช้งาน)`,
                     disabled: true,
                   })),
                 ]}
               />
               <p className="mt-1 text-xs text-muted">
-                ยิงรายคนทีละคำสั่งผ่าน API เดิม — {selected.size} รายการ
+                ระบบกำหนดให้ทีละคน รวม {selected.size} คน
               </p>
             </div>
           </div>

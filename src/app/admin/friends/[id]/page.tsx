@@ -4,7 +4,7 @@ import { ADMIN_ROLES } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { FriendDetailClient } from './friend-detail-client';
 
-export const metadata: Metadata = { title: 'รายละเอียดเพื่อน LINE' };
+export const metadata: Metadata = { title: 'รายละเอียดเพื่อน' };
 export const dynamic = 'force-dynamic';
 
 export default async function FriendDetailPage({

@@ -45,10 +45,10 @@ const PAGE_SIZE = 20;
 
 const STATUS_MAP: Record<string, { label: string; icon: typeof Clock; cls: string }> = {
   draft: { label: 'ร่าง', icon: Clock, cls: 'text-muted' },
-  scheduled: { label: 'รอส่ง', icon: Clock, cls: 'text-warning' },
+  scheduled: { label: 'รอส่ง', icon: Clock, cls: 'text-warning-ink' },
   sending: { label: 'กำลังส่ง', icon: Loader2, cls: 'text-accent-strong' },
-  sent: { label: 'ส่งแล้ว', icon: CheckCircle2, cls: 'text-success' },
-  failed: { label: 'ล้มเหลว', icon: XCircle, cls: 'text-danger' },
+  sent: { label: 'ส่งแล้ว', icon: CheckCircle2, cls: 'text-success-ink' },
+  failed: { label: 'ล้มเหลว', icon: XCircle, cls: 'text-danger-ink' },
   cancelled: { label: 'ยกเลิก', icon: XCircle, cls: 'text-muted' },
 };
 
@@ -211,17 +211,17 @@ export function BroadcastClient() {
   return (
     <div className="space-y-4">
       {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
           {feedback.msg}
         </div>
       )}
 
-      <PageHeader title="ส่งข้อความแบบกระจาย" subtitle="สร้างและจัดการข้อความ Broadcast ถึงผู้ติดตาม LINE OA">
+      <PageHeader subtitle="สร้างและจัดการประกาศที่ส่งถึงผู้ติดตาม LINE OA">
         <Link
           href="/admin/chatbot/broadcast/new"
           className="inline-flex min-h-touch items-center gap-1.5 whitespace-nowrap rounded-md bg-accent-strong px-4 text-sm font-semibold leading-snug text-on-accent"
         >
-          <Plus className="h-4 w-4" /> สร้างข้อความ
+          <Plus className="h-4 w-4" /> สร้างประกาศ
         </Link>
       </PageHeader>
 
@@ -301,12 +301,12 @@ export function BroadcastClient() {
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-12 text-center text-muted">
             <Radio className="h-10 w-10 opacity-30" aria-hidden="true" />
-            <p className="text-sm">ยังไม่มีข้อความ Broadcast</p>
+            <p className="text-sm">ยังไม่มีประกาศ</p>
             <Link
               href="/admin/chatbot/broadcast/new"
               className="inline-flex min-h-touch items-center gap-1.5 rounded-md border border-border bg-transparent px-4 text-sm font-semibold text-ink"
             >
-              <Plus className="h-4 w-4" /> สร้างข้อความแรก
+              <Plus className="h-4 w-4" /> สร้างประกาศแรก
             </Link>
           </div>
         ) : (
@@ -358,8 +358,8 @@ export function BroadcastClient() {
                       <td className="px-4 py-3 text-xs text-muted">
                         {item.status === 'sent' && item.totalRecipients > 0 ? (
                           <span>
-                            <span className="font-medium text-success">{item.successCount} สำเร็จ</span>
-                            {item.failedCount > 0 && <span className="text-danger"> / {item.failedCount} ล้มเหลว</span>}
+                            <span className="font-medium text-success-ink">{item.successCount} สำเร็จ</span>
+                            {item.failedCount > 0 && <span className="text-danger-ink"> / {item.failedCount} ล้มเหลว</span>}
                           </span>
                         ) : item.target?.kind === 'line_user_ids' ? (
                           `${item.target.ids.length} คน`
@@ -392,7 +392,7 @@ export function BroadcastClient() {
                               type="button"
                               aria-label="ยกเลิก"
                               onClick={() => setCancelTarget(item)}
-                              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border bg-surface text-danger hover:bg-danger/10"
+                              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border bg-surface text-danger-ink hover:bg-danger/10"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>

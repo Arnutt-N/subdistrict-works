@@ -47,7 +47,7 @@ beforeEach(() => {
 describe('RichMenuInsightsClient', () => {
   it('แสดง KPI + คลิกตามปุ่มจาก LINE Insight', async () => {
     render(<RichMenuInsightsClient menuId="m1" />);
-    expect(await screen.findByText('สถิติ Rich Menu')).toBeInTheDocument();
+    expect(await screen.findByText('ข้อมูลการใช้งานจาก LINE')).toBeInTheDocument();
     expect(await screen.findByText('1,200')).toBeInTheDocument();
     expect(screen.getByText('340')).toBeInTheDocument();
     expect(screen.getAllByText('120').length).toBeGreaterThanOrEqual(1);
@@ -83,8 +83,8 @@ describe('RichMenuInsightsClient', () => {
   });
 
   it('API ล้มเหลวแสดง error ไทย', async () => {
-    getRichMenuInsightSummary.mockResolvedValue({ ok: false, error: 'ต้อง sync เมนูไป LINE ก่อนดูสถิติ', status: 409 });
+    getRichMenuInsightSummary.mockResolvedValue({ ok: false, error: 'ต้องซิงค์เมนูไป LINE ก่อนดูสถิติ', status: 409 });
     render(<RichMenuInsightsClient menuId="m1" />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('ต้อง sync เมนูไป LINE ก่อนดูสถิติ');
+    expect(await screen.findByRole('alert')).toHaveTextContent('ต้องซิงค์เมนูไป LINE ก่อนดูสถิติ');
   });
 });

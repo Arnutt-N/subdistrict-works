@@ -50,35 +50,35 @@ beforeEach(() => {
 });
 
 describe('RichMenusClient ตาราง ระบบต้นแบบ', () => {
-  it('หัวตาราง Preview/รายละเอียด/สถานะ/จัดการ + badge ACTIVE', async () => {
+  it('หัวตาราง ตัวอย่าง/รายละเอียด/สถานะ/จัดการ + ป้ายใช้งานอยู่', async () => {
     render(<RichMenusClient />);
-    expect(await screen.findByText('Preview')).toBeInTheDocument();
+    expect(await screen.findByText('ตัวอย่าง')).toBeInTheDocument();
     expect(screen.getByText('รายละเอียดเมนู')).toBeInTheDocument();
     expect(screen.getByText('สถานะ')).toBeInTheDocument();
     expect(screen.getByText('จัดการ')).toBeInTheDocument();
     const table = screen.getByRole('table');
     expect(within(table).getAllByText('main-menu-v2').length).toBeGreaterThanOrEqual(1);
-    expect(within(table).getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1);
+    expect(within(table).getAllByText('ใช้งานอยู่').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('แถวยังไม่ sync แสดงปุ่ม Sync to LINE และไม่แสดงปุ่มอัปรูป', async () => {
+  it('แถวยังไม่ซิงค์แสดงปุ่มซิงค์ไป LINE และไม่แสดงปุ่มอัปรูป', async () => {
     listRichMenus.mockResolvedValue({
       ok: true,
       data: { items: [menu({ lineRichMenuId: null, syncStatus: 'pending', status: 'draft' })] },
     });
     render(<RichMenusClient />);
-    expect(await screen.findByRole('button', { name: /sync to line/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'ซิงค์ไป LINE' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'อัปรูป main-menu-v2' })).not.toBeInTheDocument();
   });
 
-  it('แถวที่ sync แล้วแสดงปุ่มอัปรูปเพื่อให้ส่งรูปขึ้น LINE ก่อนกด Set Active', async () => {
+  it('แถวที่ sync แล้วแสดงปุ่มอัปรูปเพื่อให้ส่งรูปขึ้น LINE ก่อนตั้งเป็นเมนูหลัก', async () => {
     listRichMenus.mockResolvedValue({
       ok: true,
       data: { items: [menu({ status: 'draft' })] },
     });
     render(<RichMenusClient />);
     expect(await screen.findByRole('button', { name: 'อัปรูป main-menu-v2' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Set Active' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ตั้งเป็นเมนูหลัก' })).toBeInTheDocument();
   });
 
   it('แก้ไขแล้วยังไม่ซิงค์แสดงป้าย รอซิงค์ + ปุ่มซิงค์การแก้ไข', async () => {
@@ -103,11 +103,11 @@ describe('RichMenusClient ตาราง ระบบต้นแบบ', () =>
   it('ลิงก์ไป Aliases + New Menu + Edit + Insights', async () => {
     render(<RichMenusClient />);
     await screen.findAllByText('main-menu-v2');
-    expect(screen.getByRole('link', { name: /Aliases/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /นามแฝง/ })).toHaveAttribute(
       'href',
       '/admin/chatbot/rich-menus/aliases',
     );
-    expect(screen.getByRole('link', { name: /New Menu/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /สร้างริชเมนู/ })).toHaveAttribute(
       'href',
       '/admin/chatbot/rich-menus/new',
     );

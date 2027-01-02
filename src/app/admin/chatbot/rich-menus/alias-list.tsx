@@ -37,7 +37,7 @@ export function AliasList({
         </div>
       ))}
       {aliases.length === 0 && (
-        <p className="py-4 text-center text-sm text-muted">ยังไม่มี alias — ปุ่ม richmenuswitch ในเมนูอ้างชื่อนี้เพื่อสลับ tab</p>
+        <p className="py-4 text-center text-sm text-muted">ยังไม่มีนามแฝง — ปุ่ม “สลับเมนู” อ้างชื่อนี้เพื่อสลับไปอีกเมนู</p>
       )}
     </div>
   );

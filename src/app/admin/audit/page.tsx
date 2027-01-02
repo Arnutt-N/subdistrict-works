@@ -12,6 +12,7 @@ import { Pagination } from '@/components/admin/pagination';
 import { RoleBadge } from '@/components/admin/role-badge';
 import { formatThaiDateTime, parseThaiDateEnd, parseThaiDateStart } from '@/lib/thai-date';
 import { isReversedDateRange } from '@/lib/date-range';
+import { auditActionLabel, auditResourceLabel, isAuditResource } from '@/lib/audit-labels';
 import { AuditFilterBar } from './audit-filter-bar';
 
 export const metadata: Metadata = { title: 'ประวัติการกระทำ' };
@@ -27,15 +28,6 @@ interface SearchParams {
   q?: string;
   page?: string;
 }
-
-const VALID_RESOURCES = new Set([
-  'cases',
-  'users',
-  'auth',
-  'departments',
-  'consent',
-  'categories',
-]);
 
 export default async function AuditPage({
   searchParams,
@@ -58,8 +50,7 @@ export default async function AuditPage({
 
   // § parse filters
   const actionFilter = params.action?.trim() || null;
-  const resourceFilter =
-    params.resource && VALID_RESOURCES.has(params.resource) ? params.resource : null;
+  const resourceFilter = params.resource && isAuditResource(params.resource) ? params.resource : null;
   const fromStart = parseThaiDateStart(params.from);
   const toEnd = parseThaiDateEnd(params.to);
   const q = params.q?.trim() ?? '';
@@ -145,7 +136,7 @@ export default async function AuditPage({
     <AdminShell user={staffUser} active="audit" title="ประวัติการกระทำ">
       <div className="space-y-6">
         <p className="text-sm text-muted">
-          บันทึกการเข้าถึงและเปลี่ยนแปลงข้อมูล (PDPA compliance audit trail)
+          บันทึกว่าใครเข้าถึงหรือเปลี่ยนแปลงข้อมูลอะไร เก็บไว้ตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
         </p>
 
         <AuditFilterBar actions={distinctActions.map((a) => a.action)} />
@@ -171,14 +162,14 @@ export default async function AuditPage({
                   <div className="min-w-0 flex-1 space-y-2">
                     {/* Action + resource */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-pill bg-accent-sunken px-3 py-1 font-mono text-xs font-semibold text-accent-strong ring-1 ring-accent-strong/20 ring-inset">
-                        {row.action}
+                      <span className="rounded-pill bg-accent-sunken px-3 py-1 text-xs font-semibold text-accent-strong ring-1 ring-accent-strong/20 ring-inset" title={row.action}>
+                        {auditActionLabel(row.action)}
                       </span>
                       <span className="text-sm text-muted">
-                        resource: <code className="font-mono text-ink">{row.resource}</code>
+                        <span className="text-ink">{auditResourceLabel(row.resource)}</span>
                         {row.resourceId && (
                           <>
-                            {' '}· id:{' '}
+                            {' '}· รหัส{' '}
                             <code className="font-mono text-ink">{row.resourceId}</code>
                           </>
                         )}
@@ -194,7 +185,7 @@ export default async function AuditPage({
                           {row.userRole && <RoleBadge role={row.userRole} />}
                         </>
                       ) : (
-                        <span className="text-muted">system (no user)</span>
+                        <span className="text-muted">ระบบทำเอง</span>
                       )}
                     </div>
 
@@ -223,7 +214,7 @@ export default async function AuditPage({
                       <details className="group">
                         <summary className="inline-flex min-h-touch cursor-pointer items-center gap-1.5 text-sm font-semibold text-accent-strong hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong">
                           <FileJson className="h-4 w-4" aria-hidden="true" />
-                          metadata
+                          รายละเอียดทางเทคนิค
                           <span className="text-muted group-open:hidden">(แสดง)</span>
                           <span className="hidden text-muted group-open:inline">(ซ่อน)</span>
                         </summary>

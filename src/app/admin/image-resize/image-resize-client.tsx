@@ -7,10 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/field';
 
 const PRESETS = [
-  { label: 'Rich Menu (2500x1686)', w: 2500, h: 1686 },
-  { label: 'Rich Menu Half (2500x843)', w: 2500, h: 843 },
-  { label: 'Image Message (1040x1040)', w: 1040, h: 1040 },
-  { label: 'Square (1040x1040)', w: 1040, h: 1040 },
+  { label: 'ริชเมนูเต็ม (2500x1686)', w: 2500, h: 1686 },
+  { label: 'ริชเมนูครึ่ง (2500x843)', w: 2500, h: 843 },
+  { label: 'ข้อความภาพ (1040x1040)', w: 1040, h: 1040 },
 ];
 
 export function ImageResizeClient() {
@@ -73,7 +72,7 @@ export function ImageResizeClient() {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error ?? 'อัปโหลดไม่สำเร็จ');
       }
-      notify('success', 'อัปโหลดเข้า media library สำเร็จ');
+      notify('success', 'อัปโหลดเข้าไฟล์สื่อแล้ว');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'อัปโหลดไม่สำเร็จ');
     }
@@ -82,17 +81,17 @@ export function ImageResizeClient() {
   return (
     <>
       {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
           {feedback.msg}
         </div>
       )}
 
       <AdminCard>
-        <AdminCardTitle icon={<ImageIcon className="h-4 w-4" />}>ย่อรูปตาม LINE Preset</AdminCardTitle>
+        <AdminCardTitle icon={<ImageIcon className="h-4 w-4" />}>ย่อรูปตามขนาดของ LINE</AdminCardTitle>
 
         <div className="space-y-4">
           <div>
-            <Label>Preset ขนาด</Label>
+            <Label>ขนาด</Label>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((p) => (
                 <button
@@ -150,7 +149,7 @@ export function ImageResizeClient() {
                     <Download className="h-4 w-4" /> ดาวน์โหลด
                   </Button>
                   <Button variant="outline" onClick={handleUpload} className="min-h-touch gap-1.5">
-                    <Upload className="h-4 w-4" /> อัปโหลดเข้า Media
+                    <Upload className="h-4 w-4" /> อัปโหลดเข้าไฟล์สื่อ
                   </Button>
                 </>
               )}

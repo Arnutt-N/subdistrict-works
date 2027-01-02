@@ -14,20 +14,16 @@ import {
 } from '@/components/ui/select';
 import { DatePresetFilter } from '@/components/admin/date-preset-filter';
 import { STANDARD_DATE_PRESETS, presetOptionToDates } from '@/lib/date-range';
+import { AUDIT_RESOURCE_LABELS, auditActionLabel } from '@/lib/audit-labels';
 
 /**
  * AuditFilterBar — filter สำหรับ /admin/audit
  *
- * กรองตาม action, resource, ค้นหาตาม user/IP/resourceId
+ * กรองตามการกระทำ ประเภทข้อมูล ค้นหาตามผู้ใช้/IP/รหัสรายการ
  */
 const RESOURCE_OPTIONS = [
-  { value: 'all', label: 'ทุก resource' },
-  { value: 'cases', label: 'cases' },
-  { value: 'users', label: 'users' },
-  { value: 'auth', label: 'auth' },
-  { value: 'departments', label: 'departments' },
-  { value: 'consent', label: 'consent' },
-  { value: 'categories', label: 'categories' },
+  { value: 'all', label: 'ทุกประเภทข้อมูล' },
+  ...Object.entries(AUDIT_RESOURCE_LABELS).map(([value, label]) => ({ value, label })),
 ];
 
 interface AuditFilterBarProps {
@@ -134,13 +130,13 @@ export function AuditFilterBar({ actions }: AuditFilterBarProps) {
               icon={Search}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="ค้นหาชื่อ / อีเมล / IP / resource id"
+              placeholder="ค้นหาชื่อ / อีเมล / IP / รหัสรายการ"
             />
           </div>
 
           <div>
             <Label htmlFor="af-action" className="sr-only">
-              action
+              การกระทำ
             </Label>
             <Select
               name="action"
@@ -151,10 +147,10 @@ export function AuditFilterBar({ actions }: AuditFilterBarProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">ทุก action</SelectItem>
+                <SelectItem value="all">ทุกการกระทำ</SelectItem>
                 {actions.map((a) => (
                   <SelectItem key={a} value={a}>
-                    {a}
+                    {auditActionLabel(a)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -163,7 +159,7 @@ export function AuditFilterBar({ actions }: AuditFilterBarProps) {
 
           <div>
             <Label htmlFor="af-resource" className="sr-only">
-              resource
+              ประเภทข้อมูล
             </Label>
             <Select
               name="resource"

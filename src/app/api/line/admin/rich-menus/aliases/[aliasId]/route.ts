@@ -17,7 +17,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ alia
 
   const { aliasId } = await params;
   if (!isValidAliasId(aliasId)) {
-    return NextResponse.json({ error: 'ชื่อ alias ไม่ถูกต้อง' }, { status: 400 });
+    return NextResponse.json({ error: 'ชื่อนามแฝงไม่ถูกต้อง' }, { status: 400 });
   }
   const result = await parseBody(repointSchema, request);
   if (!result.ok) return result.response;
@@ -26,7 +26,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ alia
   if (!moved.ok) {
     return NextResponse.json(
       { error: moved.error },
-      { status: moved.code === 'line_unavailable' ? 502 : moved.error === 'ไม่พบ alias นี้ในระบบ' ? 404 : 422 },
+      { status: moved.code === 'line_unavailable' ? 502 : moved.error === 'ไม่พบนามแฝงนี้ในระบบ' ? 404 : 422 },
     );
   }
 
@@ -48,7 +48,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
   const { aliasId } = await params;
   if (!isValidAliasId(aliasId)) {
-    return NextResponse.json({ error: 'ชื่อ alias ไม่ถูกต้อง' }, { status: 400 });
+    return NextResponse.json({ error: 'ชื่อนามแฝงไม่ถูกต้อง' }, { status: 400 });
   }
   const removed = await deleteMenuAlias(aliasId);
   if (!removed.ok) {

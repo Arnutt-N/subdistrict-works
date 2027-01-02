@@ -14,7 +14,7 @@ export default async function ImageResizePage() {
     <AdminShell user={staffUser} active="image-resize" title="ย่อรูป">
       <div className="space-y-6">
         <p className="text-sm text-muted">
-          ย่อ/ปรับขนาดรูปตาม preset ของ LINE (Rich Menu 2500x1686, Image Message 1040x1040) แล้วอัปโหลดเข้า media library
+          ปรับขนาดรูปให้ตรงกับที่ LINE กำหนด แล้วดาวน์โหลดหรือส่งเข้าไฟล์สื่อ
         </p>
         <ImageResizeClient />
       </div>

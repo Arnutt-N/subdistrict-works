@@ -31,10 +31,10 @@ import {
 
 const STATUS: Record<string, { label: string; icon: typeof Clock; cls: string }> = {
   draft: { label: 'ร่าง', icon: Clock, cls: 'text-muted' },
-  scheduled: { label: 'รอส่ง', icon: Clock, cls: 'text-warning' },
+  scheduled: { label: 'รอส่ง', icon: Clock, cls: 'text-warning-ink' },
   sending: { label: 'กำลังส่ง', icon: Loader2, cls: 'text-accent-strong' },
-  sent: { label: 'ส่งแล้ว', icon: CheckCircle2, cls: 'text-success' },
-  failed: { label: 'ล้มเหลว', icon: XCircle, cls: 'text-danger' },
+  sent: { label: 'ส่งแล้ว', icon: CheckCircle2, cls: 'text-success-ink' },
+  failed: { label: 'ล้มเหลว', icon: XCircle, cls: 'text-danger-ink' },
   cancelled: { label: 'ยกเลิก', icon: XCircle, cls: 'text-muted' },
 };
 
@@ -90,7 +90,7 @@ function ContentPreview({ item }: { item: BroadcastItem }) {
         }
         return (
           <div key={i} className="space-y-1">
-            <p className="text-xs text-muted">altText: {String(c.altText ?? '')}</p>
+            <p className="text-xs text-muted">ข้อความสำรอง: {String(c.altText ?? '')}</p>
             <pre className="max-h-64 overflow-auto rounded-md bg-surface-sunken p-2 font-mono text-xs text-ink">
               {JSON.stringify(c.contents ?? {}, null, 2)}
             </pre>
@@ -157,7 +157,7 @@ export function BroadcastDetailClient({ broadcastId }: { broadcastId: string }) 
 
   if (loading) return <div className="py-12 text-center text-muted">กำลังโหลด...</div>;
   if (!item && error && errorStatus !== 404) return <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />;
-  if (!item) return <div className="py-12 text-center text-muted">ไม่พบข้อมูล broadcast</div>;
+  if (!item) return <div className="py-12 text-center text-muted">ไม่พบประกาศนี้</div>;
 
   const st = STATUS[item.status] ?? STATUS.draft!;
   const Icon = st.icon;
@@ -166,7 +166,7 @@ export function BroadcastDetailClient({ broadcastId }: { broadcastId: string }) 
   return (
     <div className="space-y-4">
       {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
           {feedback.msg}
         </div>
       )}
@@ -192,14 +192,14 @@ export function BroadcastDetailClient({ broadcastId }: { broadcastId: string }) 
           </p>
           {item.sentAt && (
             <p><span className="text-muted">วันที่ส่ง: </span>
-              <span className="font-medium text-success">
+              <span className="font-medium text-success-ink">
                 {formatThai(item.sentAt)}
               </span>
             </p>
           )}
           {item.scheduledAt && item.status === 'scheduled' && (
             <p><span className="text-muted">กำหนดส่ง: </span>
-              <span className="font-medium text-warning">
+              <span className="font-medium text-warning-ink">
                 {formatThai(item.scheduledAt)}
               </span>
             </p>
@@ -212,17 +212,17 @@ export function BroadcastDetailClient({ broadcastId }: { broadcastId: string }) 
           <AdminCardTitle icon={<Send className="h-4 w-4" />}>สถิติการส่ง</AdminCardTitle>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-muted">ผู้รับทั้งหมด</dt><dd className="font-bold text-ink">{item.totalRecipients}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">สำเร็จ</dt><dd className="font-bold text-success">{item.successCount}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">ล้มเหลว</dt><dd className="font-bold text-danger">{item.failedCount}</dd></div>
-            {item.totalRecipients > 0 && (
-              <div className="pt-2">
-                <div className="flex justify-between text-xs text-muted"><span>อัตราสำเร็จ</span><span>{rate.toFixed(1)}%</span></div>
-                <div className="mt-1 h-2 rounded-full bg-surface-sunken"><div className="h-2 rounded-full bg-success" style={{ width: `${rate}%` }} /></div>
-              </div>
-            )}
+            <div className="flex justify-between"><dt className="text-muted">สำเร็จ</dt><dd className="font-bold text-success-ink">{item.successCount}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">ล้มเหลว</dt><dd className="font-bold text-danger-ink">{item.failedCount}</dd></div>
           </dl>
+          {item.totalRecipients > 0 && (
+            <div className="mt-2 pt-2">
+              <div className="flex justify-between text-xs text-muted"><span>อัตราสำเร็จ</span><span>{rate.toFixed(1)}%</span></div>
+              <div className="mt-1 h-2 rounded-full bg-surface-sunken"><div className="h-2 rounded-full bg-success" style={{ width: `${rate}%` }} /></div>
+            </div>
+          )}
           {item.failedRecipients > 0 && (
-            <p className="mt-2 text-xs text-muted">บันทึกผู้รับล้มเหลว {item.failedRecipients} ราย (hash อย่างเดียว ไม่เก็บ raw id)</p>
+            <p className="mt-2 text-xs text-muted">บันทึกผู้รับล้มเหลว {item.failedRecipients} ราย (เก็บเป็นรหัสปกปิด ไม่เก็บ LINE id จริง)</p>
           )}
         </AdminCard>
 
@@ -248,7 +248,7 @@ export function BroadcastDetailClient({ broadcastId }: { broadcastId: string }) 
                   variant="outline"
                   onClick={() => setCancelOpen(true)}
                   disabled={cancelling}
-                  className="w-full gap-2 text-danger"
+                  className="w-full gap-2 text-danger-ink"
                 >
                   <Trash2 className="h-4 w-4" /> ยกเลิกประกาศ
                 </Button>
@@ -285,7 +285,7 @@ export function BroadcastDetailClient({ broadcastId }: { broadcastId: string }) 
             <Button
               onClick={() => void handleCancel()}
               disabled={cancelling}
-              className="bg-danger text-on-accent hover:bg-danger/90"
+              variant="destructive"
             >
               {cancelling ? 'กำลังยกเลิก...' : 'ยืนยันยกเลิก'}
             </Button>

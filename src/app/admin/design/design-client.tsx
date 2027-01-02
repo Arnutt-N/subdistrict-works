@@ -138,7 +138,7 @@ export function DesignClient() {
       <AdminCard>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <AdminCardTitle icon={<AlertTriangle className="h-4 w-4" />}>
-            ผลตรวจ contrast — ธีม{theme === 'dark' ? 'มืด' : 'สว่าง'}
+            ผลตรวจความคมชัดของสี — ธีม{theme === 'dark' ? 'มืด' : 'สว่าง'}
           </AdminCardTitle>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={toggleTheme} className="gap-2">
@@ -222,7 +222,7 @@ export function DesignClient() {
 
       {/* Palette */}
       <AdminCard>
-        <AdminCardTitle icon={<Palette className="h-4 w-4" />}>Design tokens</AdminCardTitle>
+        <AdminCardTitle icon={<Palette className="h-4 w-4" />}>ชุดสี</AdminCardTitle>
         <p className="mt-2 text-sm text-muted">
           ค่า hex คือสีที่เบราว์เซอร์แสดงจริงหลัง gamut mapping — ตัวเลขใน{' '}
           <code className="rounded bg-surface-sunken px-1 py-0.5 text-xs">tokens.css</code> อาจต่างจากนี้
@@ -268,7 +268,7 @@ export function DesignClient() {
 
       {/* Components */}
       <AdminCard>
-        <AdminCardTitle icon={<Component className="h-4 w-4" />}>Components</AdminCardTitle>
+        <AdminCardTitle icon={<Component className="h-4 w-4" />}>ชิ้นส่วน</AdminCardTitle>
         <div className="mt-5 space-y-7">
           <section>
             <h3 className="text-sm font-semibold">ปุ่ม</h3>

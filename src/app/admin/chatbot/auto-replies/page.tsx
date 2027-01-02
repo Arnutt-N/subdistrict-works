@@ -15,7 +15,7 @@ export default async function AutoRepliesPage() {
     <AdminShell user={staffUser} active="auto-replies" title="ตอบอัตโนมัติ">
       <div className="space-y-6">
         <p className="text-sm text-muted">
-          จัดการคำถาม-คำตอบที่บอทใช้ตอบประชาชนอัตโนมัติ เพิ่ม keyword เพื่อให้บอทจับคู่ได้แม่นยำขึ้น
+          จัดการคำถาม-คำตอบที่บอทใช้ตอบประชาชนอัตโนมัติ เพิ่มคำสำคัญเพื่อให้บอทจับคู่ได้แม่นยำขึ้น
         </p>
         <IntentSection />
         <AutoRepliesClient />

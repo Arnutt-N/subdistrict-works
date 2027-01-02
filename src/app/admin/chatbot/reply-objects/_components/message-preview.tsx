@@ -24,7 +24,7 @@ export function MessagePreview({
   if (objectType === 'image' || objectType === 'video') {
     const url = typeof payload.url === 'string' ? payload.url : '';
     if (!url) {
-      return <Placeholder label={`ไม่มี ${objectType} url`} />;
+      return <Placeholder label={'ยังไม่ได้ใส่ที่อยู่ไฟล์'} />;
     }
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -34,7 +34,7 @@ export function MessagePreview({
 
   const summary = payloadSummary(objectType, payload);
   if (summary === '—') {
-    return <Placeholder label="invalid flex" />;
+    return <Placeholder label="โค้ด Flex ไม่ถูกต้อง" />;
   }
   return (
     <div className="max-w-full rounded-xl bg-white/90 px-3 py-2 text-xs text-ink shadow-sm">

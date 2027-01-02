@@ -4,12 +4,27 @@ import { useState } from 'react';
 import { adminApi, type LineQuotaData } from '@/app/admin/_lib/admin-api';
 import { useResource } from '@/app/admin/_lib/use-resource';
 import { describeLineQuota } from '@/lib/line/quota';
+import { formatThaiDateTimeShort } from '@/lib/thai-date';
 import { Settings, Save, Wifi, WifiOff, RefreshCw } from 'lucide-react';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { Button } from '@/components/ui/button';
 import { Label, Input, Textarea } from '@/components/ui/field';
 import { BUSINESS_DAY_LABELS as DAY_LABELS } from '@/lib/line/business-hours';
+
+const CONNECTIONS = [
+  { provider: 'line', name: 'LINE OA' },
+  { provider: 's3', name: 'ที่เก็บไฟล์ (S3)' },
+  { provider: 'smtp', name: 'อีเมล (SMTP)' },
+  { provider: 'telegram', name: 'Telegram' },
+] as const;
+
+const CONNECTION_STATUS_LABELS: Record<string, string> = {
+  unknown: 'ไม่ทราบสถานะ',
+  connected: 'เชื่อมต่อได้',
+  degraded: 'ใช้ได้บางส่วน',
+  down: 'เชื่อมต่อไม่ได้',
+};
 
 function formatQuotaLabel(
   quota: LineQuotaData | null,
@@ -117,7 +132,7 @@ export function SettingsClient() {
   if (!data) {
     if (error) return <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />;
     return feedback?.type === 'error' ? (
-      <div role="status" className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+      <div role="status" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
         {feedback.msg}
       </div>
     ) : null;
@@ -129,7 +144,7 @@ export function SettingsClient() {
         <div
           role="status"
           className={`rounded-lg px-4 py-3 text-sm font-medium ${
-            feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
+            feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'
           }`}
         >
           {feedback.msg}
@@ -145,7 +160,7 @@ export function SettingsClient() {
         ) : system.data ? (
           <div className="space-y-5">
             {system.feedback && (
-              <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${system.feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+              <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${system.feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
                 {system.feedback.msg}
               </div>
             )}
@@ -160,7 +175,7 @@ export function SettingsClient() {
               <span className="text-sm font-medium text-ink">โหมดปิดปรับปรุงระบบ</span>
             </label>
             <div>
-              <Label htmlFor="retention-days">เก็บ log นาน (วัน, 30 ถึง 3650)</Label>
+              <Label htmlFor="retention-days">เก็บประวัติการกระทำไว้กี่วัน (30 ถึง 3650)</Label>
               <Input
                 id="retention-days"
                 type="number"
@@ -189,22 +204,26 @@ export function SettingsClient() {
         ) : (
           <div className="space-y-3">
             {conns.feedback && (
-              <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${conns.feedback.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+              <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${conns.feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
                 {conns.feedback.msg}
               </div>
             )}
-            {conns.data && (['line', 's3', 'smtp', 'telegram'] as const).map((provider) => {
+            {conns.data && CONNECTIONS.map(({ provider, name }) => {
               const conn = conns.data?.items.find((item) => item.provider === provider);
               return (
                 <div key={provider} className="flex min-h-touch items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
                   <div className="text-sm">
-                    <span className="font-medium text-ink">{provider}</span>
-                    <span className="text-muted"> — {conn?.status ?? 'ยังไม่เคยตรวจ'}{conn?.lastCheckedAt ? ` (ตรวจล่าสุด ${conn.lastCheckedAt})` : ''}</span>
+                    <span className="font-medium text-ink">{name}</span>
+                    <span className="text-muted">
+                      {' — '}
+                      {conn ? (CONNECTION_STATUS_LABELS[conn.status] ?? conn.status) : 'ยังไม่เคยตรวจ'}
+                      {conn?.lastCheckedAt ? ` (ตรวจล่าสุด ${formatThaiDateTimeShort(new Date(conn.lastCheckedAt))})` : ''}
+                    </span>
                   </div>
                   <Button
                     onClick={() => handleRefresh(provider)}
                     disabled={refreshingProvider !== null}
-                    aria-label={conn ? `ตรวจใหม่ ${provider}` : `ตรวจ ${provider}`}
+                    aria-label={conn ? `ตรวจใหม่: ${name}` : `ตรวจ: ${name}`}
                     aria-busy={refreshingProvider === provider}
                     className="min-h-touch"
                     variant="secondary"
@@ -220,22 +239,22 @@ export function SettingsClient() {
 
       <AdminCard>
         <AdminCardTitle icon={<Settings className="h-4 w-4" />}>
-          สถานะ LINE Channel
+          การเชื่อมต่อ LINE OA
         </AdminCardTitle>
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             {data.line.configured ? (
               <>
-                <Wifi className="h-5 w-5 text-success" />
+                <Wifi className="h-5 w-5 text-success-ink" />
                 <span className="text-sm text-ink">
-                  เชื่อมต่อแล้ว (token: {data.line.maskedToken})
+                  เชื่อมต่อแล้ว
                 </span>
               </>
             ) : (
               <>
-                <WifiOff className="h-5 w-5 text-danger" />
-                <span className="text-sm text-danger">
-                  ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN ใน environment
+                <WifiOff className="h-5 w-5 text-danger-ink" />
+                <span className="text-sm text-danger-ink">
+                  ยังไม่ได้เชื่อมต่อ — ให้ผู้ดูแลระบบใส่กุญแจของ LINE OA ในเซิร์ฟเวอร์
                 </span>
               </>
             )}
@@ -287,12 +306,12 @@ export function SettingsClient() {
           <label className="flex min-h-touch items-center gap-3">
             <input
               type="checkbox"
-              aria-label="ใช้ intent matching (bot_engine_v2)"
+              aria-label="ให้บอทตอบตามหมวดเจตนา"
               checked={data.bot_engine_v2}
               onChange={(e) => setData((prev) => (prev ? { ...prev, bot_engine_v2: e.target.checked } : prev))}
               className="h-5 w-5 rounded border-border accent-accent"
             />
-            <span className="text-sm font-medium text-ink">ใช้ intent matching (bot_engine_v2)</span>
+            <span className="text-sm font-medium text-ink">ให้บอทตอบตามหมวดเจตนา</span>
           </label>
 
           <label className="flex min-h-touch items-center gap-3">
@@ -305,11 +324,11 @@ export function SettingsClient() {
               }
               className="h-5 w-5 rounded border-border accent-accent"
             />
-            <span className="text-sm font-medium text-ink">แจ้งเตือนทาง LINE (ส่งข้อความ Push อัตโนมัติ)</span>
+            <span className="text-sm font-medium text-ink">แจ้งเตือนทาง LINE (ส่งข้อความหาประชาชนอัตโนมัติ)</span>
           </label>
 
           <div>
-            <Label htmlFor="welcome-msg">ข้อความต้อนรับ (follow event)</Label>
+            <Label htmlFor="welcome-msg">ข้อความต้อนรับเมื่อเพิ่มเพื่อน</Label>
             <Textarea
               id="welcome-msg"
               rows={5}
@@ -319,7 +338,7 @@ export function SettingsClient() {
           </div>
 
           <div>
-            <Label htmlFor="handoff-kw">Handoff Keywords (คั่นด้วย comma)</Label>
+            <Label htmlFor="handoff-kw">คำที่ส่งต่อให้เจ้าหน้าที่ (คั่นด้วยจุลภาค ,)</Label>
             <Input
               id="handoff-kw"
               value={keywords}

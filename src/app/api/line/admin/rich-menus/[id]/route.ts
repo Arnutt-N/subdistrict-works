@@ -207,7 +207,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     .limit(1);
   // § ติด alias อยู่ลบไม่ได้ (ตรง FK RESTRICT) — บอกก่อน ไม่ให้ DB โยน error ดิบ
   if (alias) {
-    return NextResponse.json({ error: 'ลบไม่ได้ มี alias ผูกอยู่ ให้ลบ alias ก่อน' }, { status: 409 });
+    return NextResponse.json({ error: 'ลบไม่ได้ มีนามแฝงผูกอยู่ ให้ลบนามแฝงก่อน' }, { status: 409 });
   }
   // § ห้ามลบ default สด — ไม่งั้น LINE ชี้เมนูผีที่ tick ไม่มีวันปลด (round-2 verdict)
   if (row.status === 'active') {
@@ -228,7 +228,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   } catch (err) {
     // § alias แทรกกลางทาง (FK RESTRICT race) → 409 เดิม ไม่ใช่ 500 ดิบ
     if (pgCode(err) === '23503') {
-      return NextResponse.json({ error: 'ลบไม่ได้ มี alias ผูกอยู่ ให้ลบ alias ก่อน' }, { status: 409 });
+      return NextResponse.json({ error: 'ลบไม่ได้ มีนามแฝงผูกอยู่ ให้ลบนามแฝงก่อน' }, { status: 409 });
     }
     throw err;
   }

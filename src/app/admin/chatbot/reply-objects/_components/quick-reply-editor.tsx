@@ -41,7 +41,7 @@ export function QuickReplyEditor({
       <label className="flex cursor-pointer select-none items-center gap-2">
         <input
           type="checkbox"
-          aria-label="Quick reply (ปุ่มลัดใต้ข้อความ)"
+          aria-label="ปุ่มลัดใต้ข้อความ (Quick reply)"
           checked={enabled}
           onChange={(e) =>
             e.target.checked
@@ -50,7 +50,7 @@ export function QuickReplyEditor({
           }
           className="h-4 w-4 accent-accent-strong"
         />
-        <span className={LABEL_CLS}>Quick reply (ปุ่มลัดใต้ข้อความ)</span>
+        <span className={LABEL_CLS}>ปุ่มลัดใต้ข้อความ (Quick reply)</span>
       </label>
 
       {enabled && (
@@ -78,8 +78,8 @@ export function QuickReplyEditor({
                 removeLabel={`ลบปุ่มลัดที่ ${i + 1}`}
               />
               <Input
-                aria-label={`imageUrl ไอคอนปุ่มลัดที่ ${i + 1} (ไม่บังคับ)`}
-                placeholder="imageUrl ไอคอนปุ่ม (ไม่บังคับ)"
+                aria-label={`ที่อยู่รูปไอคอนปุ่มลัดที่ ${i + 1} (ไม่บังคับ)`}
+                placeholder="ที่อยู่รูปไอคอน (ไม่บังคับ)"
                 value={item.imageUrl ?? ''}
                 onChange={(e) => updateItem(i, { imageUrl: e.target.value })}
               />

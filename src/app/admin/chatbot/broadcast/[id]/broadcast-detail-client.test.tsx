@@ -116,8 +116,8 @@ describe('BroadcastDetailClient', () => {
   });
 
   it('ไม่มีข้อมูลแสดงข้อความไทย', async () => {
-    getBroadcast.mockResolvedValue({ ok: false, error: 'ไม่พบ broadcast', status: 404, code: 'HTTP' });
+    getBroadcast.mockResolvedValue({ ok: false, error: 'ไม่พบประกาศ', status: 404, code: 'HTTP' });
     render(<BroadcastDetailClient broadcastId="nope" />);
-    expect(await screen.findByText('ไม่พบข้อมูล broadcast')).toBeInTheDocument();
+    expect(await screen.findByText('ไม่พบประกาศนี้')).toBeInTheDocument();
   });
 });

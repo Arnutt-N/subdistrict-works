@@ -70,7 +70,7 @@ describe('GET /broadcasts/[id]', () => {
     const res = await GET(req('nope'), { params: Promise.resolve({ id: 'nope' }) });
     expect(res.status).toBe(404);
     const body = (await res.json()) as Record<string, unknown>;
-    expect(body.error).toBe('ไม่พบ broadcast');
+    expect(body.error).toBe('ไม่พบประกาศ');
   });
 });
 

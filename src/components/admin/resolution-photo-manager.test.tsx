@@ -51,8 +51,8 @@ describe('ResolutionPhotoManager Component', () => {
     render(<ResolutionPhotoManager caseId="c-1" photos={mockPhotos} storageConfigured={true} />);
 
     expect(screen.getByText(/แนบภาพถ่ายผลการดำเนินงาน \(ก่อนทำ \/ หลังทำ\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/ก่อนดำเนินการ \(Before\) · 1/i)).toBeInTheDocument();
-    expect(screen.getByText(/หลังดำเนินการ \(After\) · 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/ก่อนดำเนินการ · 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/หลังดำเนินการ · 1/i)).toBeInTheDocument();
     expect(screen.getByText('ภาพก่อนเริ่มงานซ่อม')).toBeInTheDocument();
     expect(screen.getByText('ภาพงานซ่อมแล้วเสร็จ')).toBeInTheDocument();
   });

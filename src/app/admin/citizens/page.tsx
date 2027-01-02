@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
 import { CitizensClient, type CitizenRow } from './citizens-client';
 
-export const metadata: Metadata = { title: 'จัดการบัญชีประชาชน' };
+export const metadata: Metadata = { title: 'บัญชีประชาชน' };
 export const dynamic = 'force-dynamic';
 
 /**
@@ -97,7 +97,7 @@ export default async function CitizensPage({
   });
 
   return (
-    <AdminShell user={staffUser} active="citizens" title="จัดการบัญชีประชาชน">
+    <AdminShell user={staffUser} active="citizens" title="บัญชีประชาชน">
       <div className="space-y-6">
         <p className="text-sm text-muted">
           ค้นและจัดการบัญชีประชาชน — แก้ไขข้อมูลติดต่อ เปิด/ปิดใช้งาน ผูกเลขบัตรประชาชน

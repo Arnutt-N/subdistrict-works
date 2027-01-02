@@ -62,16 +62,16 @@ beforeEach(() => {
 });
 
 describe('FriendsClient bulk ระบบต้นแบบ', () => {
-  it('ตารางมี checkbox + หัวคอลัมน์ User/Rich Menu/Status/Chat Mode/Since/Last Active + refollow badge', async () => {
+  it('ตารางมี checkbox + หัวคอลัมน์ ภาษาไทย + refollow badge', async () => {
     render(<FriendsClient />);
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('checkbox').length).toBeGreaterThanOrEqual(2);
     expect(within(table).getAllByText('กลับมา 2 ครั้ง').length).toBe(2);
-    for (const head of ['User', 'Status', 'Chat Mode', 'Since', 'Last Active']) {
+    for (const head of ['ชื่อ', 'สถานะ', 'ผู้ตอบ', 'ติดตามเมื่อ', 'ใช้งานล่าสุด']) {
       expect(within(table).getByText(head)).toBeInTheDocument();
     }
-    expect(within(table).getAllByText('BOT').length).toBe(2);
-    expect(within(table).getAllByText('ACTIVE').length).toBe(2);
+    expect(within(table).getAllByText('บอท').length).toBe(2);
+    expect(within(table).getAllByText('ติดตามอยู่').length).toBe(2);
     expect(within(table).getAllByText('5 เม.ย. 2569').length).toBe(2);
   });
 
@@ -84,10 +84,10 @@ describe('FriendsClient bulk ระบบต้นแบบ', () => {
     const boxes = within(screen.getByRole('table')).getAllByRole('checkbox');
     await user.click(boxes[1]!);
     await user.click(boxes[2]!);
-    await user.click(screen.getByRole('button', { name: 'กำหนด Rich Menu' }));
+    await user.click(screen.getByRole('button', { name: 'กำหนดริชเมนู' }));
     expect(await screen.findByText('กำหนดริชเมนู 2 คน')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('combobox', { name: 'เลือก Rich Menu (bulk)' }));
+    await user.click(screen.getByRole('combobox', { name: 'เลือกริชเมนู' }));
     await user.click(await screen.findByRole('option', { name: 'เมนูหลัก' }));
     await user.click(screen.getByRole('button', { name: 'ยืนยันกำหนด' }));
 
@@ -112,10 +112,10 @@ describe('FriendsClient bulk ระบบต้นแบบ', () => {
 
     const boxes = within(screen.getByRole('table')).getAllByRole('checkbox');
     await user.click(boxes[1]!);
-    await user.click(screen.getByRole('button', { name: 'กำหนด Rich Menu' }));
+    await user.click(screen.getByRole('button', { name: 'กำหนดริชเมนู' }));
     expect(await screen.findByText('กำหนดริชเมนู 1 คน')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('combobox', { name: 'เลือก Rich Menu (bulk)' }));
+    await user.click(screen.getByRole('combobox', { name: 'เลือกริชเมนู' }));
     const unavailable = await screen.findByRole('option', { name: /ใช้ไม่ได้/ });
     expect(unavailable).toHaveAttribute('data-disabled');
   });

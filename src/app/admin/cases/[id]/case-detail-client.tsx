@@ -35,6 +35,7 @@ import {
   type CaseStatus,
 } from '@/lib/cases/state-machine';
 import type { UserRole } from '@/lib/auth/roles';
+import { ROLE_LABELS_TH } from '@/components/admin/role-badge';
 import { ResolutionPhotoManager } from '@/components/admin/resolution-photo-manager';
 import type { ResolutionPhoto } from '@/lib/cases/resolution-photos';
 
@@ -218,7 +219,7 @@ export function CaseDetailClient({
                       className={!check.ok ? 'opacity-50' : ''}
                     >
                       {STATUS_LABELS_TH[s]}
-                      {!check.ok && ' (ไม่อนุญาต)'}
+                      {!check.ok && (s === currentStatus ? ' (สถานะปัจจุบัน)' : ' (ยังเปลี่ยนไม่ได้)')}
                     </SelectItem>
                   );
                 })}
@@ -295,7 +296,7 @@ export function CaseDetailClient({
                 <SelectItem value="__unassign__">(ยังไม่มอบหมาย)</SelectItem>
                 {officers.map((o) => (
                   <SelectItem key={o.id} value={o.id}>
-                    {o.fullName} · {o.role}
+                    {o.fullName} · {ROLE_LABELS_TH[o.role]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -512,8 +513,8 @@ export function CaseDetailClient({
             <span>เผยแพร่ให้ประชาชนเห็น</span>
           </label>
           <p id="comment-public-hint" className="-mt-1 text-xs text-muted">
-            ค่าเริ่มต้นคือหมายเหตุภายใน — ติ๊กแล้วข้อความจะถูกส่งออกทาง API สาธารณะที่
-            ใครมีเลขติดตามก็เรียกดูได้ ห้ามระบุชื่อ เบอร์โทร หรือที่อยู่ของบุคคลอื่น
+            ถ้าไม่ติ๊ก เจ้าหน้าที่เห็นเท่านั้น ถ้าติ๊ก ทุกคนที่มีเลขติดตามจะอ่านข้อความนี้ได้
+            ห้ามระบุชื่อ เบอร์โทร หรือที่อยู่ของบุคคลอื่น
           </p>
           {commentState.error && <ErrorText>{commentState.error}</ErrorText>}
           {commentState.success && <SuccessText>{commentState.success}</SuccessText>}

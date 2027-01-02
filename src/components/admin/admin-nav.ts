@@ -17,6 +17,8 @@ import {
   ListChecks,
   ContactRound,
   PanelTop,
+  CalendarClock,
+  Scaling,
   MessageSquareText,
   MessageSquareReply,
   Award,
@@ -30,6 +32,7 @@ export type AdminTab =
   | 'dashboard'
   | 'reports'
   | 'pmqa'
+  | 'queue'
   | 'chat'
   | 'chat-histories'
   | 'friends'
@@ -87,7 +90,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { key: 'dashboard', label: 'แดชบอร์ด', href: '/admin', icon: BarChart3 },
       { key: 'reports', label: 'จัดการเรื่อง', href: '/admin/reports', icon: ClipboardList },
-      { key: 'pmqa', label: 'PMQA 4.0', href: '/admin/reports/pmqa', icon: Award },
+      { key: 'queue', label: 'คิวนัดหมายและนัดช่าง', href: '/admin/queue', icon: CalendarClock },
+      { key: 'pmqa', label: 'รายงานเกณฑ์ PMQA', href: '/admin/reports/pmqa', icon: Award },
     ],
   },
   {
@@ -101,7 +105,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { key: 'reply-objects', label: 'รูปแบบคำตอบ', href: '/admin/chatbot/reply-objects', icon: MessageSquareReply, supervisorOnly: true },
       { key: 'canned-responses', label: 'ข้อความสำเร็จรูป', href: '/admin/chatbot/canned-responses', icon: MessageSquareText, supervisorOnly: true },
       { key: 'rich-menus', label: 'ริชเมนู', href: '/admin/chatbot/rich-menus', icon: PanelTop, supervisorOnly: true },
-      { key: 'friends', label: 'ประวัติเพื่อน', href: '/admin/friends', icon: UsersRound, supervisorOnly: true },
+      { key: 'friends', label: 'เพื่อน LINE', href: '/admin/friends', icon: UsersRound, supervisorOnly: true },
     ],
   },
   {
@@ -138,7 +142,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         superadminOnly: true,
       },
       { key: 'files', label: 'ไฟล์สื่อ', href: '/admin/files', icon: Image, supervisorOnly: true },
-      { key: 'image-resize', label: 'ย่อรูป', href: '/admin/image-resize', icon: Image, supervisorOnly: true },
+      { key: 'image-resize', label: 'ย่อรูป', href: '/admin/image-resize', icon: Scaling, supervisorOnly: true },
       { key: 'settings', label: 'ตั้งค่า', href: '/admin/settings', icon: Settings, supervisorOnly: true },
       { key: 'design', label: 'ระบบดีไซน์', href: '/admin/design', icon: Palette, supervisorOnly: true },
       { key: 'health', label: 'สุขภาพระบบ', href: '/admin/health', icon: HeartPulse, supervisorOnly: true },
@@ -183,19 +187,20 @@ interface ChromeRule {
 /**
  * ชื่อหน้าและแท็บที่ไฮไลต์ — ใช้โดย layout ที่ถือ sidebar ไว้ข้ามหน้า
  * กฎที่ prefix ยาวกว่าชนะ เพื่อให้หน้ารายละเอียดไม่ไปใช้ชื่อหน้ารายการ
+ * § ชื่อที่นี่ ชื่อในเมนู และ metadata.title ต้องเป็นคำเดียวกัน — มีเทสต์ใน admin-nav.test.ts คุมอยู่
  */
 const CHROME_RULES: ChromeRule[] = [
   { prefix: '/admin/chat', exact: true, active: 'chat', title: 'สนทนาสด', bleed: true },
   { prefix: '/admin/cases', active: 'reports', title: 'รายละเอียดเรื่อง' },
   { prefix: '/admin/reports/pmqa', active: 'pmqa', title: 'รายงานเกณฑ์ PMQA' },
   { prefix: '/admin/reports', active: 'reports', title: 'จัดการเรื่อง' },
-  { prefix: '/admin/queue', active: 'dashboard', title: 'คิวนัดหมายและนัดช่าง' },
+  { prefix: '/admin/queue', active: 'queue', title: 'คิวนัดหมายและนัดช่าง' },
   { prefix: '/admin/profile', active: 'profile', title: 'โปรไฟล์ของฉัน' },
   { prefix: '/admin/chatbot/broadcast/new', active: 'broadcast', title: 'สร้างประกาศ' },
-  { prefix: '/admin/chatbot/broadcast', exact: true, active: 'broadcast', title: 'ส่งประกาศ' },
-  { prefix: '/admin/chatbot/broadcast', active: 'broadcast', title: 'รายละเอียดบรอดแคสต์' },
+  { prefix: '/admin/chatbot/broadcast', exact: true, active: 'broadcast', title: 'บรอดแคสต์' },
+  { prefix: '/admin/chatbot/broadcast', active: 'broadcast', title: 'รายละเอียดประกาศ' },
   { prefix: '/admin/chatbot/auto-replies', exact: true, active: 'auto-replies', title: 'ตอบอัตโนมัติ' },
-  { prefix: '/admin/chatbot/auto-replies', active: 'auto-replies', title: 'รายละเอียดหมวด' },
+  { prefix: '/admin/chatbot/auto-replies', active: 'auto-replies', title: 'รายละเอียดหมวดเจตนา' },
   { prefix: '/admin/chatbot/reply-objects/new', active: 'reply-objects', title: 'สร้างรูปแบบคำตอบ' },
   { prefix: '/admin/chatbot/reply-objects', active: 'reply-objects', title: 'รูปแบบคำตอบ' },
   { prefix: '/admin/chatbot/canned-responses', active: 'canned-responses', title: 'ข้อความสำเร็จรูป' },
@@ -207,7 +212,7 @@ const CHROME_RULES: ChromeRule[] = [
   { prefix: '/admin/friends', active: 'friends', title: 'รายละเอียดเพื่อน' },
   { prefix: '/admin/chat-histories', active: 'chat-histories', title: 'ประวัติการสนทนา' },
   { prefix: '/admin/chatbot', active: 'chatbot', title: 'ภาพรวมแชทบอท' },
-  { prefix: '/admin/citizens', active: 'citizens', title: 'จัดการบัญชีประชาชน' },
+  { prefix: '/admin/citizens', active: 'citizens', title: 'บัญชีประชาชน' },
   { prefix: '/admin/users', active: 'users', title: 'จัดการผู้ใช้' },
   { prefix: '/admin/responsible', active: 'responsible', title: 'ผู้รับผิดชอบย้อนหลัง' },
   { prefix: '/admin/health', active: 'health', title: 'สุขภาพระบบ' },
@@ -217,7 +222,7 @@ const CHROME_RULES: ChromeRule[] = [
   { prefix: '/admin/image-resize', active: 'image-resize', title: 'ย่อรูป' },
   { prefix: '/admin/files', active: 'files', title: 'ไฟล์สื่อ' },
   { prefix: '/admin/audit', active: 'audit', title: 'ประวัติการกระทำ' },
-  { prefix: '/admin', exact: true, active: 'dashboard', title: 'แดชบอร์ดเจ้าหน้าที่' },
+  { prefix: '/admin', exact: true, active: 'dashboard', title: 'แดชบอร์ด' },
 ];
 
 export function resolveAdminChrome(pathname: string): { active: AdminTab; title: string; bleed: boolean } {
@@ -232,7 +237,7 @@ export function resolveAdminChrome(pathname: string): { active: AdminTab; title:
     rule.exact ? path === rule.prefix : path === rule.prefix || path.startsWith(`${rule.prefix}/`),
   ).sort((a, b) => b.prefix.length - a.prefix.length || Number(Boolean(b.exact)) - Number(Boolean(a.exact)))[0];
   if (hit) return { active: hit.active, title: hit.title, bleed: Boolean(hit.bleed) };
-  return { active: 'dashboard', title: 'แดชบอร์ดเจ้าหน้าที่', bleed: false };
+  return { active: 'dashboard', title: 'แดชบอร์ด', bleed: false };
 }
 
 /** คำนำหน้าชื่อไทยที่ไม่ควรกลายเป็นอักษรย่อบน avatar */

@@ -103,8 +103,8 @@ export function AutoRepliesClient() {
           role="status"
           className={`rounded-lg px-4 py-3 text-sm font-medium ${
             feedback.type === 'success'
-              ? 'bg-success/10 text-success'
-              : 'bg-danger/10 text-danger'
+              ? 'bg-success-soft text-success-ink'
+              : 'bg-danger-soft text-danger-ink'
           }`}
         >
           {feedback.msg}
@@ -148,8 +148,8 @@ export function AutoRepliesClient() {
               <thead>
                 <tr className="border-b border-border text-xs uppercase text-muted">
                   <th className="px-3 py-2 font-medium">คำถาม</th>
-                  <th className="px-3 py-2 font-medium">Keywords</th>
-                  <th className="px-3 py-2 text-center font-medium">Hit</th>
+                  <th className="px-3 py-2 font-medium">คำสำคัญ</th>
+                  <th className="px-3 py-2 text-center font-medium">ใช้ตอบ (ครั้ง)</th>
                   <th className="px-3 py-2 text-center font-medium">ลำดับ</th>
                   <th className="px-3 py-2 text-center font-medium">สถานะ</th>
                   <th className="px-3 py-2 text-right font-medium">จัดการ</th>
@@ -183,8 +183,8 @@ export function AutoRepliesClient() {
                       <span
                         className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
                           item.isActive
-                            ? 'bg-success/10 text-success'
-                            : 'bg-danger/10 text-danger'
+                            ? 'bg-success-soft text-success-ink'
+                            : 'bg-danger-soft text-danger-ink'
                         }`}
                       >
                         {item.isActive ? 'ใช้งาน' : 'ปิด'}
@@ -205,7 +205,7 @@ export function AutoRepliesClient() {
                             className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-danger/10"
                             aria-label={`ปิดใช้งาน ${item.question}`}
                           >
-                            <Trash2 className="h-4 w-4 text-danger" />
+                            <Trash2 className="h-4 w-4 text-danger-ink" />
                           </button>
                         )}
                       </div>
@@ -247,7 +247,7 @@ export function AutoRepliesClient() {
             </div>
 
             <div>
-              <Label htmlFor="faq-keywords">Keywords (คั่นด้วย comma)</Label>
+              <Label htmlFor="faq-keywords">คำสำคัญ (คั่นด้วยจุลภาค ,)</Label>
               <Input
                 id="faq-keywords"
                 value={form.keywords}

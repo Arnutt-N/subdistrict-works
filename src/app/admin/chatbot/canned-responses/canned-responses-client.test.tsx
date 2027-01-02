@@ -49,11 +49,10 @@ beforeEach(() => {
 });
 
 describe('CannedResponsesClient ตาราง ระบบต้นแบบ', () => {
-  it('หัวตาราง 6 คอลัมน์ + PageHeader + แถว /shortcut + หมวดหมู่/ใช้ไป', async () => {
+  it('หัวตาราง 6 คอลัมน์ + แถว /shortcut + หมวดหมู่/ใช้ไป', async () => {
     fetchCannedResponses.mockResolvedValue([item()]);
     render(<CannedResponsesClient />);
     expect(await screen.findByText('/hello')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'ข้อความสำเร็จรูป' })).toBeInTheDocument();
     expect(screen.getByText('ชอร์ตคัต')).toBeInTheDocument();
     expect(screen.getByText('ข้อความ')).toBeInTheDocument();
     expect(screen.getByText('หมวดหมู่')).toBeInTheDocument();

@@ -110,8 +110,8 @@ test.describe('admin friends page', () => {
     const unfollowedRow = page.getByRole('row').filter({
       has: page.getByRole('link', { name: NAME_UNFOLLOWED, exact: true }),
     });
-    await expect(followingRow.getByRole('cell', { name: 'ACTIVE', exact: true })).toBeVisible({ timeout: 20_000 });
-    await expect(unfollowedRow.getByRole('cell', { name: 'UNFOLLOWED', exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(followingRow.getByRole('cell', { name: 'ติดตามอยู่', exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(unfollowedRow.getByRole('cell', { name: 'เลิกติดตาม', exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
   test('search narrows the friends table', async ({ page }) => {

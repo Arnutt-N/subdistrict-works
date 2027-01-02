@@ -420,7 +420,7 @@ export async function syncRichMenu(
 export async function uploadMenuImage(id: string, imageBuffer: Buffer, imageUrl?: string): Promise<{ ok: boolean; error?: string; code?: 'line_unavailable' }> {
   const db = await getDb();
   const [menu] = await db.select({ lineRichMenuId: richMenus.lineRichMenuId }).from(richMenus).where(eq(richMenus.id, id)).limit(1);
-  if (!menu?.lineRichMenuId) return { ok: false, error: 'ต้อง sync ก่อนอัปโหลดรูป' };
+  if (!menu?.lineRichMenuId) return { ok: false, error: 'ต้องซิงค์เมนูก่อนอัปโหลดรูป' };
 
   try {
     await uploadLineRichMenuImage(menu.lineRichMenuId, imageBuffer);
@@ -447,7 +447,7 @@ export function formatPublishRichMenuError(err: unknown): string {
 export async function publishRichMenu(id: string): Promise<{ ok: boolean; error?: string; code?: 'line_unavailable' }> {
   const db = await getDb();
   const [menu] = await db.select({ lineRichMenuId: richMenus.lineRichMenuId }).from(richMenus).where(eq(richMenus.id, id)).limit(1);
-  if (!menu?.lineRichMenuId) return { ok: false, error: 'ต้อง sync ก่อน publish' };
+  if (!menu?.lineRichMenuId) return { ok: false, error: 'ต้องซิงค์เมนูก่อนตั้งเป็นเมนูหลัก' };
 
   try {
     await setDefaultLineRichMenu(menu.lineRichMenuId);
@@ -473,8 +473,8 @@ async function resolveAliasTarget(
     .where(eq(richMenus.id, menuId))
     .limit(1);
   // § เป้าต้อง sync แล้ว — alias ชี้เมนูที่ LINE ไม่มีคือเมนูตาย
-  if (!menu?.lineRichMenuId) return { ok: false, error: 'เมนูเป้าหมายต้อง sync ก่อน' };
-  if (menu.syncStatus !== 'synced') return { ok: false, error: 'เมนูเป้าหมายยัง sync ไม่สำเร็จ' };
+  if (!menu?.lineRichMenuId) return { ok: false, error: 'ต้องซิงค์เมนูปลายทางก่อน' };
+  if (menu.syncStatus !== 'synced') return { ok: false, error: 'เมนูปลายทางยังซิงค์ไม่สำเร็จ' };
   return { ok: true, lineRichMenuId: menu.lineRichMenuId };
 }
 
@@ -482,7 +482,7 @@ export async function createMenuAlias(
   aliasId: string,
   menuId: string,
 ): Promise<{ ok: boolean; error?: string; code?: 'duplicate' | 'line_unavailable' }> {
-  if (!isValidAliasId(aliasId)) return { ok: false, error: 'ชื่อ alias ใช้ได้แค่ a-z A-Z 0-9 _ - ยาวไม่เกิน 50' };
+  if (!isValidAliasId(aliasId)) return { ok: false, error: 'ชื่อนามแฝงใช้ได้แค่ a-z A-Z 0-9 _ - ยาวไม่เกิน 50 ตัว' };
   const db = await getDb();
   // § เช็ค local ก่อนยิง LINE — ซ้ำตอบ 409 สะอาด ไม่สร้าง orphan (interrogate A-5)
   const [existing] = await db
@@ -490,7 +490,7 @@ export async function createMenuAlias(
     .from(richMenuAliases)
     .where(eq(richMenuAliases.aliasId, aliasId))
     .limit(1);
-  if (existing) return { ok: false, error: 'ชื่อ alias นี้มีแล้ว', code: 'duplicate' };
+  if (existing) return { ok: false, error: 'มีนามแฝงชื่อนี้แล้ว', code: 'duplicate' };
   const target = await resolveAliasTarget(db, menuId);
   if (!target.ok) return target;
   try {
@@ -505,7 +505,7 @@ export async function createMenuAlias(
         await db.insert(richMenuAliases).values({ id: generateId(), aliasId, richMenuId: menuId });
         return { ok: true };
       } catch {
-        return { ok: false, error: 'บันทึก alias ในระบบไม่สำเร็จ กรุณาลองใหม่' };
+        return { ok: false, error: 'บันทึกนามแฝงไม่สำเร็จ กรุณาลองใหม่' };
       }
     }
     return { ok: false, error: err instanceof Error ? err.message : 'create alias failed' };
@@ -519,7 +519,7 @@ export async function createMenuAlias(
     if (!remote || remote.richMenuId === target.lineRichMenuId) {
       await deleteAliasOnLine(aliasId).catch(() => {});
     }
-    return { ok: false, error: 'บันทึก alias ในระบบไม่สำเร็จ กรุณาลองใหม่' };
+    return { ok: false, error: 'บันทึกนามแฝงไม่สำเร็จ กรุณาลองใหม่' };
   }
   return { ok: true };
 }
@@ -534,7 +534,7 @@ export async function repointMenuAlias(
     .from(richMenuAliases)
     .where(eq(richMenuAliases.aliasId, aliasId))
     .limit(1);
-  if (!row) return { ok: false, error: 'ไม่พบ alias นี้ในระบบ' };
+  if (!row) return { ok: false, error: 'ไม่พบนามแฝงนี้ในระบบ' };
   const target = await resolveAliasTarget(db, menuId);
   if (!target.ok) return target;
   try {
@@ -565,7 +565,7 @@ export async function deleteMenuAlias(
     .from(richMenuAliases)
     .where(eq(richMenuAliases.aliasId, aliasId))
     .limit(1);
-  if (!row) return { ok: false, error: 'ไม่พบ alias นี้ในระบบ', code: 'not_found' };
+  if (!row) return { ok: false, error: 'ไม่พบนามแฝงนี้ในระบบ', code: 'not_found' };
   // § ลบฝั่ง LINE ก่อน (404 = ไปแล้ว) แล้วค่อยลบแถว local — สลับกันจะเหลือขยะบน LINE
   try {
     await deleteAliasOnLine(aliasId);

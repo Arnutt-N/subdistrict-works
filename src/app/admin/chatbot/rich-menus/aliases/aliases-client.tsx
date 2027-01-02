@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '@/app/admin/_lib/admin-api';
 import { isValidAliasId } from '@/lib/contracts';
-import { isSyncedMenu } from '../rich-menu-state';
+import { isSyncedMenu, SYNC_FAILED, SYNC_SYNCED } from '../rich-menu-state';
 import { useResource } from '@/app/admin/_lib/use-resource';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { PageHeader } from '@/components/admin/page-header';
@@ -16,6 +16,10 @@ import { Input } from '@/components/ui/field';
 import { SelectField } from '@/components/ui/select';
 import { cn } from '@/lib/cn';
 
+function aliasSyncLabel(status: string | null): string {
+  if (status === SYNC_SYNCED) return 'ซิงค์แล้ว';
+  return status === SYNC_FAILED ? 'ซิงค์ไม่สำเร็จ' : 'รอซิงค์';
+}
 
 export function RichMenuAliasesClient() {
   const [aliasId, setAliasId] = useState('');
@@ -37,11 +41,11 @@ export function RichMenuAliasesClient() {
 
   async function handleCreate() {
     if (!isValidAliasId(aliasId.trim())) {
-      setFormError('alias id ใช้ได้เฉพาะ a-z A-Z 0-9 _ - ความยาว 1-50 ตัว');
+      setFormError('ชื่อนามแฝงใช้ได้เฉพาะ a-z A-Z 0-9 _ - ความยาว 1-50 ตัว');
       return;
     }
     if (!aliasTarget) {
-      setFormError('เลือกเมนูที่ sync ไป LINE แล้วเป็นปลายทาง');
+      setFormError('เลือกเมนูที่ซิงค์ไป LINE แล้วเป็นปลายทาง');
       return;
     }
     setFormError(null);
@@ -87,10 +91,7 @@ export function RichMenuAliasesClient() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Rich Menu Aliases"
-        subtitle="ชื่อย่อสำหรับสลับเมนูแบบแท็บ (richmenuswitch)"
-      >
+      <PageHeader subtitle="ชื่อย่อที่ปุ่มในเมนูหนึ่งใช้สลับไปอีกเมนู">
         <Link href="/admin/chatbot/rich-menus">
           <Button variant="ghost" size="sm" className="gap-1.5">
             <ArrowLeft className="h-4 w-4" /> กลับไปหน้าเมนู
@@ -99,26 +100,26 @@ export function RichMenuAliasesClient() {
       </PageHeader>
 
       {formError && (
-        <p role="alert" className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
           {formError}
         </p>
       )}
 
       <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-ink">สร้าง Alias ใหม่</h2>
+        <h2 className="text-sm font-bold text-ink">สร้างนามแฝงใหม่</h2>
         {syncedMenus.length === 0 && !loading ? (
           <p className="text-xs text-warning-ink">
-            ยังไม่มีเมนูที่ sync ไป LINE -{' '}
+            ยังไม่มีเมนูที่ซิงค์ไป LINE -{' '}
             <Link href="/admin/chatbot/rich-menus" className="font-bold underline">
-              sync เมนูอย่างน้อย 1 อัน
+              ซิงค์เมนูอย่างน้อย 1 เมนู
             </Link>{' '}
-            ก่อนจึงจะสร้าง alias ได้
+            ก่อนจึงจะสร้างนามแฝงได้
           </p>
         ) : (
           <div className="flex flex-col gap-3 md:flex-row md:items-end">
             <div className="flex-1">
               <label htmlFor="alias-id" className="text-xs font-bold uppercase tracking-wider text-muted">
-                Alias ID
+                ชื่อนามแฝง
               </label>
               <Input
                 id="alias-id"
@@ -157,7 +158,7 @@ export function RichMenuAliasesClient() {
         <AdminErrorState error={aliasesError} errorCode={aliasesErrorCode} onRetry={() => { void aliasesRes.reload(); void menusRes.reload(); }} />
       ) : aliases.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-12 text-center">
-          <p className="text-sm text-muted">ยังไม่มี alias ในระบบ</p>
+          <p className="text-sm text-muted">ยังไม่มีนามแฝงในระบบ</p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
@@ -165,9 +166,9 @@ export function RichMenuAliasesClient() {
             <table className="w-full min-w-150 text-left">
               <thead>
                 <tr className="border-b border-border/50 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th scope="col" className="px-4 py-3">Alias ID</th>
+                  <th scope="col" className="px-4 py-3">ชื่อนามแฝง</th>
                   <th scope="col" className="px-4 py-3">ชี้ไปที่เมนู</th>
-                  <th scope="col" className="px-4 py-3 text-center">สถานะ Sync</th>
+                  <th scope="col" className="px-4 py-3 text-center">การซิงค์</th>
                   <th scope="col" className="px-4 py-3 text-center">จัดการ</th>
                 </tr>
               </thead>
@@ -194,18 +195,18 @@ export function RichMenuAliasesClient() {
                       <span
                         className={cn(
                           'rounded-full border px-2.5 py-1 text-xs font-bold',
-                          alias.syncStatus === 'synced'
+                          alias.syncStatus === SYNC_SYNCED
                             ? 'border-success/30 bg-success-soft text-success-ink'
                             : 'border-warning/40 bg-warning-soft text-warning-ink',
                         )}
                       >
-                        {(alias.syncStatus ?? 'pending').toUpperCase()}
+                        {aliasSyncLabel(alias.syncStatus)}
                       </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <IconButton
                         intent="danger"
-                        aria-label={`ลบ alias ${alias.aliasId}`}
+                        aria-label={`ลบนามแฝง ${alias.aliasId}`}
                         onClick={() => setDeleteTarget(alias.aliasId)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -223,8 +224,8 @@ export function RichMenuAliasesClient() {
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title="ยืนยันการลบ Alias"
-        description="ลบ alias นี้แล้วพื้นที่เมนูที่ตั้งเป็น 'สลับเมนู' ไปยัง alias นี้จะใช้ไม่ได้ ต้องการลบหรือไม่?"
+        title="ลบนามแฝง"
+        description="ปุ่ม 'สลับเมนู' ที่อ้างนามแฝงนี้จะใช้ไม่ได้ ต้องการลบหรือไม่?"
         confirmText="ลบ"
         danger
         busy={deleting}

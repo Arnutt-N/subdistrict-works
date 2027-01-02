@@ -134,7 +134,7 @@ export function ResolutionPhotoManager({
         {!storageConfigured && (
           <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-warning-soft bg-warning-soft/20 p-3 text-xs text-warning-ink">
             <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-            <p>ระบบจัดเก็บไฟล์ยังไม่ได้ตั้งค่า (Object Storage) การอัปโหลดภาพจะไม่สามารถใช้งานได้</p>
+            <p>ระบบจัดเก็บไฟล์ยังไม่ได้ตั้งค่า การอัปโหลดภาพจะไม่สามารถใช้งานได้</p>
           </div>
         )}
 
@@ -155,7 +155,7 @@ export function ResolutionPhotoManager({
                     : 'border-border bg-surface text-muted hover:bg-surface-sunken hover:text-ink',
                 )}
               >
-                <span>ภาพก่อนดำเนินการ (Before)</span>
+                <span>ภาพก่อนดำเนินการ</span>
               </button>
               <button
                 type="button"
@@ -169,7 +169,7 @@ export function ResolutionPhotoManager({
                     : 'border-border bg-surface text-muted hover:bg-surface-sunken hover:text-ink',
                 )}
               >
-                <span>ภาพหลังดำเนินการ (After)</span>
+                <span>ภาพหลังดำเนินการ</span>
               </button>
             </div>
           </fieldset>
@@ -271,7 +271,7 @@ export function ResolutionPhotoManager({
             <div className="rounded-xl border border-border bg-surface p-4">
               <div className="mb-3 flex items-center justify-between">
                 <span className="inline-flex items-center rounded-md bg-accent-sunken px-2.5 py-1 text-xs font-bold text-accent-strong">
-                  ก่อนดำเนินการ (Before) · {beforePhotos.length}
+                  ก่อนดำเนินการ · {beforePhotos.length}
                 </span>
               </div>
               {beforePhotos.length === 0 ? (
@@ -294,7 +294,7 @@ export function ResolutionPhotoManager({
             <div className="rounded-xl border border-border bg-surface p-4">
               <div className="mb-3 flex items-center justify-between">
                 <span className="inline-flex items-center rounded-md bg-success-soft px-2.5 py-1 text-xs font-bold text-success-ink">
-                  หลังดำเนินการ (After) · {afterPhotos.length}
+                  หลังดำเนินการ · {afterPhotos.length}
                 </span>
               </div>
               {afterPhotos.length === 0 ? (
@@ -350,7 +350,7 @@ export function ResolutionPhotoManager({
                         : 'bg-success-soft text-success-ink',
                     )}
                   >
-                    {viewingPhoto.tag === 'before' ? 'ก่อนดำเนินการ (Before)' : 'หลังดำเนินการ (After)'}
+                    {viewingPhoto.tag === 'before' ? 'ก่อนดำเนินการ' : 'หลังดำเนินการ'}
                   </span>
                   <span className="text-xs text-muted">
                     {formatThaiDateTimeShort(new Date(viewingPhoto.uploadedAt))}

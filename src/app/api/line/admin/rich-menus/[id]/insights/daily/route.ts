@@ -31,7 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   );
   if (!menu) return NextResponse.json({ error: 'ไม่พบ rich menu' }, { status: 404 });
   if (!menu.lineRichMenuId) {
-    return NextResponse.json({ error: 'ต้อง sync เมนูไป LINE ก่อนดูสถิติ' }, { status: 409 });
+    return NextResponse.json({ error: 'ต้องซิงค์เมนูไป LINE ก่อนดูสถิติ' }, { status: 409 });
   }
 
   try {

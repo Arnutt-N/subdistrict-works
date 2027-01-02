@@ -94,7 +94,7 @@ export function LifecycleStackedBar({ statusItems }: LifecycleStackedBarProps) {
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-sunken text-accent-strong">
             <Layers className="h-4 w-4" aria-hidden="true" />
           </span>
-          <h2 className="text-base font-bold text-ink">วงจรขั้นตอนการดำเนินงาน (Lifecycle Funnel)</h2>
+          <h2 className="text-base font-bold text-ink">วงจรขั้นตอนการดำเนินงาน</h2>
         </div>
         <span className="text-xs text-muted">
           สัดส่วนเรื่องตาม 4 ลำดับขั้นตอนการจัดการ

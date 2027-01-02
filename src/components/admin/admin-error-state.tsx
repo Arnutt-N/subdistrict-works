@@ -46,7 +46,7 @@ export function AdminErrorState({
       role="alert"
       className="rounded-xl border border-dashed border-danger-ink/30 bg-danger-soft/50 p-12 text-center"
     >
-      <AlertTriangle className="mx-auto h-8 w-8 text-danger" aria-hidden="true" />
+      <AlertTriangle className="mx-auto h-8 w-8 text-danger-ink" aria-hidden="true" />
       <p className="mt-2 text-sm font-semibold text-danger-ink">{error}</p>
       <div className="mt-4 flex items-center justify-center gap-2">
         {isSessionExpired ? (

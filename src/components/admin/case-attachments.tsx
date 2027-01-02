@@ -46,7 +46,7 @@ export function CaseAttachments({ attachments, storageConfigured }: CaseAttachme
           <div>
             <p className="font-semibold text-warning-ink">ไม่สามารถแสดงภาพถ่ายหลักฐานได้</p>
             <p className="mt-1 text-muted">
-              มีไฟล์แนบ {attachments.length} รายการ แต่ระบบจัดเก็บไฟล์ (Object Storage) ยังไม่ได้เปิดใช้งาน กรุณาตั้งค่า S3 ในระบบ
+              มีไฟล์แนบ {attachments.length} รายการ แต่ระบบจัดเก็บไฟล์ยังไม่ได้เปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ
             </p>
           </div>
         </div>

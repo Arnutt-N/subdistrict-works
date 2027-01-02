@@ -77,7 +77,7 @@
   --color-success-soft: oklch(94% 0.04 160);
   --color-warning: oklch(82% 0.14 80);
   --color-warning-soft: oklch(95% 0.05 80);
-  --color-danger: oklch(60% 0.22 25);
+  --color-danger: oklch(57% 0.21 25);
   --color-danger-soft: oklch(95% 0.05 25);
   /* § ไม่มี --color-info โดยตั้งใจ — เคยมีค่าเท่ากับ --color-accent เป๊ะในธีม light
    * ซึ่งเป็นบั๊กแบบเดียวกับที่ accent เคยชนกับ success และไม่มีที่ไหนใช้เลย

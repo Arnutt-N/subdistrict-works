@@ -197,7 +197,7 @@ export function TagPicker({
       )}
 
       {error && (
-        <p className="text-xs font-medium text-danger" role="alert">
+        <p className="text-xs font-medium text-danger-ink" role="alert">
           {error}
         </p>
       )}

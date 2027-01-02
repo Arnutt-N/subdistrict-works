@@ -7,6 +7,7 @@ import { useResource } from '@/app/admin/_lib/use-resource';
 import { PageHeader } from '@/components/admin/page-header';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { KpiCard } from '@/components/admin/kpi-card';
+import { replyObjectTypeLabel } from '@/lib/line/reply-object-validation';
 import { readinessOf } from './auto-replies/readiness';
 
 export function ChatbotDashboardClient() {
@@ -26,7 +27,7 @@ export function ChatbotDashboardClient() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Chatbot Overview" subtitle="จัดการคำตอบอัตโนมัติและข้อความ Flex ของ LINE OA" />
+      <PageHeader subtitle="คำตอบอัตโนมัติและรูปแบบคำตอบที่บอทของ LINE OA ใช้อยู่" />
 
       {(replyObjectsError ?? intentsError) && (
         <AdminErrorState error={(replyObjectsError ?? intentsError)!} errorCode={replyObjectsRes.errorCode ?? intentsRes.errorCode} onRetry={() => { void replyObjectsRes.reload(); void intentsRes.reload(); }} variant="inline" />
@@ -35,15 +36,15 @@ export function ChatbotDashboardClient() {
       <div className="grid gap-4 md:grid-cols-3">
         <Link href="/admin/chatbot/reply-objects" className="block">
           <KpiCard
-            label="Reply Objects"
+            label="รูปแบบคำตอบ"
             value={replyObjects.length}
             icon={Package}
-            hint="Flex Messages & Images"
+            hint="ข้อความ รูปภาพ และ Flex"
           />
         </Link>
         <Link href="/admin/chatbot/auto-replies" className="block">
           <KpiCard
-            label="Intent Categories"
+            label="หมวดเจตนา"
             value={intents.length}
             icon={Tags}
             hint={`${activeIntents.length} หมวดที่เปิดใช้`}
@@ -51,7 +52,7 @@ export function ChatbotDashboardClient() {
           />
         </Link>
         <KpiCard
-          label="Active Responses"
+          label="คำตอบที่เปิดใช้"
           value={activeResponses}
           icon={MessageSquare}
           hint="คำตอบในหมวดที่เปิดใช้"
@@ -63,18 +64,18 @@ export function ChatbotDashboardClient() {
           <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
             <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
               <span className="h-5 w-1 rounded-full bg-accent-strong" aria-hidden="true" />
-              Recent Templates
+              รูปแบบคำตอบล่าสุด
             </h2>
             <Link
               href="/admin/chatbot/reply-objects"
               className="text-xs font-medium uppercase tracking-wide text-accent-strong hover:underline"
             >
-              View All
+              ดูทั้งหมด
             </Link>
           </div>
           {replyObjectsError ? null : replyObjects.length === 0 ? (
             <p className="px-5 py-8 text-center text-sm text-muted">
-              ยังไม่มี Reply Object -{' '}
+              ยังไม่มีรูปแบบคำตอบ -{' '}
               <Link href="/admin/chatbot/reply-objects/new" className="font-semibold text-accent-strong hover:underline">
                 สร้างเทมเพลตแรก
               </Link>
@@ -92,11 +93,11 @@ export function ChatbotDashboardClient() {
                         <p className="truncate text-sm font-medium text-ink" title={obj.name ?? obj.objectId}>
                           {obj.name ?? obj.objectId}
                         </p>
-                        <p className="truncate font-mono text-xs text-muted" title={obj.objectId}>${obj.objectId}</p>
+                        <p className="truncate font-mono text-xs text-muted" title={obj.objectId}>{obj.objectId}</p>
                       </div>
                     </div>
-                    <span className="flex-none rounded-sm bg-surface-sunken px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-muted">
-                      {obj.objectType}
+                    <span className="flex-none rounded-sm bg-surface-sunken px-2 py-0.5 text-xs font-medium text-muted">
+                      {replyObjectTypeLabel(obj.objectType)}
                     </span>
                   </div>
                 </li>
@@ -109,13 +110,13 @@ export function ChatbotDashboardClient() {
           <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
             <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
               <span className="h-5 w-1 rounded-full bg-accent-strong" aria-hidden="true" />
-              Active Intents
+              หมวดเจตนาที่เปิดใช้
             </h2>
             <Link
               href="/admin/chatbot/auto-replies"
               className="text-xs font-medium uppercase tracking-wide text-accent-strong hover:underline"
             >
-              Manage
+              จัดการ
             </Link>
           </div>
           {intentsError ? null : intents.length === 0 ? (
@@ -142,7 +143,7 @@ export function ChatbotDashboardClient() {
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-ink" title={item.name}>{item.name}</p>
                           <p className="text-xs text-muted">
-                            {item.keywords.length} keywords · {item.responses.length} responses
+                            {item.keywords.length} คำสำคัญ · {item.responses.length} คำตอบ
                           </p>
                         </div>
                       </div>

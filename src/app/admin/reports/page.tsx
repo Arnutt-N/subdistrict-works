@@ -45,6 +45,10 @@ function formatAge(date: Date, now: number): string {
   return `${Math.floor(diffHours / 24)} วัน`;
 }
 
+/** หัวตารางกับแถวใช้ค่าเดียวกัน คอลัมน์จึงตรงกันเสมอ */
+const CASE_GRID =
+  'xl:grid xl:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_11rem_1rem] xl:gap-4';
+
 export default async function CaseManagementPage({
   searchParams,
 }: {
@@ -130,6 +134,7 @@ export default async function CaseManagementPage({
   const rows = await db
     .select({
       id: cases.id,
+      trackingCode: cases.trackingCode,
       title: cases.title,
       location: cases.location,
       status: cases.status,
@@ -236,7 +241,7 @@ export default async function CaseManagementPage({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-ink/25 bg-danger-soft px-4 py-2.5 text-sm text-danger-ink">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 flex-shrink-0 text-danger-ink" aria-hidden="true" />
-              <span className="font-semibold">กำลังกรอง: เรื่องที่เกินกำหนดเวลา (SLA Breach)</span>
+              <span className="font-semibold">กำลังกรอง: เรื่องที่เลยกำหนดเวลา (SLA)</span>
             </div>
             <Link
               href="/admin/reports"
@@ -286,7 +291,7 @@ export default async function CaseManagementPage({
           </div>
         ) : (
           <div className="glass-panel overflow-hidden rounded-xl shadow-sm">
-            <div className="hidden border-b border-border bg-surface-sunken/60 px-4 py-3 text-sm font-semibold text-muted sm:grid sm:grid-cols-[2.5fr_1fr_1fr_1.2fr_auto_auto] sm:gap-4">
+            <div className={cn('hidden border-b border-border bg-surface-sunken/60 px-4 py-3 text-sm font-semibold text-muted', CASE_GRID)}>
               <span>เรื่อง</span>
               <span>หมวด</span>
               <span>ที่ตั้ง</span>
@@ -294,7 +299,9 @@ export default async function CaseManagementPage({
               <span className="text-right">สถานะ · อายุ</span>
               {/* คอลัมน์ที่ 6 ของหัวตาราง — คู่กับ ChevronRight ท้ายแถว
                   เดิมประกาศ 5 คอลัมน์แต่แต่ละแถวมี 6 ช่อง ลูกศรจึงตกไปขึ้นแถวใหม่
-                  ใต้ชื่อเรื่อง ทำให้ทุกแถวสูงเกินจริงและคอลัมน์เลื่อนไม่ตรงหัวตาราง */}
+                  ใต้ชื่อเรื่อง ทำให้ทุกแถวสูงเกินจริงและคอลัมน์เลื่อนไม่ตรงหัวตาราง
+                  § สองช่องท้ายต้องกว้างคงที่ — หัวกับแต่ละแถวเป็นคนละ grid ถ้าใช้ auto จะกว้างไม่เท่ากัน
+                  และหัวเลื่อนไม่ตรงคอลัมน์อีก ต่ำกว่า xl ที่ไม่พอ 6 ช่อง จึงยุบเป็นสองฝั่ง */}
               <span aria-hidden="true" />
             </div>
             <ul>
@@ -308,12 +315,13 @@ export default async function CaseManagementPage({
                     className={cn(
                       'block px-4 py-4 transition-colors duration-normal ease-out-expo',
                       'hover:bg-accent-sunken/60',
-                      'sm:grid sm:grid-cols-[2.5fr_1fr_1fr_1.2fr_auto_auto] sm:items-center sm:gap-4',
+                      'sm:flex sm:items-center sm:gap-4',
+                      CASE_GRID,
                     )}
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 sm:flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-sm font-medium text-muted">{item.id}</span>
+                        <span className="font-mono text-sm font-medium text-muted">{item.trackingCode ?? item.id}</span>
                         {item.priority === 'urgent' ? (
                           <span className="rounded-pill bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-danger-ink ring-1 ring-danger-ink/20 ring-inset">
                             ฉุกเฉิน
@@ -321,8 +329,8 @@ export default async function CaseManagementPage({
                         ) : null}
                       </div>
                       <p className="mt-0.5 truncate font-semibold text-ink" title={item.title}>{item.title}</p>
-                      {/* § A11Y-05: แสดงข้อมูลบริบทสำคัญบนจอมือถือ (หมวด, ที่ตั้ง, ผู้รับผิดชอบ) ให้เจ้าหน้าที่สแกนได้ทันที */}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted sm:hidden">
+                      {/* § A11Y-05: แสดงข้อมูลบริบทสำคัญบนจอที่ไม่มีคอลัมน์แยก (หมวด, ที่ตั้ง, ผู้รับผิดชอบ) ให้เจ้าหน้าที่สแกนได้ทันที */}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted xl:hidden">
                         {item.categoryName && <span>{item.categoryName}</span>}
                         {item.location && (
                           <span className="inline-flex min-w-0 items-center gap-1">
@@ -333,17 +341,17 @@ export default async function CaseManagementPage({
                         <span>{item.assigneeName ?? 'ยังไม่มอบหมาย'}</span>
                       </div>
                     </div>
-                    <span className="mt-1 hidden text-sm text-muted sm:mt-0 sm:block">
+                    <span className="hidden text-sm text-muted xl:block">
                       {item.categoryName ?? '—'}
                     </span>
-                    <span className="mt-1 hidden min-w-0 items-center gap-1 text-sm text-muted sm:mt-0 sm:flex">
+                    <span className="hidden min-w-0 items-center gap-1 text-sm text-muted xl:flex">
                       <MapPin className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
                       <span className="truncate" title={item.location ?? undefined}>{item.location}</span>
                     </span>
-                    <span className="mt-1 hidden truncate text-sm text-muted sm:mt-0 sm:block" title={item.assigneeName ?? 'ยังไม่มอบหมาย'}>
+                    <span className="hidden truncate text-sm text-muted xl:block" title={item.assigneeName ?? 'ยังไม่มอบหมาย'}>
                       {item.assigneeName ?? 'ยังไม่มอบหมาย'}
                     </span>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-0 sm:flex-col sm:items-end sm:gap-1">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-0 sm:flex-none sm:flex-col sm:items-end sm:gap-1">
                       <CaseStatusBadge status={item.status} />
                       <span
                         className={cn(

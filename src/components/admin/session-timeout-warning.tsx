@@ -58,7 +58,7 @@ export function SessionTimeoutWarning() {
       <div ref={dialogRef} className="w-full max-w-md rounded-lg border border-border bg-surface-raised p-6 shadow-overlay">
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-md bg-warning/15">
-            <AlertCircle className="h-6 w-6 text-warning" aria-hidden="true" />
+            <AlertCircle className="h-6 w-6 text-warning-ink" aria-hidden="true" />
           </div>
           <h2 id="session-timeout-title" className="text-lg font-semibold text-ink">
             เซสชันกำลังจะหมดอายุ
@@ -67,7 +67,7 @@ export function SessionTimeoutWarning() {
 
         <p id="session-timeout-desc" className="mb-4 text-muted">
           เซสชันของคุณจะหมดอายุในอีก{' '}
-          <span className="font-semibold tabular-nums text-danger">{formatTime(remainingSeconds)}</span> เนื่องจาก
+          <span className="font-semibold tabular-nums text-danger-ink">{formatTime(remainingSeconds)}</span> เนื่องจาก
           ไม่มีการใช้งาน — กด &quot;ใช้งานต่อ&quot; เพื่อเริ่มนับเวลาการไม่ใช้งานใหม่
         </p>
 

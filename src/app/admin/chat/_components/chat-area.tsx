@@ -86,7 +86,7 @@ export function ChatArea({
               <TooltipContent side="bottom">แสดงรายการสนทนา</TooltipContent>
             </Tooltip>
           )}
-          <ClipText className="text-sm font-bold text-ink">Live Chat Console</ClipText>
+          <ClipText className="text-sm font-bold text-ink">ห้องสนทนาของเจ้าหน้าที่</ClipText>
         </div>
         <span
           className={cn(
@@ -101,7 +101,7 @@ export function ChatArea({
           ) : (
             <WifiOff className="h-3 w-3" aria-hidden="true" />
           )}
-          {connected ? 'Connected' : 'กำลังเชื่อมต่อ...'}
+          {connected ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ...'}
         </span>
       </div>
 
@@ -115,7 +115,7 @@ export function ChatArea({
               <MessagesSquare className="h-9 w-9 text-accent" />
             </span>
             <div className="space-y-1">
-              <p className="text-base font-bold text-ink">Select a Conversation</p>
+              <p className="text-base font-bold text-ink">เลือกการสนทนา</p>
               <p className="max-w-sm text-sm text-muted">
                 เลือกรายการจากด้านซ้ายเพื่อดูข้อความและตอบกลับผู้ใช้ LINE
               </p>
@@ -126,7 +126,7 @@ export function ChatArea({
                 onClick={() => onQuickFilter('waiting')}
                 className="inline-flex items-center gap-1.5 rounded-pill border border-warning/40 bg-warning-soft px-3 py-1.5 text-xs font-semibold text-warning-ink hover:opacity-90"
               >
-                Waiting
+                รอรับ
                 <span className="rounded-pill bg-surface px-1.5 text-[10px] tabular-nums">{counts.waiting}</span>
               </button>
               <button
@@ -134,7 +134,7 @@ export function ChatArea({
                 onClick={() => onQuickFilter('active')}
                 className="inline-flex items-center gap-1.5 rounded-pill border border-success/30 bg-success-soft px-3 py-1.5 text-xs font-semibold text-success-ink hover:opacity-90"
               >
-                Active
+                กำลังคุย
                 <span className="rounded-pill bg-surface px-1.5 text-[10px] tabular-nums">{counts.active}</span>
               </button>
             </div>

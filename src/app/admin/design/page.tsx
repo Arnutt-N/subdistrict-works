@@ -14,7 +14,7 @@ export default async function DesignPage() {
     <AdminShell user={staffUser} active="design" title="ระบบดีไซน์">
       <div className="space-y-6">
         <p className="text-sm text-muted">
-          สี ส่วนประกอบ และผลตรวจ contrast ของระบบ — ค่าทั้งหมดอ่านจากที่เบราว์เซอร์แสดงจริง
+          สี ส่วนประกอบ และผลตรวจความคมชัดของสี — ค่าทั้งหมดอ่านจากที่เบราว์เซอร์แสดงจริง
           ใช้ปุ่มสลับธีมในการ์ดด้านล่างเพื่อดูค่าของธีมมืด
         </p>
         <DesignClient />
