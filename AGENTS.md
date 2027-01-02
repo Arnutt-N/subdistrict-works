@@ -196,6 +196,8 @@ Add a role or status **here**, never directly in `schema.ts`.
 
 `proxy.ts` **must** use `NextAuth(authConfig).auth`, not the `auth` export from `src/auth.ts` — the latter pulls in Node-only bcrypt/postgres, fails to decode the session cookie in edge runtime, and produces a login redirect loop.
 
+`proxy.ts` also strips the refreshed session cookie that Auth.js adds to every response. Without that, a request still in flight during logout (a menu prefetch, for example) writes the cookie back and `/admin` stays open. Clearing an expired cookie must still pass through. `src/proxy.test.ts` checks both against the real library.
+
 Session expiry is enforced by `token.expiresAt` inside the `jwt` callback (1 hour, or 30 days with "จดจำฉัน"), *not* by cookie `maxAge`. The cookie may outlive the session; the callback returns `null` to invalidate it.
 
 `authorize()` runs `bcrypt.compare` against a `DUMMY_HASH` even for nonexistent emails so failure timing is constant. Only **after** the password verifies does it reject citizen/inactive accounts — by throwing `IneligibleAccountSignin` (`src/lib/auth/login-errors.ts`, a `CredentialsSignin` subclass), so no JWT is ever issued to them. The login action maps the reason to a specific Thai message and an `ACCESS_DENIED` audit row; revealing it is not an enumeration oracle because the password is already proven. The eligibility rule itself is `loginDenialReason()` in `roles.ts`, shared with `resolveStaff`.
