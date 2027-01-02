@@ -13,7 +13,9 @@ import { PageHeader } from '@/components/admin/page-header';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { DetailModal } from '@/components/admin/detail-modal';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
-import { cn } from '@/lib/cn';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { DataTable } from '@/components/admin/data-table';
+import { StatusPill } from '@/components/admin/status-pill';
 import { fitRichMenuImage, RICH_MENU_FIT_GUIDANCE } from './rich-menu-image';
 import {
   menuStatusPill,
@@ -104,7 +106,7 @@ export function RichMenusClient() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader subtitle="เมนูรูปภาพที่แสดงใต้ช่องแชทของ LINE OA">
         <Link href="/admin/chatbot/rich-menus/aliases">
           <Button variant="ghost" size="sm" className="gap-1.5">
@@ -127,17 +129,7 @@ export function RichMenusClient() {
         onChange={handleImagePicked}
       />
 
-      {feedback && (
-        <div
-          role="status"
-          className={cn(
-            'rounded-lg px-4 py-3 text-sm font-medium',
-            feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink',
-          )}
-        >
-          {feedback.msg}
-        </div>
-      )}
+      <FeedbackNotice feedback={feedback} />
 
       {loading ? (
         <div className="py-12 text-center text-muted">กำลังโหลดข้อมูล...</div>
@@ -151,160 +143,148 @@ export function RichMenusClient() {
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-180 text-left">
-              <thead>
-                <tr className="border-b border-border/50 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th scope="col" className="w-40 px-4 py-3 text-center">ตัวอย่าง</th>
-                  <th scope="col" className="px-4 py-3">รายละเอียดเมนู</th>
-                  <th scope="col" className="px-4 py-3 text-center">สถานะ</th>
-                  <th scope="col" className="px-4 py-3 text-center">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/30">
-                {items.map((item) => {
-                  const pill = menuStatusPill(item);
-                  const action = primaryAction(item);
-                  const imageFailed = failedImages.has(item.id);
-                  return (
-                    <tr key={item.id} className="transition-colors hover:bg-accent/5">
-                      <td className="px-4 py-4">
-                        <div className="aspect-[250/168.6] w-32 overflow-hidden rounded-lg border border-border bg-surface-sunken">
-                          {item.lineRichMenuId && !imageFailed ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={`/api/line/admin/rich-menus/${item.id}/image?v=${imageRev}`}
-                              alt={item.name}
-                              className="h-full w-full object-cover"
-                              onError={() =>
-                                setFailedImages((prev) => new Set(prev).add(item.id))
-                              }
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center bg-surface-sunken px-2 text-center text-xs text-muted">
-                              ยังไม่มีรูป
-                            </div>
-                          )}
+        <DataTable minWidth="min-w-180" framed>
+          <thead>
+            <tr>
+              <th scope="col" className="w-40 text-center">ตัวอย่าง</th>
+              <th scope="col">รายละเอียดเมนู</th>
+              <th scope="col" className="text-center">สถานะ</th>
+              <th scope="col" className="text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => {
+              const pill = menuStatusPill(item);
+              const action = primaryAction(item);
+              const imageFailed = failedImages.has(item.id);
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <div className="aspect-[250/168.6] w-32 overflow-hidden rounded-lg border border-border bg-surface-sunken">
+                      {item.lineRichMenuId && !imageFailed ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={`/api/line/admin/rich-menus/${item.id}/image?v=${imageRev}`}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                          onError={() =>
+                            setFailedImages((prev) => new Set(prev).add(item.id))
+                          }
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center bg-surface-sunken px-2 text-center text-xs text-muted">
+                          ยังไม่มีรูป
                         </div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <p className="font-semibold text-ink">{item.name}</p>
-                        <p className="mt-1 text-xs text-muted">
-                          <span className="font-medium">ข้อความแถบแชท:</span>{' '}
-                          <span className="italic">&quot;{item.chatBarText}&quot;</span>
-                        </p>
-                        <p className="mt-1 truncate font-mono text-xs text-muted" title={item.lineRichMenuId ?? 'ยังไม่ส่งไป LINE'}>
-                          {item.lineRichMenuId ?? 'ยังไม่ส่งไป LINE'}
-                        </p>
-                        {(item.userLinkCount ?? 0) > 0 && (
-                          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-accent-sunken px-1.5 py-0.5 text-xs font-bold text-accent-strong">
-                            <Users className="h-3 w-3" /> {item.userLinkCount} ผู้ใช้
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-4 text-center">
-                        <span
-                          title={pill.title}
-                          className={cn(
-                            'rounded-full border px-2.5 py-1 text-xs font-bold',
-                            pillTone[pill.tone],
-                          )}
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <p className="font-semibold text-ink">{item.name}</p>
+                    <p className="mt-1 text-xs text-muted">
+                      <span className="font-medium">ข้อความแถบแชท:</span>{' '}
+                      <span className="italic">&quot;{item.chatBarText}&quot;</span>
+                    </p>
+                    <p className="mt-1 truncate font-mono text-xs text-muted" title={item.lineRichMenuId ?? 'ยังไม่ส่งไป LINE'}>
+                      {item.lineRichMenuId ?? 'ยังไม่ส่งไป LINE'}
+                    </p>
+                    {(item.userLinkCount ?? 0) > 0 && (
+                      <StatusPill tone="accent" className="mt-1.5">
+                        <Users className="h-3 w-3" /> {item.userLinkCount} ผู้ใช้
+                      </StatusPill>
+                    )}
+                  </td>
+                  <td className="text-center">
+                    <StatusPill tone={pillTone[pill.tone]} title={pill.title}>
+                      {pill.label}
+                    </StatusPill>
+                  </td>
+                  <td>
+                    <div className="flex items-center justify-center gap-2">
+                      {action === 'sync' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1"
+                          onClick={() => handleSync(item)}
+                          disabled={syncingId === item.id}
                         >
-                          {pill.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center justify-center gap-2">
-                          {action === 'sync' && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="gap-1"
-                              onClick={() => handleSync(item)}
-                              disabled={syncingId === item.id}
-                            >
-                              <RefreshCw className="h-3.5 w-3.5" />
-                              {syncingId === item.id ? 'กำลังซิงค์...' : 'ซิงค์ไป LINE'}
-                            </Button>
-                          )}
-                          {action === 'resync' && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="gap-1"
-                              onClick={() => handleSync(item)}
-                              disabled={syncingId === item.id}
-                            >
-                              <RefreshCw className="h-3.5 w-3.5" />
-                              {syncingId === item.id
-                                ? 'กำลังซิงค์...'
-                                : needsResync(item)
-                                  ? 'ซิงค์การแก้ไข'
-                                  : 'ซิงค์อีกครั้ง'}
-                            </Button>
-                          )}
-                          {item.lineRichMenuId && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="gap-1"
-                              onClick={() => pickImage(item)}
-                              disabled={uploadingId === item.id}
-                              aria-label={`อัปรูป ${item.name}`}
-                              title="อัปโหลดรูปภาพเมนูขึ้น LINE (PNG/JPEG ไม่เกิน 1 MB)"
-                            >
-                              <ImageUp className="h-3.5 w-3.5" />
-                              {uploadingId === item.id ? 'กำลังอัป...' : 'อัปรูป'}
-                            </Button>
-                          )}
-                          {action === 'publish' && (
-                            <Button size="sm" onClick={() => handlePublish(item)} disabled={publishingId !== null}>
-                              {publishingId === item.id ? 'กำลังตั้งค่า...' : 'ตั้งเป็นเมนูหลัก'}
-                            </Button>
-                          )}
-                          {action === null && (
-                            <span className="rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-black tracking-widest text-success-ink">
-                              เมนูหลักตอนนี้
-                            </span>
-                          )}
+                          <RefreshCw className="h-3.5 w-3.5" />
+                          {syncingId === item.id ? 'กำลังซิงค์...' : 'ซิงค์ไป LINE'}
+                        </Button>
+                      )}
+                      {action === 'resync' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1"
+                          onClick={() => handleSync(item)}
+                          disabled={syncingId === item.id}
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" />
+                          {syncingId === item.id
+                            ? 'กำลังซิงค์...'
+                            : needsResync(item)
+                              ? 'ซิงค์การแก้ไข'
+                              : 'ซิงค์อีกครั้ง'}
+                        </Button>
+                      )}
+                      {item.lineRichMenuId && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1"
+                          onClick={() => pickImage(item)}
+                          disabled={uploadingId === item.id}
+                          aria-label={`อัปรูป ${item.name}`}
+                          title="อัปโหลดรูปภาพเมนูขึ้น LINE (PNG/JPEG ไม่เกิน 1 MB)"
+                        >
+                          <ImageUp className="h-3.5 w-3.5" />
+                          {uploadingId === item.id ? 'กำลังอัป...' : 'อัปรูป'}
+                        </Button>
+                      )}
+                      {action === 'publish' && (
+                        <Button size="sm" onClick={() => handlePublish(item)} disabled={publishingId !== null}>
+                          {publishingId === item.id ? 'กำลังตั้งค่า...' : 'ตั้งเป็นเมนูหลัก'}
+                        </Button>
+                      )}
+                      {action === null && (
+                        <StatusPill tone="success">เมนูหลักตอนนี้</StatusPill>
+                      )}
 
-                          <div className="flex items-center gap-1 border-l border-border pl-3">
-                            {item.lineRichMenuId && (
-                              <IconButton asChild aria-label={`สถิติ ${item.name}`}>
-                                <Link href={`/admin/chatbot/rich-menus/${item.id}/insights`}>
-                                  <BarChart3 className="h-4 w-4" />
-                                </Link>
-                              </IconButton>
-                            )}
-                            <IconButton
-                              aria-label={`ดูรายละเอียด ${item.name}`}
-                              onClick={() => setViewMenu(item)}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </IconButton>
-                            <IconButton asChild aria-label={`แก้ไข ${item.name}`}>
-                              <Link href={`/admin/chatbot/rich-menus/${item.id}/edit`}>
-                                <SquarePen className="h-4 w-4" />
-                              </Link>
-                            </IconButton>
-                            <IconButton
-                              intent="danger"
-                              aria-label={`ลบ ${item.name}`}
-                              onClick={() => setDeleteTarget(item)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </IconButton>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                      <div className="flex items-center gap-1 border-l border-border pl-3">
+                        {item.lineRichMenuId && (
+                          <IconButton asChild aria-label={`สถิติ ${item.name}`}>
+                            <Link href={`/admin/chatbot/rich-menus/${item.id}/insights`}>
+                              <BarChart3 className="h-4 w-4" />
+                            </Link>
+                          </IconButton>
+                        )}
+                        <IconButton
+                          aria-label={`ดูรายละเอียด ${item.name}`}
+                          onClick={() => setViewMenu(item)}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </IconButton>
+                        <IconButton asChild aria-label={`แก้ไข ${item.name}`}>
+                          <Link href={`/admin/chatbot/rich-menus/${item.id}/edit`}>
+                            <SquarePen className="h-4 w-4" />
+                          </Link>
+                        </IconButton>
+                        <IconButton
+                          intent="danger"
+                          aria-label={`ลบ ${item.name}`}
+                          onClick={() => setDeleteTarget(item)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </IconButton>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
       )}
 
       <DetailModal

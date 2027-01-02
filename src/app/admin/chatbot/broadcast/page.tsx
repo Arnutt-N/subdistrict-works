@@ -12,12 +12,7 @@ export default async function BroadcastPage() {
 
   return (
     <AdminShell user={staffUser} active="broadcast" title="บรอดแคสต์">
-      <div className="space-y-6">
-        <p className="text-sm text-muted">
-          ส่งข้อความประกาศหาผู้ติดตาม LINE ทุกคน หรือตั้งเวลาส่งล่วงหน้า
-        </p>
-        <BroadcastClient />
-      </div>
+      <BroadcastClient />
     </AdminShell>
   );
 }

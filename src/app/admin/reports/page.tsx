@@ -10,6 +10,9 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { EmptyState } from '@/components/admin/empty-state';
 import { Pagination } from '@/components/admin/pagination';
 import { CaseFilterBar } from '@/components/admin/case-filter-bar';
+import { PageHeader } from '@/components/admin/page-header';
+import { LIST_HEAD_CLASS } from '@/components/admin/data-table';
+import { StatusPill } from '@/components/admin/status-pill';
 import { CaseStatusBadge } from '@/components/ui/case-status-badge';
 import { OPEN_STATUSES, isCaseStatus, type CaseStatus } from '@/lib/cases/state-machine';
 import { parseThaiDateEnd, parseThaiDateStart } from '@/lib/thai-date';
@@ -186,19 +189,14 @@ export default async function CaseManagementPage({
   return (
     <AdminShell user={staffUser} active="reports" title="จัดการเรื่อง">
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted">
-            คลิกที่เรื่องเพื่อดูรายละเอียด เปลี่ยนสถานะ หรือมอบหมาย
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm">
-              <a href={exportUrl} download aria-label="ส่งออกข้อมูลเรื่องร้องเรียนเป็นไฟล์ CSV">
-                <Download className="h-4 w-4 text-muted" aria-hidden="true" />
-                ส่งออก CSV
-              </a>
-            </Button>
-          </div>
-        </div>
+        <PageHeader subtitle="คลิกที่เรื่องเพื่อดูรายละเอียด เปลี่ยนสถานะ หรือมอบหมาย">
+          <Button asChild variant="outline" size="sm">
+            <a href={exportUrl} download aria-label="ส่งออกข้อมูลเรื่องร้องเรียนเป็นไฟล์ CSV">
+              <Download className="h-4 w-4 text-muted" aria-hidden="true" />
+              ส่งออก CSV
+            </a>
+          </Button>
+        </PageHeader>
 
         {/* สรุปยอดหน้านี้ */}
         <div className="glass-panel flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl px-4 py-3 text-sm text-muted shadow-sm">
@@ -291,7 +289,7 @@ export default async function CaseManagementPage({
           </div>
         ) : (
           <div className="glass-panel overflow-hidden rounded-xl shadow-sm">
-            <div className={cn('hidden border-b border-border bg-surface-sunken/60 px-4 py-3 text-sm font-semibold text-muted', CASE_GRID)}>
+            <div className={cn('hidden', LIST_HEAD_CLASS, CASE_GRID)}>
               <span>เรื่อง</span>
               <span>หมวด</span>
               <span>ที่ตั้ง</span>
@@ -323,9 +321,7 @@ export default async function CaseManagementPage({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-medium text-muted">{item.trackingCode ?? item.id}</span>
                         {item.priority === 'urgent' ? (
-                          <span className="rounded-pill bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-danger-ink ring-1 ring-danger-ink/20 ring-inset">
-                            ฉุกเฉิน
-                          </span>
+                          <StatusPill tone="danger">ฉุกเฉิน</StatusPill>
                         ) : null}
                       </div>
                       <p className="mt-0.5 truncate font-semibold text-ink" title={item.title}>{item.title}</p>

@@ -1,8 +1,7 @@
 'use client';
 
-import { useActionState, useEffect, useState, type ReactNode } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import {
-  AlertCircle,
   ListChecks,
   Loader2,
   Pencil,
@@ -29,6 +28,8 @@ import {
 } from '@/components/ui/dialog';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { EmptyState } from '@/components/admin/empty-state';
+import { Notice } from '@/components/admin/notice';
+import { ActiveBadge, StatusPill } from '@/components/admin/status-pill';
 import {
   addResponsible,
   deleteResponsible,
@@ -111,7 +112,8 @@ export function ResponsibleClient({
         <ul className="divide-y divide-border">
           {rows.map((r) => (
             <li key={r.raw} className="flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
+              {/* § บนมือถือชื่อได้เต็มบรรทัด ไม่งั้นป้ายกับปุ่มบีบชื่อจนหายไปทั้งคำ */}
+              <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <p
                   className={cn(
                     'truncate font-semibold',
@@ -229,7 +231,7 @@ function ResponsibleForm({
           </SelectContent>
         </Select>
       </div>
-      {state.error && <FormAlert>{state.error}</FormAlert>}
+      {state.error && <Notice tone="danger">{state.error}</Notice>}
       <div className="flex justify-end pt-1">
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? (
@@ -277,7 +279,7 @@ function DeleteDialog({ row, open, onOpenChange }: { row: ResponsibleRow; open: 
         </DialogHeader>
         <form action={action} className="space-y-4">
           <input type="hidden" name="raw" value={row.raw} />
-          {state.error && <FormAlert>{state.error}</FormAlert>}
+          {state.error && <Notice tone="danger">{state.error}</Notice>}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
               ยกเลิก
@@ -330,36 +332,5 @@ function ToggleResponsibleButton({ row }: { row: ResponsibleRow }) {
 }
 
 function PendingBadge() {
-  return (
-    <span className="inline-flex flex-none items-center gap-1.5 rounded-pill bg-warning-soft px-3 py-0.5 text-xs font-semibold text-warning-ink ring-1 ring-inset ring-warning-ink/20">
-      รอตัดสิน
-    </span>
-  );
-}
-
-function ActiveBadge({ isActive }: { isActive: boolean }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex flex-none items-center gap-1.5 rounded-pill px-3 py-0.5 text-xs font-semibold ring-1 ring-inset',
-        isActive
-          ? 'bg-success-soft text-success-ink ring-success-ink/20'
-          : 'bg-surface-sunken text-muted ring-border-strong/30',
-      )}
-    >
-      {isActive ? 'ใช้งาน' : 'ปิดใช้งาน'}
-    </span>
-  );
-}
-
-function FormAlert({ children }: { children: ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="flex items-start gap-2 rounded-md border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-semibold text-danger-ink"
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-      {children}
-    </p>
-  );
+  return <StatusPill tone="warning">รอตัดสิน</StatusPill>;
 }

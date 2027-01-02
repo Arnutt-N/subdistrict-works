@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/field';
 import {
@@ -37,6 +37,7 @@ import {
 import type { UserRole } from '@/lib/auth/roles';
 import { ROLE_LABELS_TH } from '@/components/admin/role-badge';
 import { ResolutionPhotoManager } from '@/components/admin/resolution-photo-manager';
+import { Notice } from '@/components/admin/notice';
 import type { ResolutionPhoto } from '@/lib/cases/resolution-photos';
 
 interface OfficerOption {
@@ -266,8 +267,8 @@ export function CaseDetailClient({
           <p id="status-public-hint" className="-mt-1 text-xs text-muted">
             หมายเหตุจะแสดงบนหน้าติดตามเรื่อง — ห้ามระบุชื่อ เบอร์โทร หรือที่อยู่ของบุคคลอื่น
           </p>
-          {statusState.error && <ErrorText>{statusState.error}</ErrorText>}
-          {statusState.success && <SuccessText>{statusState.success}</SuccessText>}
+          {statusState.error && <Notice tone="danger">{statusState.error}</Notice>}
+          {statusState.success && <Notice tone="success">{statusState.success}</Notice>}
           <Button
             type="submit"
             size="sm"
@@ -312,8 +313,8 @@ export function CaseDetailClient({
               </p>
             )}
           </div>
-          {assignState.error && <ErrorText>{assignState.error}</ErrorText>}
-          {assignState.success && <SuccessText>{assignState.success}</SuccessText>}
+          {assignState.error && <Notice tone="danger">{assignState.error}</Notice>}
+          {assignState.success && <Notice tone="success">{assignState.success}</Notice>}
           <Button
             type="submit"
             size="sm"
@@ -349,8 +350,8 @@ export function CaseDetailClient({
                 </SelectContent>
               </Select>
             </div>
-            {deptState.error && <ErrorText>{deptState.error}</ErrorText>}
-            {deptState.success && <SuccessText>{deptState.success}</SuccessText>}
+            {deptState.error && <Notice tone="danger">{deptState.error}</Notice>}
+            {deptState.success && <Notice tone="success">{deptState.success}</Notice>}
             <Button type="submit" size="sm" variant="secondary" disabled={deptPending}>
               {deptPending ? 'กำลังบันทึก...' : 'บันทึกหน่วยงาน'}
             </Button>
@@ -383,8 +384,8 @@ export function CaseDetailClient({
               </SelectContent>
             </Select>
           </div>
-          {priorityState.error && <ErrorText>{priorityState.error}</ErrorText>}
-          {priorityState.success && <SuccessText>{priorityState.success}</SuccessText>}
+          {priorityState.error && <Notice tone="danger">{priorityState.error}</Notice>}
+          {priorityState.success && <Notice tone="success">{priorityState.success}</Notice>}
           <Button type="submit" size="sm" variant="secondary" disabled={priorityPending}>
             {priorityPending ? 'กำลังบันทึก...' : 'บันทึก'}
           </Button>
@@ -411,8 +412,8 @@ export function CaseDetailClient({
               </SelectContent>
             </Select>
           </div>
-          {budgetState.error && <ErrorText>{budgetState.error}</ErrorText>}
-          {budgetState.success && <SuccessText>{budgetState.success}</SuccessText>}
+          {budgetState.error && <Notice tone="danger">{budgetState.error}</Notice>}
+          {budgetState.success && <Notice tone="success">{budgetState.success}</Notice>}
           <Button type="submit" size="sm" variant="secondary" disabled={budgetPending}>
             {budgetPending ? 'กำลังบันทึก...' : 'บันทึก'}
           </Button>
@@ -440,8 +441,8 @@ export function CaseDetailClient({
               placeholder="เช่น 15000 — เว้นว่างเพื่อล้างยอด"
             />
           </div>
-          {budgetAmountState.error && <ErrorText>{budgetAmountState.error}</ErrorText>}
-          {budgetAmountState.success && <SuccessText>{budgetAmountState.success}</SuccessText>}
+          {budgetAmountState.error && <Notice tone="danger">{budgetAmountState.error}</Notice>}
+          {budgetAmountState.success && <Notice tone="success">{budgetAmountState.success}</Notice>}
           <Button type="submit" size="sm" variant="secondary" disabled={budgetAmountPending}>
             {budgetAmountPending ? 'กำลังบันทึก...' : 'บันทึก'}
           </Button>
@@ -469,8 +470,8 @@ export function CaseDetailClient({
               placeholder="เช่น เทคอนกรีตเสริมผิวทาง 50 เมตร"
             />
           </div>
-          {actionDetailsState.error && <ErrorText>{actionDetailsState.error}</ErrorText>}
-          {actionDetailsState.success && <SuccessText>{actionDetailsState.success}</SuccessText>}
+          {actionDetailsState.error && <Notice tone="danger">{actionDetailsState.error}</Notice>}
+          {actionDetailsState.success && <Notice tone="success">{actionDetailsState.success}</Notice>}
           <Button type="submit" size="sm" variant="secondary" disabled={actionDetailsPending}>
             {actionDetailsPending ? 'กำลังบันทึก...' : 'บันทึก'}
           </Button>
@@ -516,8 +517,8 @@ export function CaseDetailClient({
             ถ้าไม่ติ๊ก เจ้าหน้าที่เห็นเท่านั้น ถ้าติ๊ก ทุกคนที่มีเลขติดตามจะอ่านข้อความนี้ได้
             ห้ามระบุชื่อ เบอร์โทร หรือที่อยู่ของบุคคลอื่น
           </p>
-          {commentState.error && <ErrorText>{commentState.error}</ErrorText>}
-          {commentState.success && <SuccessText>{commentState.success}</SuccessText>}
+          {commentState.error && <Notice tone="danger">{commentState.error}</Notice>}
+          {commentState.success && <Notice tone="success">{commentState.success}</Notice>}
           <Button type="submit" size="sm" disabled={commentPending}>
             {commentPending ? 'กำลังบันทึก...' : 'เพิ่มความคืบหน้า'}
           </Button>
@@ -555,30 +556,5 @@ function ActionCard({
       </h3>
       {children}
     </section>
-  );
-}
-
-function ErrorText({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="flex items-start gap-2 rounded-md border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-semibold text-danger-ink"
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-      {children}
-    </p>
-  );
-}
-
-/** success banner รายฟอร์ม — แสดงจาก state.success หลัง action สำเร็จ (in-place, ไม่ remount) */
-export function SuccessText({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      role="status"
-      className="flex items-center gap-2 rounded-md border border-success-ink/30 bg-success-soft px-3 py-2 text-sm font-semibold text-success-ink"
-    >
-      <CheckCircle2 className="h-4 w-4 flex-none" aria-hidden="true" />
-      {children}
-    </div>
   );
 }

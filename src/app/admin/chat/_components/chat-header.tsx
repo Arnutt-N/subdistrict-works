@@ -13,7 +13,8 @@ import {
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
-import { MODE_LABELS } from '../_lib/labels';
+import { MODE_LABELS, MODE_TONE } from '../_lib/labels';
+import { StatusPill } from '@/components/admin/status-pill';
 import { LineAvatar } from './line-avatar';
 
 export function ChatHeader({
@@ -69,9 +70,7 @@ export function ChatHeader({
             <p className="truncate text-sm font-bold text-ink" title={customerName ?? 'ผู้ใช้ LINE'}>
               {customerName ?? 'ผู้ใช้ LINE'}
             </p>
-            <span className="flex-none rounded-pill bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-muted">
-              {MODE_LABELS[mode] ?? mode}
-            </span>
+            <StatusPill tone={MODE_TONE[mode]}>{MODE_LABELS[mode] ?? mode}</StatusPill>
           </div>
         </div>
 

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Calendar, Clock, MapPin, User, Users } from 'lucide-react';
+import { Calendar, Clock, MapPin, User, Users } from 'lucide-react';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { firstOrUndefined } from '@/lib/db/query-helpers';
@@ -28,6 +27,8 @@ import { CaseStatusBadge } from '@/components/ui/case-status-badge';
 import { CaseDetailClient } from './case-detail-client';
 import { safeInternalPath } from '@/lib/navigation';
 import { CaseAttachments } from '@/components/admin/case-attachments';
+import { BackLink } from '@/components/admin/back-link';
+import { StatusPill } from '@/components/admin/status-pill';
 import { isStorageConfigured, keyFromUrl, readUrlForKey } from '@/lib/storage';
 import { parseResolutionPhotos } from '@/lib/cases/resolution-photos';
 
@@ -239,14 +240,7 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
 
   return (
     <AdminShell user={staffUser} active="reports" title="รายละเอียดเรื่อง">
-      {/* breadcrumb */}
-      <Link
-        href={backHref}
-        className="inline-flex min-h-touch items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-accent-strong"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        กลับไปหน้าจัดการเรื่อง
-      </Link>
+      <BackLink href={backHref}>กลับไปหน้าจัดการเรื่อง</BackLink>
 
       {/* หัวเรื่อง + meta — การ์ด glass ใบเดียวแทนข้อความลอยบนพื้นเปล่า */}
       <header className="glass-panel mt-2 rounded-xl p-5 shadow-sm sm:p-6">
@@ -254,18 +248,16 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
               {/* § เลขเดียวกับที่ประชาชนถือ — id ภายในเป็น UUID ใช้คุยกันไม่ได้ แสดงเฉพาะแถวที่ไม่มีเลขติดตาม */}
-              <span className="rounded-pill bg-accent-sunken px-2 py-0.5 font-mono font-semibold text-accent-strong ring-1 ring-accent-strong/20 ring-inset">
+              <StatusPill tone="accent" className="font-mono">
                 {caseRow.trackingCode ?? caseRow.id}
-              </span>
+              </StatusPill>
               {caseRow.priority === 'urgent' && (
-                <span className="rounded-pill bg-danger-soft px-2 py-0.5 font-semibold text-danger-ink ring-1 ring-danger-ink/20 ring-inset">
-                  ฉุกเฉิน
-                </span>
+                <StatusPill tone="danger">ฉุกเฉิน</StatusPill>
               )}
               {caseRow.budgetStatus !== 'unspecified' && (
-                <span className="rounded-pill bg-warning-soft px-2 py-0.5 font-semibold text-warning-ink ring-1 ring-warning-ink/20 ring-inset">
+                <StatusPill tone="warning">
                   {BUDGET_LABELS_TH[caseRow.budgetStatus]}
-                </span>
+                </StatusPill>
               )}
             </div>
             <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
@@ -417,13 +409,9 @@ export default async function CaseDetailPage({ params, searchParams }: PageProps
                           ธรรมดาที่ไม่มีป้ายอะไร เจ้าหน้าที่จึงไล่ดูย้อนหลังไม่ออกว่า
                           มีอันไหนที่เผยแพร่ไปโดยไม่ตั้งใจ ซึ่งเป็นความผิดพลาดที่แก้คืนไม่ได้ */}
                       {entry.isPublic ? (
-                        <span className="mt-2 inline-block rounded-pill bg-accent-sunken px-2 py-0.5 text-xs font-semibold text-accent-strong ring-1 ring-accent-strong/20 ring-inset">
-                          เผยแพร่แล้ว
-                        </span>
+                        <StatusPill tone="accent" className="mt-2">เผยแพร่แล้ว</StatusPill>
                       ) : (
-                        <span className="mt-2 inline-block rounded-pill bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-ink ring-1 ring-warning-ink/20 ring-inset">
-                          ภายใน
-                        </span>
+                        <StatusPill tone="warning" className="mt-2">ภายใน</StatusPill>
                       )}
                     </div>
                   </li>

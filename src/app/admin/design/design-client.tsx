@@ -16,6 +16,8 @@ import {
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { KpiCard } from '@/components/admin/kpi-card';
 import { RoleBadge } from '@/components/admin/role-badge';
+import { DataTable } from '@/components/admin/data-table';
+import { StatusPill, type PillTone } from '@/components/admin/status-pill';
 import { CaseStatusBadge } from '@/components/ui/case-status-badge';
 import { Button } from '@/components/ui/button';
 import { FieldHint, Input, Label, Textarea } from '@/components/ui/field';
@@ -43,15 +45,15 @@ interface ResolvedPair {
   pass: boolean;
 }
 
-const LEVEL_STYLE: Record<Level, string> = {
+const LEVEL_TONE: Record<Level, PillTone> = {
   // AAA กับ AA ใช้สีเดียวกันโดยตั้งใจ — badge สื่อ 3 ระดับ (ผ่าน/ผ่านแบบมีเงื่อนไข/ไม่ผ่าน)
   // ส่วนความต่าง AAA vs AA อ่านได้จากตัวอักษรบน badge เอง
-  AAA: 'bg-success-soft text-success-ink ring-success-ink/20',
-  AA: 'bg-success-soft text-success-ink ring-success-ink/20',
-  ผ่าน: 'bg-success-soft text-success-ink ring-success-ink/20',
-  'AA-large': 'bg-warning-soft text-warning-ink ring-warning-ink/20',
-  อ้างอิง: 'bg-surface-sunken text-muted ring-border-strong/30',
-  ไม่ผ่าน: 'bg-danger-soft text-danger-ink ring-danger-ink/20',
+  AAA: 'success',
+  AA: 'success',
+  ผ่าน: 'success',
+  'AA-large': 'warning',
+  อ้างอิง: 'neutral',
+  ไม่ผ่าน: 'danger',
 };
 
 export function DesignClient() {
@@ -176,48 +178,39 @@ export function DesignClient() {
       {/* คู่สีที่ใช้จริง */}
       <AdminCard>
         <AdminCardTitle icon={<Ruler className="h-4 w-4" />}>คู่สีที่ใช้จริงในโค้ด</AdminCardTitle>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-muted">
-                <th className="pb-2 pr-4 font-semibold">คู่สี</th>
-                <th className="pb-2 pr-4 font-semibold">ใช้ที่</th>
-                <th className="pb-2 pr-4 text-right font-semibold">วัดได้</th>
-                <th className="pb-2 pr-4 text-right font-semibold">ต้อง ≥</th>
-                <th className="pb-2 font-semibold">ระดับ</th>
+        <DataTable compact>
+          <thead>
+            <tr>
+              <th scope="col">คู่สี</th>
+              <th scope="col">ใช้ที่</th>
+              <th scope="col" className="text-right">วัดได้</th>
+              <th scope="col" className="text-right">ต้อง ≥</th>
+              <th scope="col">ระดับ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pairs.map((p) => (
+              <tr key={p.label}>
+                <td className="pr-4 font-mono text-xs">{p.label}</td>
+                <td className="pr-4 text-xs text-muted">{p.where}</td>
+                <td
+                  className={cn(
+                    'py-2 pr-4 text-right font-mono tabular-nums',
+                    p.ratio === null || !p.pass ? 'text-danger-ink font-bold' : 'text-ink',
+                  )}
+                >
+                  {p.ratio === null ? 'วัดไม่ได้' : `${p.ratio.toFixed(2)}:1`}
+                </td>
+                <td className="pr-4 text-right font-mono text-xs tabular-nums text-muted">
+                  {p.min}
+                </td>
+                <td>
+                  <StatusPill tone={p.level ? LEVEL_TONE[p.level] : 'danger'}>{p.level ?? 'ไม่พบ token'}</StatusPill>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {pairs.map((p) => (
-                <tr key={p.label} className="border-b border-border/50 last:border-0">
-                  <td className="py-2 pr-4 font-mono text-xs">{p.label}</td>
-                  <td className="py-2 pr-4 text-xs text-muted">{p.where}</td>
-                  <td
-                    className={cn(
-                      'py-2 pr-4 text-right font-mono tabular-nums',
-                      p.ratio === null || !p.pass ? 'text-danger-ink font-bold' : 'text-ink',
-                    )}
-                  >
-                    {p.ratio === null ? 'วัดไม่ได้' : `${p.ratio.toFixed(2)}:1`}
-                  </td>
-                  <td className="py-2 pr-4 text-right font-mono text-xs tabular-nums text-muted">
-                    {p.min}
-                  </td>
-                  <td className="py-2">
-                    <span
-                      className={cn(
-                        'inline-flex rounded-pill px-2 py-0.5 text-xs font-semibold ring-1 ring-inset',
-                        p.level ? LEVEL_STYLE[p.level] : 'bg-danger-soft text-danger-ink ring-danger-ink/20',
-                      )}
-                    >
-                      {p.level ?? 'ไม่พบ token'}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
       </AdminCard>
 
       {/* Palette */}

@@ -1,17 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { adminApi, type BroadcastItem } from '@/app/admin/_lib/admin-api';
+import { BroadcastStatusPill } from '../broadcast-status-pill';
 import { formatSendBroadcastFeedback } from '../send-feedback';
 import { useResource } from '@/app/admin/_lib/use-resource';
 import {
-  ArrowLeft,
+  Megaphone,
   Send,
   Clock,
-  CheckCircle2,
-  XCircle,
-  Loader2,
   Calendar,
   Users,
   Radio,
@@ -21,6 +18,8 @@ import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/admin/use-confirm';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { BackLink } from '@/components/admin/back-link';
 import {
   Dialog,
   DialogContent,
@@ -28,15 +27,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-
-const STATUS: Record<string, { label: string; icon: typeof Clock; cls: string }> = {
-  draft: { label: 'ร่าง', icon: Clock, cls: 'text-muted' },
-  scheduled: { label: 'รอส่ง', icon: Clock, cls: 'text-warning-ink' },
-  sending: { label: 'กำลังส่ง', icon: Loader2, cls: 'text-accent-strong' },
-  sent: { label: 'ส่งแล้ว', icon: CheckCircle2, cls: 'text-success-ink' },
-  failed: { label: 'ล้มเหลว', icon: XCircle, cls: 'text-danger-ink' },
-  cancelled: { label: 'ยกเลิก', icon: XCircle, cls: 'text-muted' },
-};
 
 function contentText(item: BroadcastItem): string {
   if (item.title) return item.title;
@@ -159,27 +149,20 @@ export function BroadcastDetailClient({ broadcastId }: { broadcastId: string }) 
   if (!item && error && errorStatus !== 404) return <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />;
   if (!item) return <div className="py-12 text-center text-muted">ไม่พบประกาศนี้</div>;
 
-  const st = STATUS[item.status] ?? STATUS.draft!;
-  const Icon = st.icon;
   const rate = item.totalRecipients > 0 ? (item.successCount / item.totalRecipients) * 100 : 0;
 
   return (
-    <div className="space-y-4">
-      {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-          {feedback.msg}
-        </div>
-      )}
-      <Link href="/admin/chatbot/broadcast" className="inline-flex min-h-touch items-center gap-1.5 text-sm font-semibold text-accent-strong">
-        <ArrowLeft className="h-4 w-4" /> กลับไปรายการ
-      </Link>
+    <div className="space-y-6">
+      <BackLink href="/admin/chatbot/broadcast" />
+
+      <FeedbackNotice feedback={feedback} />
 
       <AdminCard>
-        <AdminCardTitle icon={<Icon className={`h-4 w-4 ${st.cls}`} />}>
+        <AdminCardTitle icon={<Megaphone className="h-4 w-4" />}>
           {contentText(item)}
         </AdminCardTitle>
         <div className="grid gap-4 sm:grid-cols-2 text-sm">
-          <p><span className="text-muted">สถานะ: </span><span className={`font-semibold ${st.cls}`}>{st.label}</span></p>
+          <p><span className="text-muted">สถานะ: </span><BroadcastStatusPill status={item.status} /></p>
           <p><span className="text-muted">กลุ่มเป้าหมาย: </span>
             <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5 text-muted" />
               {item.target?.kind === 'line_user_ids' ? `เฉพาะกลุ่ม ${item.target.ids.length} คน` : 'ผู้ติดตามทั้งหมด'}

@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { adminApi, type RichMenuItemDetail } from '@/app/admin/_lib/admin-api';
 import { useResource } from '@/app/admin/_lib/use-resource';
 import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
-import { IconButton } from '@/components/ui/icon-button';
 import { Label, Input } from '@/components/ui/field';
 import { SelectField } from '@/components/ui/select';
 import { cn } from '@/lib/cn';
@@ -23,6 +22,8 @@ import {
 } from '../../rich-menu-state';
 import { ThaiDateTimeField } from '../../thai-datetime-field';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
+import { Notice } from '@/components/admin/notice';
+import { StatusPill } from '@/components/admin/status-pill';
 import type { ApiFail } from '@/app/admin/_lib/admin-api';
 
 const DISPLAY_MODES = RICH_MENU_DISPLAY_MODES;
@@ -298,20 +299,10 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
   const action = primaryAction(menu);
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={menu.name}>
-        <IconButton asChild aria-label="กลับ">
-          <Link href="/admin/chatbot/rich-menus">
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-        </IconButton>
-      </PageHeader>
+    <div className="space-y-6">
+      <PageHeader title={menu.name} back={{ href: '/admin/chatbot/rich-menus', label: 'กลับไปหน้าริชเมนู' }} />
 
-      {error && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="danger">{error}</Notice>}
 
       <div className="space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-sm">
         <div className="grid gap-6 md:grid-cols-2">
@@ -326,12 +317,9 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
             </div>
             <div>
               <span className="block text-sm font-medium text-muted">สถานะ</span>
-              <span
-                title={pill.title}
-                className={cn('mt-1 inline-block rounded-full border px-2.5 py-1 text-xs font-bold', pillTone[pill.tone])}
-              >
+              <StatusPill tone={pillTone[pill.tone]} title={pill.title} className="mt-1">
                 {pill.label}
-              </span>
+              </StatusPill>
             </div>
             <div>
               <span className="block text-sm font-medium text-muted">การแสดงผล</span>
@@ -515,9 +503,7 @@ export function RichMenuEditClient({ menuId }: { menuId: string }) {
               </Button>
             )}
             {action === null && (
-              <span className="rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-black tracking-widest text-success-ink">
-                เมนูหลักตอนนี้
-              </span>
+              <StatusPill tone="success">เมนูหลักตอนนี้</StatusPill>
             )}
           </div>
           <Link

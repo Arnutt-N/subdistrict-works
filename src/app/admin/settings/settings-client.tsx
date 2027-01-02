@@ -8,6 +8,7 @@ import { formatThaiDateTimeShort } from '@/lib/thai-date';
 import { Settings, Save, Wifi, WifiOff, RefreshCw } from 'lucide-react';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
+import { FeedbackNotice } from '@/components/admin/notice';
 import { Button } from '@/components/ui/button';
 import { Label, Input, Textarea } from '@/components/ui/field';
 import { BUSINESS_DAY_LABELS as DAY_LABELS } from '@/lib/line/business-hours';
@@ -131,25 +132,12 @@ export function SettingsClient() {
   // § ห้าม `if (!data) return null` ก่อน banner — โหลดครั้งแรกล้มต้องเห็น error ไม่ใช่หน้าว่าง
   if (!data) {
     if (error) return <AdminErrorState error={error} errorCode={errorCode} onRetry={() => void reload()} />;
-    return feedback?.type === 'error' ? (
-      <div role="status" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
-        {feedback.msg}
-      </div>
-    ) : null;
+    return <FeedbackNotice feedback={feedback} />;
   }
 
   return (
     <div className="space-y-6">
-      {feedback && (
-        <div
-          role="status"
-          className={`rounded-lg px-4 py-3 text-sm font-medium ${
-            feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'
-          }`}
-        >
-          {feedback.msg}
-        </div>
-      )}
+      <FeedbackNotice feedback={feedback} />
 
       <AdminCard>
         <AdminCardTitle icon={<Settings className="h-4 w-4" />}>
@@ -159,11 +147,7 @@ export function SettingsClient() {
           <div className="py-4 text-center text-sm text-muted">กำลังโหลด...</div>
         ) : system.data ? (
           <div className="space-y-5">
-            {system.feedback && (
-              <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${system.feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-                {system.feedback.msg}
-              </div>
-            )}
+            <FeedbackNotice feedback={system.feedback} />
             <label className="flex min-h-touch items-center gap-3">
               <input
                 type="checkbox"
@@ -203,11 +187,7 @@ export function SettingsClient() {
           <div className="py-4 text-center text-sm text-muted">กำลังโหลด...</div>
         ) : (
           <div className="space-y-3">
-            {conns.feedback && (
-              <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${conns.feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-                {conns.feedback.msg}
-              </div>
-            )}
+            <FeedbackNotice feedback={conns.feedback} />
             {conns.data && CONNECTIONS.map(({ provider, name }) => {
               const conn = conns.data?.items.find((item) => item.provider === provider);
               return (

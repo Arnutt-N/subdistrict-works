@@ -8,6 +8,7 @@ import type { CannedResponse, Message } from '../_lib/types';
 import { ChatHeader } from './chat-header';
 import { Composer } from './composer';
 import { MessageList } from './message-list';
+import { StatusPill } from '@/components/admin/status-pill';
 
 export function ChatArea({
   connected,
@@ -88,21 +89,14 @@ export function ChatArea({
           )}
           <ClipText className="text-sm font-bold text-ink">ห้องสนทนาของเจ้าหน้าที่</ClipText>
         </div>
-        <span
-          className={cn(
-            'inline-flex flex-none items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-bold ring-1 ring-inset',
-            connected
-              ? 'bg-success-soft text-success-ink ring-success/30'
-              : 'bg-surface-sunken text-muted ring-border',
-          )}
-        >
+        <StatusPill tone={connected ? 'success' : 'neutral'}>
           {connected ? (
             <Wifi className="h-3 w-3" aria-hidden="true" />
           ) : (
             <WifiOff className="h-3 w-3" aria-hidden="true" />
           )}
           {connected ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ...'}
-        </span>
+        </StatusPill>
       </div>
 
       {!selectedId ? (

@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, BarChart3, Eye, Info, MousePointerClick } from 'lucide-react';
+import { BarChart3, Eye, Info, MousePointerClick } from 'lucide-react';
 import {
   adminApi,
   type RichMenuInsightDaily,
   type RichMenuInsightSummary,
 } from '@/app/admin/_lib/admin-api';
 import { PageHeader } from '@/components/admin/page-header';
+import { Notice } from '@/components/admin/notice';
 import { cn } from '@/lib/cn';
 
 const PRESETS = [
@@ -145,8 +145,11 @@ export function RichMenuInsightsClient({ menuId }: { menuId: string }) {
   const maxClicks = Math.max(...(summary?.clicks ?? []).map((c) => c.count), 1);
 
   return (
-    <div className="space-y-4">
-      <PageHeader subtitle="ข้อมูลการใช้งานจาก LINE">
+    <div className="space-y-6">
+      <PageHeader
+        subtitle="ข้อมูลการใช้งานจาก LINE"
+        back={{ href: '/admin/chatbot/rich-menus', label: 'กลับไปหน้าริชเมนู' }}
+      >
         <div className="flex flex-wrap items-center gap-1.5">
           {PRESETS.map((p) => (
             <button
@@ -165,31 +168,18 @@ export function RichMenuInsightsClient({ menuId }: { menuId: string }) {
             </button>
           ))}
         </div>
-        <Link
-          href="/admin/chatbot/rich-menus"
-          className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-        >
-          <ArrowLeft className="h-4 w-4" /> กลับ
-        </Link>
       </PageHeader>
 
       {restricted && (
-        <div className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft p-4">
-          <AlertTriangle className="mt-0.5 h-5 w-5 flex-none text-warning-ink" />
-          <div>
-            <p className="text-sm font-medium text-warning-ink">ข้อมูลไม่เพียงพอ</p>
-            <p className="mt-0.5 text-xs text-warning-ink">
+        <Notice tone="warning">
+          <p>ข้อมูลไม่เพียงพอ</p>
+          <p className="mt-0.5 text-xs font-normal">
               LINE จะแสดงสถิติเมื่อเมนูมีข้อมูลสะสมรายวันแล้ว และมีผู้ใช้งานอย่างน้อย 20 คนในช่วงเวลาที่เลือก
-            </p>
-          </div>
-        </div>
+          </p>
+        </Notice>
       )}
 
-      {error && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="danger">{error}</Notice>}
 
       {loading ? (
         <p className="py-12 text-center text-sm text-muted">กำลังโหลดสถิติ...</p>

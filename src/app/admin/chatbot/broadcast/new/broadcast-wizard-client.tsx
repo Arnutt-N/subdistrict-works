@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { adminApi, type BroadcastContent } from '@/app/admin/_lib/admin-api';
 import { AdminCard } from '@/components/admin/admin-card';
 import { useConfirm } from '@/components/admin/use-confirm';
+import { Notice } from '@/components/admin/notice';
 import { Button } from '@/components/ui/button';
 import { FieldHint, Input, Label, Textarea } from '@/components/ui/field';
 import { ThaiDatePicker } from '@/components/ui/thai-date-picker';
@@ -190,11 +191,7 @@ export function BroadcastWizardClient() {
         ))}
       </ol>
 
-      {error && (
-        <p role="status" className="rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger-ink">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="danger" role="status">{error}</Notice>}
 
       {step === 0 && (
         <AdminCard>

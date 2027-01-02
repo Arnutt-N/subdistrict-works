@@ -12,12 +12,16 @@ import { DatePresetFilter } from '@/components/admin/date-preset-filter';
 import { STANDARD_DATE_PRESETS, isReversedDateRange, presetOptionToDates } from '@/lib/date-range';
 import { PageHeader } from '@/components/admin/page-header';
 import { EmptyState } from '@/components/admin/empty-state';
+import { DataTable } from '@/components/admin/data-table';
+import { Notice } from '@/components/admin/notice';
+import { Pagination } from '@/components/admin/pagination';
+import { StatusPill } from '@/components/admin/status-pill';
 import { LineAvatar } from '@/app/admin/chat/_components/line-avatar';
 import { MessageList } from '@/app/admin/chat/_components/message-list';
 import { useMessageSearch } from '@/app/admin/chat/_hooks/use-message-search';
 import { fetchConversationPage, fetchConversations } from '@/app/admin/chat/_lib/api';
 import { formatRelativeTime, formatTime } from '@/app/admin/chat/_lib/format';
-import { MODE_LABELS } from '@/app/admin/chat/_lib/labels';
+import { MODE_LABELS, MODE_TONE } from '@/app/admin/chat/_lib/labels';
 import type { Conversation, Message, MessageSearchResult } from '@/app/admin/chat/_lib/types';
 
 export type HistoryFilter = 'closed' | 'all';
@@ -203,7 +207,7 @@ export function ChatHistoriesClient() {
   const searchGroups = useMemo(() => groupSearchResults(searchResults), [searchResults]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader subtitle="บทสนทนาทั้งหมดระหว่างประชาชน บอท และเจ้าหน้าที่">
         <IconButton onClick={() => void load()} aria-label="รีเฟรช" className="border border-border bg-surface">
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -274,95 +278,85 @@ export function ChatHistoriesClient() {
         </div>
 
         {loadError && (
-          <p role="status" className="mt-3 text-sm text-danger-ink">
+          <Notice tone="danger" role="status" className="mt-3">
             {loadError}
-          </p>
+          </Notice>
         )}
       </AdminCard>
 
       <AdminCard>
         {conversations === null ? (
           <TableSkeleton />
+        ) : visible.length === 0 ? (
+          <EmptyState
+            icon={History}
+            title={filter === 'closed' ? 'ยังไม่มีประวัติการสนทนาที่ปิดแล้ว' : 'ยังไม่มีประวัติการสนทนา'}
+            description={
+              filter === 'closed'
+                ? 'บทสนทนาที่ปิดห้องแล้วจะแสดงที่นี่เพื่อค้นหาย้อนหลัง'
+                : 'ประวัติข้อความจะแสดงที่นี่เมื่อมีการสนทนา'
+            }
+          />
         ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full min-w-160 text-left">
-            <thead>
-              <tr className="border-b border-border/50 text-xs text-muted">
-                <th scope="col" className="px-3 py-2 font-medium">ผู้ใช้</th>
-                <th scope="col" className="px-3 py-2 font-medium">ข้อความล่าสุด</th>
-                <th scope="col" className="px-3 py-2 font-medium">เวลา</th>
-                <th scope="col" className="px-3 py-2 font-medium">โหมดแชท</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-3 py-12 text-center">
-                    <EmptyState
-                      icon={History}
-                      title={filter === 'closed' ? 'ยังไม่มีประวัติการสนทนาที่ปิดแล้ว' : 'ยังไม่มีประวัติการสนทนา'}
-                      description={
-                        filter === 'closed'
-                          ? 'บทสนทนาที่ปิดห้องแล้วจะแสดงที่นี่เพื่อค้นหาย้อนหลัง'
-                          : 'ประวัติข้อความจะแสดงที่นี่เมื่อมีการสนทนา'
-                      }
-                    />
+          <DataTable minWidth="min-w-160">
+          <thead>
+            <tr>
+              <th scope="col">ผู้ใช้</th>
+              <th scope="col">ข้อความล่าสุด</th>
+              <th scope="col">เวลา</th>
+              <th scope="col">โหมดแชท</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paged.map((conv) => {
+              const name = displayNameOf(conv);
+              return (
+                <tr key={conv.id}>
+                  <td>
+                    <Link href={`/admin/chat-histories/${conv.id}`} className="flex items-center gap-2.5">
+                      <LineAvatar
+                        src={conv.pictureUrl}
+                        className="h-9 w-9 flex-none rounded-pill object-cover"
+                        fallback={
+                          <span
+                            className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-pill bg-accent-sunken text-sm font-bold text-accent-strong"
+                            aria-hidden="true"
+                          >
+                            {name.slice(0, 1).toUpperCase()}
+                          </span>
+                        }
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-accent-strong" title={name}>{name}</span>
+                        {conv.lineUserId && (
+                          <span
+                            className="block font-mono text-[10px] tabular-nums text-muted"
+                            title="รหัสผู้ใช้ LINE (ปิดบังบางส่วน)"
+                          >
+                            {conv.lineUserId}
+                          </span>
+                        )}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="max-w-60">
+                    {conv.lastMessageText ? (
+                      <span className="block truncate text-sm text-muted" title={conv.lastMessageText}>{conv.lastMessageText}</span>
+                    ) : (
+                      <span className="block truncate text-sm italic text-muted" title="ยังไม่มีข้อความ">ยังไม่มีข้อความ</span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap text-xs tabular-nums text-muted">
+                    {conv.lastMessageAt ? formatRelativeTime(conv.lastMessageAt) : '—'}
+                  </td>
+                  <td className="whitespace-nowrap">
+                    <StatusPill tone={MODE_TONE[conv.mode]}>{chatModeBadge(conv.mode)}</StatusPill>
                   </td>
                 </tr>
-              ) : (
-                paged.map((conv) => {
-                  const name = displayNameOf(conv);
-                  return (
-                    <tr key={conv.id} className="border-b border-border/30 last:border-0 hover:bg-accent/5">
-                      <td className="px-3 py-2.5">
-                        <Link href={`/admin/chat-histories/${conv.id}`} className="flex items-center gap-2.5">
-                          <LineAvatar
-                            src={conv.pictureUrl}
-                            className="h-9 w-9 flex-none rounded-pill object-cover"
-                            fallback={
-                              <span
-                                className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-pill bg-accent-sunken text-sm font-bold text-accent-strong"
-                                aria-hidden="true"
-                              >
-                                {name.slice(0, 1).toUpperCase()}
-                              </span>
-                            }
-                          />
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-accent-strong" title={name}>{name}</span>
-                            {conv.lineUserId && (
-                              <span
-                                className="block font-mono text-[10px] tabular-nums text-muted"
-                                title="รหัสผู้ใช้ LINE (ปิดบังบางส่วน)"
-                              >
-                                {conv.lineUserId}
-                              </span>
-                            )}
-                          </span>
-                        </Link>
-                      </td>
-                      <td className="max-w-60 px-3 py-2.5">
-                        {conv.lastMessageText ? (
-                          <span className="block truncate text-sm text-muted" title={conv.lastMessageText}>{conv.lastMessageText}</span>
-                        ) : (
-                          <span className="block truncate text-sm italic text-muted" title="ยังไม่มีข้อความ">ยังไม่มีข้อความ</span>
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-xs tabular-nums text-muted">
-                        {conv.lastMessageAt ? formatRelativeTime(conv.lastMessageAt) : '—'}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2.5">
-                        <span className="inline-flex items-center rounded-pill bg-surface-sunken px-1.5 py-0.5 text-[10px] font-medium text-muted">
-                          {chatModeBadge(conv.mode)}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-          </div>
+              );
+            })}
+          </tbody>
+          </DataTable>
         )}
 
         {hasQuery && searchGroups.length > 0 && (
@@ -395,29 +389,12 @@ export function ChatHistoriesClient() {
         )}
 
         {!hasQuery && visible.length > 0 && (
-          <div className="flex items-center justify-between pt-3 text-sm text-muted">
-            <span>
-              {visible.length} สนทนา (หน้า {page + 1}/{totalPages})
-            </span>
-            <span className="flex gap-1">
-              <IconButton
-                disabled={page <= 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                aria-label="หน้าก่อนหน้า"
-                className="border border-border text-base"
-              >
-                ←
-              </IconButton>
-              <IconButton
-                disabled={page >= totalPages - 1}
-                onClick={() => setPage((p) => p + 1)}
-                aria-label="หน้าถัดไป"
-                className="border border-border text-base"
-              >
-                →
-              </IconButton>
-            </span>
-          </div>
+          <Pagination
+            currentPage={page + 1}
+            totalPages={totalPages}
+            onPageChange={(next) => setPage(next - 1)}
+            summary={`ทั้งหมด ${visible.length.toLocaleString('th-TH')} สนทนา`}
+          />
         )}
       </AdminCard>
     </div>
@@ -554,14 +531,12 @@ export function ChatHistoryDetail({ conversationId }: { conversationId: string }
     header?.displayName ?? (header?.lineUserId ? `ผู้ใช้ LINE ${header.lineUserId}` : 'ผู้ใช้ LINE');
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={name} subtitle={header?.lineUserId ?? undefined}>
-        <Link
-          href="/admin/chat-histories"
-          className="inline-flex min-h-touch items-center justify-center gap-1 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-ink hover:bg-accent-sunken"
-        >
-          ← กลับ
-        </Link>
+    <div className="space-y-6">
+      <PageHeader
+        title={name}
+        subtitle={header?.lineUserId ?? undefined}
+        back={{ href: '/admin/chat-histories' }}
+      >
         <button
           type="button"
           onClick={() => exportCsv(messages, header?.displayName ?? null)}
@@ -601,9 +576,7 @@ export function ChatHistoryDetail({ conversationId }: { conversationId: string }
           <div className="min-w-0">
             <p className="truncate text-base font-bold text-ink" title={name}>{name}</p>
             <p className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
-              <span className="inline-flex items-center rounded-pill bg-surface-sunken px-1.5 py-0.5 font-medium">
-                {modeLabel(header?.mode ?? '')}
-              </span>
+              <StatusPill tone={MODE_TONE[header?.mode ?? '']}>{modeLabel(header?.mode ?? '')}</StatusPill>
               {header?.lastMessageAt && <span>{formatRelativeTime(header.lastMessageAt)}</span>}
             </p>
           </div>

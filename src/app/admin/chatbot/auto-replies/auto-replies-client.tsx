@@ -16,6 +16,9 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/admin/use-confirm';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { DataTable } from '@/components/admin/data-table';
+import { ActiveBadge } from '@/components/admin/status-pill';
 import { Label, Input, Textarea } from '@/components/ui/field';
 
 interface FaqForm {
@@ -98,18 +101,7 @@ export function AutoRepliesClient() {
 
   return (
     <>
-      {feedback && (
-        <div
-          role="status"
-          className={`rounded-lg px-4 py-3 text-sm font-medium ${
-            feedback.type === 'success'
-              ? 'bg-success-soft text-success-ink'
-              : 'bg-danger-soft text-danger-ink'
-          }`}
-        >
-          {feedback.msg}
-        </div>
-      )}
+      <FeedbackNotice feedback={feedback} />
       <AdminCard>
         <AdminCardTitle
           icon={<MessageCircleQuestion className="h-4 w-4" />}
@@ -143,78 +135,68 @@ export function AutoRepliesClient() {
             ยังไม่มี FAQ — กด &quot;เพิ่ม FAQ&quot; เพื่อเริ่มสร้าง
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-border text-xs uppercase text-muted">
-                  <th className="px-3 py-2 font-medium">คำถาม</th>
-                  <th className="px-3 py-2 font-medium">คำสำคัญ</th>
-                  <th className="px-3 py-2 text-center font-medium">ใช้ตอบ (ครั้ง)</th>
-                  <th className="px-3 py-2 text-center font-medium">ลำดับ</th>
-                  <th className="px-3 py-2 text-center font-medium">สถานะ</th>
-                  <th className="px-3 py-2 text-right font-medium">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id} className="border-b border-border/50 hover:bg-accent/5">
-                    <td className="max-w-xs px-3 py-3">
-                      <p className="truncate font-medium text-ink" title={item.question}>{item.question}</p>
-                      <p className="truncate text-xs text-muted" title={item.answer}>{item.answer}</p>
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {item.keywords.slice(0, 3).map((kw) => (
-                          <span
-                            key={kw}
-                            className="rounded bg-accent-sunken px-1.5 py-0.5 text-xs text-accent-strong"
-                          >
-                            {kw}
-                          </span>
-                        ))}
-                        {item.keywords.length > 3 && (
-                          <span className="text-xs text-muted">+{item.keywords.length - 3}</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-3 py-3 text-center tabular-nums">{item.hitCount}</td>
-                    <td className="px-3 py-3 text-center tabular-nums">{item.priority}</td>
-                    <td className="px-3 py-3 text-center">
-                      <span
-                        className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                          item.isActive
-                            ? 'bg-success-soft text-success-ink'
-                            : 'bg-danger-soft text-danger-ink'
-                        }`}
-                      >
-                        {item.isActive ? 'ใช้งาน' : 'ปิด'}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="flex justify-end gap-1">
-                        <button
-                          onClick={() => openEdit(item)}
-                          className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-accent/10"
-                          aria-label={`แก้ไข ${item.question}`}
+          <DataTable minWidth="min-w-180">
+            <thead>
+              <tr>
+                <th scope="col">คำถาม</th>
+                <th scope="col">คำสำคัญ</th>
+                <th scope="col" className="text-center">ใช้ตอบ (ครั้ง)</th>
+                <th scope="col" className="text-center">ลำดับ</th>
+                <th scope="col" className="text-center">สถานะ</th>
+                <th scope="col" className="text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id}>
+                  <td className="max-w-xs">
+                    <p className="truncate font-medium text-ink" title={item.question}>{item.question}</p>
+                    <p className="truncate text-xs text-muted" title={item.answer}>{item.answer}</p>
+                  </td>
+                  <td>
+                    <div className="flex flex-wrap gap-1">
+                      {item.keywords.slice(0, 3).map((kw) => (
+                        <span
+                          key={kw}
+                          className="rounded bg-accent-sunken px-1.5 py-0.5 text-xs text-accent-strong"
                         >
-                          <Pencil className="h-4 w-4 text-muted" />
+                          {kw}
+                        </span>
+                      ))}
+                      {item.keywords.length > 3 && (
+                        <span className="text-xs text-muted">+{item.keywords.length - 3}</span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="text-center tabular-nums">{item.hitCount}</td>
+                  <td className="text-center tabular-nums">{item.priority}</td>
+                  <td className="text-center">
+                    <ActiveBadge isActive={item.isActive} />
+                  </td>
+                  <td>
+                    <div className="flex justify-end gap-1">
+                      <button
+                        onClick={() => openEdit(item)}
+                        className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-accent/10"
+                        aria-label={`แก้ไข ${item.question}`}
+                      >
+                        <Pencil className="h-4 w-4 text-muted" />
+                      </button>
+                      {item.isActive && (
+                        <button
+                          onClick={() => handleDelete(item)}
+                          className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-danger/10"
+                          aria-label={`ปิดใช้งาน ${item.question}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-danger-ink" />
                         </button>
-                        {item.isActive && (
-                          <button
-                            onClick={() => handleDelete(item)}
-                            className="min-h-touch min-w-touch flex items-center justify-center rounded-md hover:bg-danger/10"
-                            aria-label={`ปิดใช้งาน ${item.question}`}
-                          >
-                            <Trash2 className="h-4 w-4 text-danger-ink" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
         )}
       </AdminCard>
 

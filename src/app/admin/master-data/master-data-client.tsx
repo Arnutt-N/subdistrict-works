@@ -2,7 +2,6 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import {
-  AlertCircle,
   Building2,
   FolderTree,
   Loader2,
@@ -30,6 +29,8 @@ import {
 } from '@/components/ui/dialog';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { EmptyState } from '@/components/admin/empty-state';
+import { Notice } from '@/components/admin/notice';
+import { ActiveBadge } from '@/components/admin/status-pill';
 import {
   deleteDepartment,
   saveCategory,
@@ -188,7 +189,7 @@ function DepartmentForm({ row, onDone }: { row?: DepartmentRow; onDone: () => vo
           defaultValue={row?.description ?? ''}
         />
       </div>
-      {state.error && <FormAlert>{state.error}</FormAlert>}
+      {state.error && <Notice tone="danger">{state.error}</Notice>}
       <div className="flex justify-end pt-1">
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? (
@@ -385,7 +386,7 @@ function CategoryForm({
           defaultValue={row?.description ?? ''}
         />
       </div>
-      {state.error && <FormAlert>{state.error}</FormAlert>}
+      {state.error && <Notice tone="danger">{state.error}</Notice>}
       <div className="flex justify-end pt-1">
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? (
@@ -405,21 +406,6 @@ function CategoryForm({
 // ────────────────────────────────────────────────────────────────────────────
 // ส่วนประกอบร่วม
 // ────────────────────────────────────────────────────────────────────────────
-
-function ActiveBadge({ isActive }: { isActive: boolean }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex flex-none items-center gap-1.5 rounded-pill px-3 py-0.5 text-xs font-semibold ring-1 ring-inset',
-        isActive
-          ? 'bg-success-soft text-success-ink ring-success-ink/20'
-          : 'bg-surface-sunken text-muted ring-border-strong/30',
-      )}
-    >
-      {isActive ? 'ใช้งาน' : 'ปิดใช้งาน'}
-    </span>
-  );
-}
 
 function DeleteDepartmentDialog({ row, open, onOpenChange }: { row: DepartmentRow; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [state, action, pending] = useActionState(deleteDepartment, initial);
@@ -450,7 +436,7 @@ function DeleteDepartmentDialog({ row, open, onOpenChange }: { row: DepartmentRo
         </DialogHeader>
         <form action={action} className="space-y-4">
           <input type="hidden" name="id" value={row.id} />
-          {state.error && <FormAlert>{state.error}</FormAlert>}
+          {state.error && <Notice tone="danger">{state.error}</Notice>}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
               ยกเลิก
@@ -503,18 +489,5 @@ function ToggleButton({
         </span>
       )}
     </form>
-  );
-}
-
-/** ข้อความ error ในฟอร์ม — success ไม่ต้องมีเพราะ dialog ปิดตัวเองเมื่อสำเร็จ */
-function FormAlert({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="flex items-start gap-2 rounded-md border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-semibold text-danger-ink"
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-      {children}
-    </p>
   );
 }

@@ -1,3 +1,4 @@
+import type { PillTone } from '@/components/admin/status-pill';
 import type { TAG_COLORS } from '@/lib/contracts';
 
 export const MODE_LABELS: Record<string, string> = {
@@ -19,14 +20,12 @@ export const MODE_SHORT: Record<string, string> = {
  * § สีโหมดสนทนา — ใช้ design token เท่านั้น
  * แมป: สีหลัก = ระบบ/บอท, amber = รอคน, success = คนกำลังคุย, muted = ปิดแล้ว
  */
-export const MODE_BADGE: Record<string, string> = {
-  bot_active: 'bg-accent-sunken text-accent-strong ring-accent-strong/20',
-  waiting_handoff: 'bg-warning-soft text-warning-ink ring-warning-ink/20',
-  human_active: 'bg-success-soft text-success-ink ring-success-ink/20',
-  resolved: 'bg-surface-sunken text-muted ring-border-strong/30',
+export const MODE_TONE: Partial<Record<string, PillTone>> = {
+  bot_active: 'accent',
+  waiting_handoff: 'warning',
+  human_active: 'success',
+  resolved: 'neutral',
 };
-
-export const FALLBACK_BADGE = 'bg-surface-sunken text-muted ring-border-strong/30';
 
 /** สีป้าย tag — key ผูกกับ TAG_COLORS (token variants เท่านั้น) */
 export const TAG_BADGE: Record<string, string> = {

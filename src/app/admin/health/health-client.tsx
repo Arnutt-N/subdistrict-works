@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { HeartPulse, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
+import { StatusPill } from '@/components/admin/status-pill';
 import { Button } from '@/components/ui/button';
 import { adminApi } from '@/app/admin/_lib/admin-api';
 import { useResource } from '@/app/admin/_lib/use-resource';
@@ -35,23 +36,27 @@ export function HealthClient() {
     <AdminCard>
       <AdminCardTitle
         icon={<HeartPulse className="h-4 w-4" />}
+        className="flex-wrap sm:flex-nowrap"
         action={
-          <Button
-            variant="outline"
-            onClick={() => void handleReload()}
-            disabled={refreshing}
-            aria-busy={refreshing}
-            className="min-h-touch gap-1.5 text-sm"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> รีเฟรช
-          </Button>
+          <>
+            {data && (
+              <StatusPill tone={data.status === 'healthy' ? 'success' : 'danger'}>
+                {data.status === 'healthy' ? 'ปกติ' : 'มีปัญหา'}
+              </StatusPill>
+            )}
+            <Button
+              variant="outline"
+              onClick={() => void handleReload()}
+              disabled={refreshing}
+              aria-busy={refreshing}
+              className="min-h-touch gap-1.5 text-sm"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> รีเฟรช
+            </Button>
+          </>
         }
       >
-        สถานะระบบ {data && (
-          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${data.status === 'healthy' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-            {data.status === 'healthy' ? 'ปกติ' : 'มีปัญหา'}
-          </span>
-        )}
+        สถานะระบบ
       </AdminCardTitle>
 
       {/* § แสดง error ครั้งเดียว — มี card เมื่อไม่มี data, มี p เมื่อยังมี data เดิมอยู่ (reload ล้ม) */}

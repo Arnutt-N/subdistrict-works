@@ -9,6 +9,7 @@ import { AdminCard, AdminCardTitle } from '@/components/admin/admin-card';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/admin/use-confirm';
+import { FeedbackNotice, Notice } from '@/components/admin/notice';
 import { MEDIA_ACCEPT_ATTR, MEDIA_MAX_SIZE_MB, validateMediaFile } from '@/lib/media-upload-rules';
 import { useMediaItemReadUrl } from './use-media-item-read-url';
 import { useInView } from './use-in-view';
@@ -122,16 +123,12 @@ export function FilesClient() {
 
   return (
     <>
-      {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-          {feedback.msg}
-        </div>
-      )}
+      <FeedbackNotice feedback={feedback} />
 
       {!storageOk && (
-        <div className="rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-ink">
+        <Notice tone="warning">
           ยังอัปโหลดไฟล์ไม่ได้ เพราะยังไม่ได้ตั้งค่าที่เก็บไฟล์ (S3) ให้ผู้ดูแลระบบตั้งค่าในเซิร์ฟเวอร์ก่อน
-        </div>
+        </Notice>
       )}
 
       <AdminCard>

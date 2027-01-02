@@ -11,6 +11,8 @@ import { PageHeader } from '@/components/admin/page-header';
 import { DetailModal } from '@/components/admin/detail-modal';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { StatusPill } from '@/components/admin/status-pill';
 import {
   Dialog,
   DialogContent,
@@ -18,7 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { replyObjectTypeLabel } from '@/lib/line/reply-object-validation';
-import { typeBadgeClass } from './reply-preview';
+import { typeTone } from './reply-preview';
 import {
   EMPTY_REPLY_OBJECT_FORM,
   ReplyObjectForm,
@@ -126,12 +128,6 @@ export function ReplyObjectsClient() {
 
   return (
     <div className="space-y-6">
-      {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-          {feedback.msg}
-        </div>
-      )}
-
       <PageHeader subtitle="ข้อความที่สร้างไว้ให้บอทและเจ้าหน้าที่เรียกใช้ซ้ำ">
         <Link href="/admin/chatbot/reply-objects/new">
           <Button size="sm" className="gap-1.5">
@@ -140,6 +136,8 @@ export function ReplyObjectsClient() {
           </Button>
         </Link>
       </PageHeader>
+
+      <FeedbackNotice feedback={feedback} />
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -175,11 +173,7 @@ export function ReplyObjectsClient() {
                     {item.name ?? item.objectId}
                   </h3>
                 </div>
-                <span
-                  className={`flex-none rounded-md px-2 py-0.5 text-xs font-bold ${typeBadgeClass(item.objectType)}`}
-                >
-                  {replyObjectTypeLabel(item.objectType)}
-                </span>
+                <StatusPill tone={typeTone(item.objectType)}>{replyObjectTypeLabel(item.objectType)}</StatusPill>
               </div>
 
               {item.category && (

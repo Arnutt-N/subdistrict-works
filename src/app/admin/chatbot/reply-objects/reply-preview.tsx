@@ -1,3 +1,4 @@
+import type { PillTone } from '@/components/admin/status-pill';
 import type { ReplyObjectType } from '@/lib/line/reply-object-validation';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -31,18 +32,19 @@ export function payloadSummary(objectType: string, payload: unknown): string {
   return keys.length > 0 ? keys.slice(0, 4).join(', ') : '—';
 }
 
-export function typeBadgeClass(objectType: string): string {
+/** สีป้ายชนิดข้อความ — แยกตามกลุ่ม */
+export function typeTone(objectType: string): PillTone {
   switch (objectType as ReplyObjectType) {
     case 'flex':
     case 'template':
     case 'imagemap':
-      return 'bg-accent-sunken text-accent-strong';
+      return 'accent';
     case 'image':
     case 'video':
-      return 'bg-success-soft text-success-ink';
+      return 'success';
     case 'sticker':
-      return 'bg-warning-soft text-warning-ink';
+      return 'warning';
     default:
-      return 'bg-surface-sunken text-muted';
+      return 'neutral';
   }
 }

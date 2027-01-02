@@ -4,15 +4,12 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { BroadcastItem } from '@/app/admin/_lib/admin-api';
 import { adminApi } from '@/app/admin/_lib/admin-api';
+import { BroadcastStatusPill } from './broadcast-status-pill';
 import { formatSendBroadcastFeedback } from './send-feedback';
 import { useResource } from '@/app/admin/_lib/use-resource';
 import {
   Plus,
   Send,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Loader2,
   Radio,
   Eye,
   Trash2,
@@ -24,6 +21,9 @@ import { STANDARD_DATE_PRESETS, isReversedDateRange, presetOptionToDates } from 
 import { useConfirm } from '@/components/admin/use-confirm';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { PageHeader } from '@/components/admin/page-header';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { DataTable } from '@/components/admin/data-table';
+import { Pagination } from '@/components/admin/pagination';
 import {
   Dialog,
   DialogContent,
@@ -42,15 +42,6 @@ import { SelectField } from '@/components/ui/select';
 const SEND_WINDOW_MINUTES = 30;
 
 const PAGE_SIZE = 20;
-
-const STATUS_MAP: Record<string, { label: string; icon: typeof Clock; cls: string }> = {
-  draft: { label: 'ร่าง', icon: Clock, cls: 'text-muted' },
-  scheduled: { label: 'รอส่ง', icon: Clock, cls: 'text-warning-ink' },
-  sending: { label: 'กำลังส่ง', icon: Loader2, cls: 'text-accent-strong' },
-  sent: { label: 'ส่งแล้ว', icon: CheckCircle2, cls: 'text-success-ink' },
-  failed: { label: 'ล้มเหลว', icon: XCircle, cls: 'text-danger-ink' },
-  cancelled: { label: 'ยกเลิก', icon: XCircle, cls: 'text-muted' },
-};
 
 const TYPE_LABELS: Record<string, string> = {
   text: 'ข้อความ',
@@ -209,14 +200,8 @@ export function BroadcastClient() {
   }
 
   return (
-    <div className="space-y-4">
-      {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-          {feedback.msg}
-        </div>
-      )}
-
-      <PageHeader subtitle="สร้างและจัดการประกาศที่ส่งถึงผู้ติดตาม LINE OA">
+    <div className="space-y-6">
+      <PageHeader subtitle="ส่งข้อความประกาศหาผู้ติดตาม LINE ทุกคน หรือตั้งเวลาส่งล่วงหน้า">
         <Link
           href="/admin/chatbot/broadcast/new"
           className="inline-flex min-h-touch items-center gap-1.5 whitespace-nowrap rounded-md bg-accent-strong px-4 text-sm font-semibold leading-snug text-on-accent"
@@ -224,6 +209,8 @@ export function BroadcastClient() {
           <Plus className="h-4 w-4" /> สร้างประกาศ
         </Link>
       </PageHeader>
+
+      <FeedbackNotice feedback={feedback} />
 
       <AdminCard>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -310,127 +297,103 @@ export function BroadcastClient() {
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-180 text-left">
-              <thead>
-                <tr className="border-b border-border/50 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th scope="col" className="px-4 py-3">ชื่อแคมเปญ</th>
-                  <th scope="col" className="px-4 py-3">ประเภท</th>
-                  <th scope="col" className="px-4 py-3">สถานะ</th>
-                  <th scope="col" className="px-4 py-3">ผู้รับ</th>
-                  <th scope="col" className="px-4 py-3">วันที่ส่ง</th>
-                  <th scope="col" className="px-4 py-3 text-right">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/30">
-                {items.map((item) => {
-                  const st = STATUS_MAP[item.status] ?? STATUS_MAP.draft!;
-                  const Icon = st.icon;
-                  const when = formatSendAt(item);
-                  return (
-                    <tr key={item.id} className="hover:bg-accent/5">
-                      <td className="px-4 py-3">
-                        <div className="flex items-start gap-3">
-                          <span
-                            aria-hidden="true"
-                            className="flex h-10 w-10 flex-none items-center justify-center rounded-md bg-accent-sunken text-accent-strong"
-                          >
-                            <Send className="h-5 w-5" />
-                          </span>
-                          <div className="min-w-0">
-                            <Link href={`/admin/chatbot/broadcast/${item.id}`} className="block truncate text-sm font-semibold text-accent-strong hover:underline" title={broadcastName(item)}>
-                              {broadcastName(item)}
-                            </Link>
-                            <p className="mt-0.5 text-xs text-muted">
-                              {item.target?.kind === 'line_user_ids'
-                                ? `เฉพาะกลุ่ม ${item.target.ids.length} คน`
-                                : 'ผู้ติดตามทั้งหมด'}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-muted">{broadcastType(item)}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${st.cls}`}>
-                          <Icon className="h-3.5 w-3.5" /> {st.label}
+          <DataTable minWidth="min-w-180">
+            <thead>
+              <tr>
+                <th scope="col">ชื่อแคมเปญ</th>
+                <th scope="col">ประเภท</th>
+                <th scope="col">สถานะ</th>
+                <th scope="col">ผู้รับ</th>
+                <th scope="col">วันที่ส่ง</th>
+                <th scope="col" className="text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => {
+                const when = formatSendAt(item);
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <div className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="flex h-10 w-10 flex-none items-center justify-center rounded-md bg-accent-sunken text-accent-strong"
+                        >
+                          <Send className="h-5 w-5" />
                         </span>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-muted">
-                        {item.status === 'sent' && item.totalRecipients > 0 ? (
-                          <span>
-                            <span className="font-medium text-success-ink">{item.successCount} สำเร็จ</span>
-                            {item.failedCount > 0 && <span className="text-danger-ink"> / {item.failedCount} ล้มเหลว</span>}
-                          </span>
-                        ) : item.target?.kind === 'line_user_ids' ? (
-                          `${item.target.ids.length} คน`
-                        ) : (
-                          'ผู้ติดตามทุกคน'
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span className={when.isScheduled ? 'font-medium text-accent-strong' : undefined}>{when.text}</span>
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1">
-                          <Link
-                            href={`/admin/chatbot/broadcast/${item.id}`}
-                            aria-label="ดูรายละเอียด"
-                            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-accent-sunken hover:text-ink"
-                          >
-                            <Eye className="h-4 w-4" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <Link href={`/admin/chatbot/broadcast/${item.id}`} className="block truncate text-sm font-semibold text-accent-strong hover:underline" title={broadcastName(item)}>
+                            {broadcastName(item)}
                           </Link>
-                          {item.status === 'draft' && (
-                            <Button variant="outline" onClick={() => handleSend(item)} className="min-h-touch gap-1 text-sm">
-                              <Send className="h-3.5 w-3.5" /> ส่งเลย
-                            </Button>
-                          )}
-                          {(item.status === 'draft' || item.status === 'scheduled') && (
-                            <button
-                              type="button"
-                              aria-label="ยกเลิก"
-                              onClick={() => setCancelTarget(item)}
-                              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border bg-surface text-danger-ink hover:bg-danger/10"
-                            >
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          )}
+                          <p className="mt-0.5 text-xs text-muted">
+                            {item.target?.kind === 'line_user_ids'
+                              ? `เฉพาะกลุ่ม ${item.target.ids.length} คน`
+                              : 'ผู้ติดตามทั้งหมด'}
+                          </p>
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </td>
+                    <td className="text-xs text-muted">{broadcastType(item)}</td>
+                    <td>
+                      <BroadcastStatusPill status={item.status} />
+                    </td>
+                    <td className="text-xs text-muted">
+                      {item.status === 'sent' && item.totalRecipients > 0 ? (
+                        <span>
+                          <span className="font-medium text-success-ink">{item.successCount} สำเร็จ</span>
+                          {item.failedCount > 0 && <span className="text-danger-ink"> / {item.failedCount} ล้มเหลว</span>}
+                        </span>
+                      ) : item.target?.kind === 'line_user_ids' ? (
+                        `${item.target.ids.length} คน`
+                      ) : (
+                        'ผู้ติดตามทุกคน'
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap text-xs text-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className={when.isScheduled ? 'font-medium text-accent-strong' : undefined}>{when.text}</span>
+                      </span>
+                    </td>
+                    <td className="text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <Link
+                          href={`/admin/chatbot/broadcast/${item.id}`}
+                          aria-label="ดูรายละเอียด"
+                          className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-accent-sunken hover:text-ink"
+                        >
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                        {item.status === 'draft' && (
+                          <Button variant="outline" onClick={() => handleSend(item)} className="min-h-touch gap-1 text-sm">
+                            <Send className="h-3.5 w-3.5" /> ส่งเลย
+                          </Button>
+                        )}
+                        {(item.status === 'draft' || item.status === 'scheduled') && (
+                          <button
+                            type="button"
+                            aria-label="ยกเลิก"
+                            onClick={() => setCancelTarget(item)}
+                            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border bg-surface text-danger-ink hover:bg-danger/10"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </DataTable>
         )}
 
-        <div className="flex items-center justify-between border-t border-border/50 pt-3 text-xs text-muted">
-          <span>ทั้งหมด {total.toLocaleString('th-TH')} รายการ</span>
-          <span className="flex items-center gap-1">
-            <button
-              type="button"
-              disabled={page <= 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              aria-label="หน้าก่อนหน้า"
-              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border px-2 disabled:opacity-50"
-            >
-              ←
-            </button>
-            <span className="px-2 tabular-nums">{page + 1} / {totalPages}</span>
-            <button
-              type="button"
-              disabled={page >= totalPages - 1}
-              onClick={() => setPage((p) => p + 1)}
-              aria-label="หน้าถัดไป"
-              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border px-2 disabled:opacity-50"
-            >
-              →
-            </button>
-          </span>
-        </div>
+        <Pagination
+          currentPage={page + 1}
+          totalPages={totalPages}
+          onPageChange={(next) => setPage(next - 1)}
+          summary={`ทั้งหมด ${total.toLocaleString('th-TH')} รายการ`}
+        />
       </AdminCard>
 
       <Dialog open={cancelTarget !== null} onOpenChange={(open) => { if (!open) setCancelTarget(null); }}>

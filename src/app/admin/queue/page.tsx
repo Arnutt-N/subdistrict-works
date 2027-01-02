@@ -4,6 +4,9 @@ import { getDb } from '@/lib/db';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Pagination } from '@/components/admin/pagination';
+import { DataTable } from '@/components/admin/data-table';
+import { PageHeader } from '@/components/admin/page-header';
+import { StatusPill, type PillTone } from '@/components/admin/status-pill';
 import { formatThaiDateLong } from '@/lib/thai-date';
 import {
   QUEUE_BOOKING_STATUS_LABELS,
@@ -21,17 +24,24 @@ import { buildQueueHref, listQueueBookings, parseQueueListParams } from './queue
 export const metadata: Metadata = { title: 'คิวนัดหมายและนัดช่าง' };
 export const dynamic = 'force-dynamic';
 
-const STATUS_BADGE: Record<QueueBookingStatus, string> = {
-  booked: 'bg-accent-sunken text-accent-strong',
-  confirmed: 'bg-success-soft text-success-ink',
-  done: 'bg-surface-raised text-muted ring-1 ring-inset ring-border',
-  cancelled: 'bg-danger-soft text-danger-ink',
+const STATUS_TONE: Record<QueueBookingStatus, PillTone> = {
+  booked: 'accent',
+  confirmed: 'success',
+  done: 'neutral',
+  cancelled: 'danger',
 };
 
-const CATEGORY_BADGE: Record<QueueCategory, string> = {
-  technician: 'bg-warning-soft text-warning-ink',
-  government: 'bg-surface-sunken text-ink ring-1 ring-inset ring-border',
+const CATEGORY_TONE: Record<QueueCategory, PillTone> = {
+  technician: 'warning',
+  government: 'neutral',
 };
+
+/** ผลการแจ้งผู้จองทาง LINE */
+function LineDeliveryPill({ status }: { status: string | null }) {
+  if (status === 'sent') return <StatusPill tone="success">ส่งแล้ว</StatusPill>;
+  if (status === 'failed') return <StatusPill tone="danger">ส่งไม่สำเร็จ</StatusPill>;
+  return <StatusPill>รอดำเนินการ</StatusPill>;
+}
 
 const villageNameMap = new Map(DEMO_VILLAGES.map((v) => [v.id, v.name]));
 
@@ -61,187 +71,168 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
 
   return (
     <AdminShell user={staffUser} active="queue" title="คิวนัดหมายและนัดช่าง">
-      <div className="mb-6 space-y-4">
-        {/* แถบตัวกรองหมวดหมู่งาน */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-muted">หมวดงาน:</span>
-          {[
-            { id: 'all', label: 'ทั้งหมด' },
-            { id: 'technician', label: 'งานช่างและสาธารณูปโภค' },
-            { id: 'government', label: 'งานติดต่อราชการทั่วไป' },
-          ].map((c) => (
-            <Link
-              key={c.id}
-              href={filterHref(c.id, activeRange)}
-              className={`inline-flex min-h-touch items-center rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                activeCategory === c.id
-                  ? 'bg-accent-strong text-on-accent'
-                  : 'bg-surface-raised text-ink hover:bg-accent-sunken border border-border'
-              }`}
-            >
-              {c.label}
-            </Link>
-          ))}
-        </div>
+      <div className="space-y-6">
+        <PageHeader subtitle="ยืนยัน เสร็จสิ้น หรือยกเลิกคิว ระบบจะแจ้งให้ประชาชนทราบ" />
 
-        {/* แถบตัวกรองช่วงเวลา */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-muted">ช่วงเวลา:</span>
-          {[
-            { id: 'upcoming', label: 'กำลังจะถึง' },
-            { id: 'today', label: 'วันนี้' },
-            { id: 'past', label: 'ย้อนหลัง' },
-            { id: 'all', label: 'ทั้งหมด' },
-          ].map((r) => (
-            <Link
-              key={r.id}
-              href={filterHref(activeCategory, r.id)}
-              className={`inline-flex min-h-touch items-center rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                activeRange === r.id
-                  ? 'bg-accent-strong text-on-accent'
-                  : 'bg-surface-raised text-ink hover:bg-accent-sunken border border-border'
-              }`}
-            >
-              {r.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      <p className="mb-4 text-sm text-muted">
-        รายการคิวนัดหมาย ({totalRows} รายการ หน้า {page}/{totalPages}) — ยืนยัน / เสร็จสิ้น / ยกเลิกคิวเพื่อแจ้งให้ประชาชนทราบ
-      </p>
-
-      {bookings.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface-raised p-8 text-center text-muted">
-          ไม่พบคิวนัดหมายตามเงื่อนไขที่เลือก
-        </div>
-      ) : (
-        <>
-          {/* Card View สำหรับหน้าจอขนาดเล็ก (Mobile / Tablet < 768px) */}
-          <div className="space-y-4 md:hidden">
-            {bookings.map((b) => {
-              const villageName = b.villageId ? villageNameMap.get(b.villageId) : null;
-              return (
-                <div
-                  key={b.id}
-                  className="rounded-xl border border-border bg-surface-raised p-4 shadow-xs"
-                >
-                  <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
-                    <div>
-                      <span
-                        className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                          CATEGORY_BADGE[b.category as QueueCategory] ?? 'bg-surface-sunken text-ink'
-                        }`}
-                      >
-                        {QUEUE_CATEGORY_LABELS[b.category as QueueCategory] ?? b.category}
-                      </span>
-                      <h3 className="mt-1 font-semibold text-ink">
-                        {formatThaiDateLong(new Date(`${b.bookingDate}T00:00:00`))}
-                      </h3>
-                      <p className="text-xs text-muted">
-                        ช่วง: {QUEUE_SLOT_LABELS[b.slot as QueueSlotId] ?? b.slot}
-                      </p>
-                    </div>
-                    <span
-                      className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        STATUS_BADGE[b.status as QueueBookingStatus]
-                      }`}
-                    >
-                      {QUEUE_BOOKING_STATUS_LABELS[b.status as QueueBookingStatus]}
-                    </span>
-                  </div>
-
-                  <div className="my-3 space-y-1.5 text-sm">
-                    <div>
-                      <span className="text-muted">ผู้จอง: </span>
-                      <span className="font-medium text-ink">{b.fullName}</span>
-                      <span className="mx-2 text-muted">·</span>
-                      <a
-                        href={`tel:${b.phoneNumber}`}
-                        className="font-medium text-accent-strong hover:underline"
-                      >
-                        {b.phoneNumber}
-                      </a>
-                    </div>
-                    <div>
-                      <span className="text-muted">เรื่อง: </span>
-                      <span className="font-semibold text-ink">{b.serviceType}</span>
-                    </div>
-                    {villageName && (
-                      <div className="text-xs text-muted">
-                        สถานที่/หมู่บ้าน: <span className="font-medium text-ink">{villageName}</span>
-                      </div>
-                    )}
-                    {b.note && (
-                      <div className="text-xs text-muted">
-                        รายละเอียด: <span className="text-ink">{b.note}</span>
-                      </div>
-                    )}
-                    {b.adminNote && (
-                      <div className="rounded-md bg-surface-sunken p-2 text-xs">
-                        <span className="font-semibold">โน้ตเจ้าหน้าที่: </span>
-                        <span>{b.adminNote}</span>
-                      </div>
-                    )}
-                    {b.lineUserIdEnc && (
-                      <div className="text-xs">
-                        <span className="text-muted">การแจ้งเตือน LINE: </span>
-                        <span
-                          className={
-                            b.lineNotificationStatus === 'sent'
-                              ? 'font-medium text-success-ink'
-                              : b.lineNotificationStatus === 'failed'
-                                ? 'font-medium text-danger-ink'
-                                : 'font-medium text-accent-strong'
-                          }
-                        >
-                          {b.lineNotificationStatus === 'sent'
-                            ? 'ส่งแล้ว'
-                            : b.lineNotificationStatus === 'failed'
-                              ? 'ส่งไม่สำเร็จ'
-                              : 'รอดำเนินการ'}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="border-t border-border pt-3">
-                    <QueueRowForm
-                      bookingId={b.id}
-                      currentStatus={b.status as QueueBookingStatus}
-                      currentNote={b.adminNote}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+        <div className="space-y-4">
+          {/* แถบตัวกรองหมวดหมู่งาน */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-muted">หมวดงาน:</span>
+            {[
+              { id: 'all', label: 'ทั้งหมด' },
+              { id: 'technician', label: 'งานช่างและสาธารณูปโภค' },
+              { id: 'government', label: 'งานติดต่อราชการทั่วไป' },
+            ].map((c) => (
+              <Link
+                key={c.id}
+                href={filterHref(c.id, activeRange)}
+                className={`inline-flex min-h-touch items-center rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                  activeCategory === c.id
+                    ? 'bg-accent-strong text-on-accent'
+                    : 'bg-surface-raised text-ink hover:bg-accent-sunken border border-border'
+                }`}
+              >
+                {c.label}
+              </Link>
+            ))}
           </div>
 
-          {/* Table View สำหรับหน้าจอ Desktop (>= 768px) */}
-          <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface-raised md:block">
-            <table className="w-full min-w-[920px] text-left text-sm">
+          {/* แถบตัวกรองช่วงเวลา */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-muted">ช่วงเวลา:</span>
+            {[
+              { id: 'upcoming', label: 'กำลังจะถึง' },
+              { id: 'today', label: 'วันนี้' },
+              { id: 'past', label: 'ย้อนหลัง' },
+              { id: 'all', label: 'ทั้งหมด' },
+            ].map((r) => (
+              <Link
+                key={r.id}
+                href={filterHref(activeCategory, r.id)}
+                className={`inline-flex min-h-touch items-center rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                  activeRange === r.id
+                    ? 'bg-accent-strong text-on-accent'
+                    : 'bg-surface-raised text-ink hover:bg-accent-sunken border border-border'
+                }`}
+              >
+                {r.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-sm text-muted">
+          ทั้งหมด <strong className="text-ink">{totalRows.toLocaleString('th-TH')}</strong> รายการ
+          · หน้า {page}/{totalPages}
+        </p>
+
+        {bookings.length === 0 ? (
+          <div className="rounded-xl border border-border bg-surface-raised p-8 text-center text-muted">
+            ไม่พบคิวนัดหมายตามเงื่อนไขที่เลือก
+          </div>
+        ) : (
+          <>
+            {/* Card View สำหรับหน้าจอขนาดเล็ก (Mobile / Tablet < 768px) */}
+            <div className="space-y-4 md:hidden">
+              {bookings.map((b) => {
+                const villageName = b.villageId ? villageNameMap.get(b.villageId) : null;
+                return (
+                  <div
+                    key={b.id}
+                    className="rounded-xl border border-border bg-surface-raised p-4 shadow-xs"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
+                      <div>
+                        <StatusPill tone={CATEGORY_TONE[b.category as QueueCategory]}>
+                          {QUEUE_CATEGORY_LABELS[b.category as QueueCategory] ?? b.category}
+                        </StatusPill>
+                        <h3 className="mt-1 font-semibold text-ink">
+                          {formatThaiDateLong(new Date(`${b.bookingDate}T00:00:00`))}
+                        </h3>
+                        <p className="text-xs text-muted">
+                          ช่วง: {QUEUE_SLOT_LABELS[b.slot as QueueSlotId] ?? b.slot}
+                        </p>
+                      </div>
+                      <StatusPill tone={STATUS_TONE[b.status as QueueBookingStatus]}>
+                        {QUEUE_BOOKING_STATUS_LABELS[b.status as QueueBookingStatus]}
+                      </StatusPill>
+                    </div>
+
+                    <div className="my-3 space-y-1.5 text-sm">
+                      <div>
+                        <span className="text-muted">ผู้จอง: </span>
+                        <span className="font-medium text-ink">{b.fullName}</span>
+                        <span className="mx-2 text-muted">·</span>
+                        <a
+                          href={`tel:${b.phoneNumber}`}
+                          className="font-medium text-accent-strong hover:underline"
+                        >
+                          {b.phoneNumber}
+                        </a>
+                      </div>
+                      <div>
+                        <span className="text-muted">เรื่อง: </span>
+                        <span className="font-semibold text-ink">{b.serviceType}</span>
+                      </div>
+                      {villageName && (
+                        <div className="text-xs text-muted">
+                          สถานที่/หมู่บ้าน: <span className="font-medium text-ink">{villageName}</span>
+                        </div>
+                      )}
+                      {b.note && (
+                        <div className="text-xs text-muted">
+                          รายละเอียด: <span className="text-ink">{b.note}</span>
+                        </div>
+                      )}
+                      {b.adminNote && (
+                        <div className="rounded-md bg-surface-sunken p-2 text-xs">
+                          <span className="font-semibold">โน้ตเจ้าหน้าที่: </span>
+                          <span>{b.adminNote}</span>
+                        </div>
+                      )}
+                      {b.lineUserIdEnc && (
+                        <div className="text-xs">
+                          <span className="text-muted">การแจ้งเตือน LINE: </span>
+                          <LineDeliveryPill status={b.lineNotificationStatus} />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="border-t border-border pt-3">
+                      <QueueRowForm
+                        bookingId={b.id}
+                        currentStatus={b.status as QueueBookingStatus}
+                        currentNote={b.adminNote}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Table View สำหรับหน้าจอ Desktop (>= 768px) */}
+            <DataTable minWidth="min-w-[920px]" framed className="hidden md:block">
               <thead>
-                <tr className="border-b border-border text-muted">
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                <tr>
+                  <th scope="col">
                     วันที่นัด / ช่วงเวลา
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col">
                     หมวดงาน
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col">
                     ผู้จอง / เบอร์โทร
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col">
                     เรื่องที่นัดหมาย / สถานที่
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col">
                     สถานะ
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col">
                     LINE
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col">
                     จัดการ
                   </th>
                 </tr>
@@ -250,8 +241,8 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
                 {bookings.map((b) => {
                   const villageName = b.villageId ? villageNameMap.get(b.villageId) : null;
                   return (
-                    <tr key={b.id} className="border-b border-border align-top last:border-0">
-                      <td className="whitespace-nowrap px-4 py-3">
+                    <tr key={b.id} className="align-top">
+                      <td className="whitespace-nowrap">
                         <span className="font-semibold text-ink">
                           {formatThaiDateLong(new Date(`${b.bookingDate}T00:00:00`))}
                         </span>
@@ -259,16 +250,12 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
                           {QUEUE_SLOT_LABELS[b.slot as QueueSlotId] ?? b.slot}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <span
-                          className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                            CATEGORY_BADGE[b.category as QueueCategory] ?? 'bg-surface-sunken text-ink'
-                          }`}
-                        >
+                      <td className="whitespace-nowrap">
+                        <StatusPill tone={CATEGORY_TONE[b.category as QueueCategory]}>
                           {QUEUE_CATEGORY_SHORT_LABELS[b.category as QueueCategory] ?? b.category}
-                        </span>
+                        </StatusPill>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span className="font-medium text-ink">{b.fullName}</span>
                         <a
                           href={`tel:${b.phoneNumber}`}
@@ -277,7 +264,7 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
                           {b.phoneNumber}
                         </a>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span className="font-semibold text-ink">{b.serviceType}</span>
                         {villageName && (
                           <span className="block text-xs text-muted">
@@ -291,37 +278,19 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <span
-                          className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            STATUS_BADGE[b.status as QueueBookingStatus]
-                          }`}
-                        >
+                      <td className="whitespace-nowrap">
+                        <StatusPill tone={STATUS_TONE[b.status as QueueBookingStatus]}>
                           {QUEUE_BOOKING_STATUS_LABELS[b.status as QueueBookingStatus]}
-                        </span>
+                        </StatusPill>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs">
+                      <td className="whitespace-nowrap text-xs">
                         {b.lineUserIdEnc ? (
-                          <span
-                            className={
-                              b.lineNotificationStatus === 'sent'
-                                ? 'font-semibold text-success-ink'
-                                : b.lineNotificationStatus === 'failed'
-                                  ? 'font-semibold text-danger-ink'
-                                  : 'text-muted'
-                            }
-                          >
-                            {b.lineNotificationStatus === 'sent'
-                              ? 'ส่งแล้ว'
-                              : b.lineNotificationStatus === 'failed'
-                                ? 'ล้มเหลว'
-                                : 'รอดำเนินการ'}
-                          </span>
+                          <LineDeliveryPill status={b.lineNotificationStatus} />
                         ) : (
                           <span className="text-muted">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <QueueRowForm
                           bookingId={b.id}
                           currentStatus={b.status as QueueBookingStatus}
@@ -332,17 +301,17 @@ export default async function AdminQueuePage({ searchParams }: AdminQueuePagePro
                   );
                 })}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
 
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            basePath="/admin/queue"
-            searchParams={{ ...(await searchParams), page: String(page) }}
-          />
-        </>
-      )}
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              basePath="/admin/queue"
+              searchParams={{ ...(await searchParams), page: String(page) }}
+            />
+          </>
+        )}
+      </div>
     </AdminShell>
   );
 }

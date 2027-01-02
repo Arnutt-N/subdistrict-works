@@ -15,6 +15,8 @@ import { DetailModal } from '@/components/admin/detail-modal';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
 import { PageHeader } from '@/components/admin/page-header';
 import { useConfirm } from '@/components/admin/use-confirm';
+import { DataTable } from '@/components/admin/data-table';
+import { ActiveBadge, StatusPill } from '@/components/admin/status-pill';
 import { IconButton } from '@/components/ui/icon-button';
 import { FieldError, Input, Label, Textarea } from '@/components/ui/field';
 import { SelectField } from '@/components/ui/select';
@@ -161,7 +163,7 @@ export function CannedResponsesClient() {
 
       {loading ? (
         // § skeleton เป็น div นอก <table> - rule a11y control-has-associated-label ตีความ td ที่ไม่มี text เป็น control
-        <div className="space-y-2 rounded-xl border border-border/50 p-4">
+        <div className="glass-panel space-y-2 rounded-xl p-4 shadow-sm">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="flex animate-pulse gap-3 py-2">
               <div className="h-4 w-20 rounded bg-surface-sunken" />
@@ -183,94 +185,90 @@ export function CannedResponsesClient() {
           description="กด “เพิ่มข้อความ” เพื่อเริ่มต้น"
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border/50">
-          <table className="w-full min-w-180 text-left">
-            <thead>
-              <tr className="border-b border-border/50 text-xs font-semibold uppercase tracking-wide text-muted">
-                <th scope="col" className="px-4 py-2.5">ชอร์ตคัต</th>
-                <th scope="col" className="px-4 py-2.5">ข้อความ</th>
-                <th scope="col" className="px-4 py-2.5 text-center">หมวดหมู่</th>
-                <th scope="col" className="px-4 py-2.5 text-center">สถานะ</th>
-                <th scope="col" className="px-4 py-2.5 text-center">ใช้ไป</th>
-                <th scope="col" className="px-4 py-2.5 text-center">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/30">
-              {data.items.map((item) => {
-                const isActive = item.isActive ?? true;
-                return (
-                  <tr key={item.id} className="align-top hover:bg-accent/5">
-                    <td className="whitespace-nowrap px-4 py-3">
-                      {item.shortcut ? (
-                        <code className="rounded-sm bg-accent-sunken px-1.5 py-0.5 font-mono text-xs font-bold text-accent-strong">
-                          /{item.shortcut}
-                        </code>
-                      ) : (
-                        <span className="text-xs text-muted">-</span>
-                      )}
-                    </td>
-                    <td className="max-w-md px-4 py-3">
-                      <p className="text-sm font-medium text-ink">{item.title}</p>
-                      <p className="line-clamp-2 text-xs text-muted" title={item.content}>{item.content}</p>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-center">
-                      <span className="rounded-pill bg-surface-sunken px-2 py-0.5 text-xs font-medium text-ink">
-                        {categoryLabel(item.category)}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-center">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={isActive}
-                        aria-label={`${isActive ? 'ปิด' : 'เปิด'}ใช้งาน ${item.title}`}
-                        disabled={togglingId === item.id}
-                        onClick={() => void handleToggleActive(item)}
-                        className={`relative inline-flex h-5 w-9 flex-none items-center rounded-pill transition-colors duration-normal ${
-                          isActive ? 'bg-accent-strong' : 'bg-surface-sunken'
-                        } ${togglingId === item.id ? 'opacity-50 cursor-not-allowed' : ''}`}
+        <DataTable minWidth="min-w-180" framed>
+          <thead>
+            <tr>
+              <th scope="col">ชอร์ตคัต</th>
+              <th scope="col">ข้อความ</th>
+              <th scope="col" className="text-center">หมวดหมู่</th>
+              <th scope="col" className="text-center">สถานะ</th>
+              <th scope="col" className="text-center">ใช้ไป</th>
+              <th scope="col" className="text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.map((item) => {
+              const isActive = item.isActive ?? true;
+              return (
+                <tr key={item.id} className="align-top">
+                  <td className="whitespace-nowrap">
+                    {item.shortcut ? (
+                      <code className="rounded-sm bg-accent-sunken px-1.5 py-0.5 font-mono text-xs font-bold text-accent-strong">
+                        /{item.shortcut}
+                      </code>
+                    ) : (
+                      <span className="text-xs text-muted">-</span>
+                    )}
+                  </td>
+                  <td className="max-w-md">
+                    <p className="text-sm font-medium text-ink">{item.title}</p>
+                    <p className="line-clamp-2 text-xs text-muted" title={item.content}>{item.content}</p>
+                  </td>
+                  <td className="whitespace-nowrap text-center">
+                    <StatusPill>{categoryLabel(item.category)}</StatusPill>
+                  </td>
+                  <td className="whitespace-nowrap text-center">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isActive}
+                      aria-label={`${isActive ? 'ปิด' : 'เปิด'}ใช้งาน ${item.title}`}
+                      disabled={togglingId === item.id}
+                      onClick={() => void handleToggleActive(item)}
+                      className={`relative inline-flex h-5 w-9 flex-none items-center rounded-pill transition-colors duration-normal ${
+                        isActive ? 'bg-accent-strong' : 'bg-surface-sunken'
+                      } ${togglingId === item.id ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block h-4 w-4 rounded-pill bg-white shadow transition-transform duration-normal ${
+                          isActive ? 'translate-x-4' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </button>
+                  </td>
+                  <td className="whitespace-nowrap text-center text-sm text-muted">
+                    {item.usageCount ?? 0}
+                  </td>
+                  <td className="whitespace-nowrap">
+                    <div className="flex items-center justify-center gap-1">
+                      <IconButton
+                        onClick={() => setViewRow(item)}
+                        aria-label={`ดูรายละเอียด ${item.title}`}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`inline-block h-4 w-4 rounded-pill bg-white shadow transition-transform duration-normal ${
-                            isActive ? 'translate-x-4' : 'translate-x-0.5'
-                          }`}
-                        />
-                      </button>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-center text-sm text-muted">
-                      {item.usageCount ?? 0}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3">
-                      <div className="flex items-center justify-center gap-1">
-                        <IconButton
-                          onClick={() => setViewRow(item)}
-                          aria-label={`ดูรายละเอียด ${item.title}`}
-                        >
-                          <Eye className="h-4 w-4" aria-hidden="true" />
-                        </IconButton>
-                        <IconButton
-                          onClick={() => startEdit(item)}
-                          aria-label={`แก้ไข ${item.title}`}
-                        >
-                          <Pencil className="h-4 w-4" aria-hidden="true" />
-                        </IconButton>
-                        <IconButton
-                          intent="danger"
-                          disabled={deletingId === item.id || busy}
-                          onClick={() => void handleDelete(item)}
-                          aria-label={`ลบ ${item.title}`}
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </IconButton>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      </IconButton>
+                      <IconButton
+                        onClick={() => startEdit(item)}
+                        aria-label={`แก้ไข ${item.title}`}
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </IconButton>
+                      <IconButton
+                        intent="danger"
+                        disabled={deletingId === item.id || busy}
+                        onClick={() => void handleDelete(item)}
+                        aria-label={`ลบ ${item.title}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </IconButton>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
       )}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -367,18 +365,8 @@ export function CannedResponsesClient() {
                   label: 'สถานะ',
                   value: (
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-pill bg-surface-sunken px-2 py-0.5 text-xs font-medium text-ink">
-                        {categoryLabel(viewRow.category)}
-                      </span>
-                      <span
-                        className={`rounded-pill px-2 py-0.5 text-xs font-medium ${
-                          (viewRow.isActive ?? true)
-                            ? 'bg-success-soft text-success-ink'
-                            : 'bg-surface-sunken text-muted'
-                        }`}
-                      >
-                        {(viewRow.isActive ?? true) ? 'ใช้งานอยู่' : 'ปิดใช้งาน'}
-                      </span>
+                      <StatusPill>{categoryLabel(viewRow.category)}</StatusPill>
+                      <ActiveBadge isActive={viewRow.isActive ?? true} />
                     </span>
                   ),
                 },

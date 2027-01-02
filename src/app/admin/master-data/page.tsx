@@ -5,6 +5,7 @@ import { categories, departments } from '@/lib/db/schema';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { ADMIN_ROLES } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { PageHeader } from '@/components/admin/page-header';
 import { CategoriesCard, DepartmentsCard } from './master-data-client';
 
 export const metadata: Metadata = { title: 'หน่วยงาน / หมวดหมู่' };
@@ -55,10 +56,7 @@ export default async function MasterDataPage() {
   return (
     <AdminShell user={staffUser} active="master-data" title="หน่วยงาน / หมวดหมู่">
       <div className="space-y-6">
-        <p className="text-sm text-muted">
-          ข้อมูลหลักที่ใช้ทั้งระบบ — หมวดหมู่แสดงในฟอร์มแจ้งเรื่องใหม่ของประชาชน
-          ส่วนหน่วยงานใช้มอบหมายผู้รับผิดชอบ ปิดใช้งานแทนการลบเพื่อให้เรื่องเก่ายังอ่านได้
-        </p>
+        <PageHeader subtitle="ข้อมูลหลักที่ใช้ทั้งระบบ — หมวดหมู่แสดงในฟอร์มแจ้งเรื่องใหม่ของประชาชน ส่วนหน่วยงานใช้มอบหมายผู้รับผิดชอบ ปิดใช้งานแทนการลบเพื่อให้เรื่องเก่ายังอ่านได้" />
 
         <div className="grid gap-6 lg:grid-cols-2">
           <DepartmentsCard rows={deptRows} />

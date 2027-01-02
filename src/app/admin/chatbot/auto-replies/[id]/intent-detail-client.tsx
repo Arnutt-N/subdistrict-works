@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Key, MessageSquare, Plus, Pencil, Trash2 } from 'lucide-react';
+import { Key, MessageSquare, Plus, Pencil, Trash2 } from 'lucide-react';
 import type { IntentMatchType } from '@/app/admin/_lib/admin-api';
 import { adminApi } from '@/app/admin/_lib/admin-api';
 import { readinessOf } from '../readiness';
@@ -14,6 +13,9 @@ import { IconButton } from '@/components/ui/icon-button';
 import { SelectField } from '@/components/ui/select';
 import { useConfirm } from '@/components/admin/use-confirm';
 import { AdminErrorState } from '@/components/admin/admin-error-state';
+import { FeedbackNotice } from '@/components/admin/notice';
+import { BackLink } from '@/components/admin/back-link';
+import { StatusPill } from '@/components/admin/status-pill';
 
 const MATCH_LABELS: Record<IntentMatchType, string> = {
   exact: 'ตรงทั้งหมด',
@@ -215,15 +217,10 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
   const { ready, reason } = readinessOf(item);
 
   return (
-    <div className="space-y-4">
-      {feedback && (
-        <div role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${feedback.type === 'success' ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-          {feedback.msg}
-        </div>
-      )}
-      <Link href="/admin/chatbot/auto-replies" className="inline-flex min-h-touch items-center gap-1.5 text-sm font-semibold text-accent-strong">
-        <ArrowLeft className="h-4 w-4" /> กลับไปรายการ
-      </Link>
+    <div className="space-y-6">
+      <BackLink href="/admin/chatbot/auto-replies" />
+
+      <FeedbackNotice feedback={feedback} />
 
       <AdminCard>
         <AdminCardTitle
@@ -237,9 +234,9 @@ export function IntentDetailClient({ intentId }: { intentId: string }) {
               aria-pressed={item.isActive}
               className="min-h-touch rounded-full px-3 text-xs font-semibold hover:bg-accent/10"
             >
-              <span className={`inline-block rounded-full px-2 py-0.5 ${item.isActive ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'}`}>
-                {ready && item.isActive ? 'พร้อม' : `ไม่พร้อม (${reason})`}
-              </span>
+              <StatusPill tone={ready ? 'success' : 'warning'}>
+                {ready ? 'พร้อม' : `ไม่พร้อม (${reason})`}
+              </StatusPill>
             </button>
           }
         >

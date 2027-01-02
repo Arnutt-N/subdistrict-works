@@ -6,7 +6,6 @@ import {
   KeyRound,
   Power,
   Pencil,
-  AlertCircle,
   CheckCircle2,
   Loader2,
   X,
@@ -31,6 +30,9 @@ import {
 } from '@/components/ui/dialog';
 import { RoleBadge, ROLE_LABELS_TH } from '@/components/admin/role-badge';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
+import { StatusPill } from '@/components/admin/status-pill';
+import { Notice } from '@/components/admin/notice';
+import { LIST_HEAD_CLASS } from '@/components/admin/data-table';
 import {
   ToastProvider,
   ToastViewport,
@@ -168,7 +170,7 @@ export function UsersClient({
       </div>
 
       <div className="glass-panel overflow-hidden rounded-xl shadow-sm">
-        <div className={cn('hidden border-b border-border bg-surface-sunken/60 px-4 py-3 text-xs font-semibold text-muted', USER_GRID)}>
+        <div className={cn('hidden', LIST_HEAD_CLASS, USER_GRID)}>
           <span>ชื่อ · อีเมล</span>
           <span>บทบาท</span>
           <span>หน่วยงาน</span>
@@ -203,23 +205,9 @@ export function UsersClient({
 
               {/* Status */}
               <div>
-                <span
-                  className={
-                    u.isActive
-                      ? 'inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-success-ink'
-                      : 'inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-danger-ink'
-                  }
-                >
-                  <span
-                    className={
-                      u.isActive
-                        ? 'h-2 w-2 flex-none rounded-full bg-success'
-                        : 'h-2 w-2 flex-none rounded-full bg-danger'
-                    }
-                    aria-hidden="true"
-                  />
+                <StatusPill tone={u.isActive ? 'success' : 'danger'}>
                   {u.isActive ? 'ใช้งาน' : 'ระงับ'}
-                </span>
+                </StatusPill>
               </div>
 
               {/* Actions */}
@@ -247,7 +235,9 @@ export function UsersClient({
                     {u.isActive ? 'ระงับ' : 'เปิดใช้'}
                   </span>
                 </Button>
-                {actionError?.userId === u.id && <FormError>{actionError.message}</FormError>}
+                {actionError?.userId === u.id && (
+                  <Notice tone="danger" className="w-full basis-full sm:w-auto sm:basis-auto">{actionError.message}</Notice>
+                )}
 
                 {/* Edit role/dept */}
                 <Dialog
@@ -420,7 +410,7 @@ function CreateUserForm({
           ผู้ใช้จะเข้าสู่ระบบด้วยรหัสผ่านนี้ — แนะนำให้แจ้งผ่านช่องทางปลอดภัย
         </p>
       </div>
-      {state.error && <FormError>{state.error}</FormError>}
+      {state.error && <Notice tone="danger">{state.error}</Notice>}
       <div className="flex justify-end gap-2 pt-2">
         <Button type="submit" disabled={pending}>
           {pending ? (
@@ -482,7 +472,7 @@ function EditRoleForm({
           </SelectContent>
         </Select>
       </div>
-      {state.error && <FormError>{state.error}</FormError>}
+      {state.error && <Notice tone="danger">{state.error}</Notice>}
       <div className="flex justify-end gap-2 pt-2">
         <Button type="submit" disabled={pending}>
           {pending ? (
@@ -526,7 +516,7 @@ function ResetPasswordForm({
           placeholder="อย่างน้อย 8 ตัวอักษร"
         />
       </div>
-      {state.error && <FormError>{state.error}</FormError>}
+      {state.error && <Notice tone="danger">{state.error}</Notice>}
       <div className="flex justify-end gap-2 pt-2">
         <Button type="submit" disabled={pending}>
           {pending ? (
@@ -546,18 +536,6 @@ function ResetPasswordForm({
 // ────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ────────────────────────────────────────────────────────────────────────────
-
-function FormError({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="flex w-full basis-full items-start gap-2 rounded-md border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-semibold text-danger-ink sm:w-auto sm:basis-auto"
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-      {children}
-    </p>
-  );
-}
 
 /** success toast สำหรับ users page (Radix Toast Viewport) */
 export function UserSuccessToast({ ok }: { ok: string | null }) {
